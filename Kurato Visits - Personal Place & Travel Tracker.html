@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kurato Visits — Personal Travel & Place Journal</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f5f7ff',
+              100: '#ebf0fe',
+              200: '#ced9fd',
+              500: '#4f46e5',
+              600: '#4338ca',
+              700: '#3730a3',
+              900: '#1e1b4b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-[#FAFAFA] text-slate-900 antialiased selection:bg-indigo-100 selection:text-indigo-900 min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="compass" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-display font-bold text-lg tracking-tight text-slate-900">Kurato</span>
+            <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200/70">Visits</span>
+          </div>
+          <p class="text-[11px] text-slate-500 hidden sm:block">Personal Curated Places & Travel Log</p>
+        </div>
+      </div>
+
+      <!-- Right Actions -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Backup / Data Menu -->
+        <div class="relative" id="dataMenuWrapper">
+          <button onclick="toggleDataMenu()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition shadow-2xs" title="Backup & Settings">
+            <i data-lucide="database" class="w-4 h-4 text-slate-500"></i>
+            <span class="hidden md:inline">Data</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
+          </button>
+
+          <!-- Dropdown -->
+          <div id="dataMenuDropdown" class="hidden absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-slate-200/90 py-1.5 z-50">
+            <div class="px-3.5 py-2 border-b border-slate-100">
+              <p class="text-xs font-semibold text-slate-800">Local Storage Backup</p>
+              <p class="text-[11px] text-slate-500">Saved automatically on your device</p>
+            </div>
+            <button onclick="exportData()" class="w-full px-3.5 py-2.5 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition">
+              <i data-lucide="download" class="w-4 h-4 text-indigo-600"></i>
+              Export JSON Backup
+            </button>
+            <label class="w-full px-3.5 py-2.5 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition cursor-pointer">
+              <i data-lucide="upload" class="w-4 h-4 text-emerald-600"></i>
+              Import JSON Backup
+              <input type="file" id="importFileInput" accept=".json" class="hidden" onchange="importData(event)" />
+            </label>
+            <div class="my-1 border-t border-slate-100"></div>
+            <button onclick="promptClearSampleData()" class="w-full px-3.5 py-2.5 text-left text-xs font-medium text-amber-700 hover:bg-amber-50/70 flex items-center gap-2.5 transition">
+              <i data-lucide="sparkles" class="w-4 h-4 text-amber-600"></i>
+              Clear Sample Visits
+            </button>
+            <button onclick="promptResetAllData()" class="w-full px-3.5 py-2.5 text-left text-xs font-medium text-rose-600 hover:bg-rose-50/70 flex items-center gap-2.5 transition">
+              <i data-lucide="trash-2" class="w-4 h-4 text-rose-500"></i>
+              Reset All Data
+            </button>
+          </div>
+        </div>
+
+        <!-- Primary CTA: + Log Visit -->
+        <button onclick="openVisitModal()" class="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 active:scale-[0.99] rounded-xl transition shadow-sm">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Log Visit</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
+
+    <!-- Sample Banner (visible only while sample items exist) -->
+    <div id="sampleBanner" class="hidden bg-indigo-50/80 border border-indigo-200/80 rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-start sm:items-center gap-2.5 text-xs sm:text-sm text-indigo-950">
+        <i data-lucide="sparkles" class="w-4 h-4 text-indigo-600 shrink-0 mt-0.5 sm:mt-0"></i>
+        <span>Showing curated sample visits so you can explore the layout. Ready to start your own log?</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="promptClearSampleData()" class="px-3 py-1.5 text-xs font-semibold text-indigo-700 bg-white hover:bg-indigo-100/70 border border-indigo-200 rounded-xl transition">
+          Clear Sample Data
+        </button>
+      </div>
+    </div>
+
+    <!-- 1. KPI Summary Row -->
+    <section aria-label="Visit Statistics" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <!-- Total Visits -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs hover:border-slate-300 transition">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-medium text-slate-500">Total Visits</span>
+          <div class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+            <i data-lucide="map-pin" class="w-4 h-4"></i>
+          </div>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <p id="statTotalVisits" class="text-2xl sm:text-3xl font-display font-bold text-slate-900">0</p>
+          <span class="text-xs text-slate-400">logged entries</span>
+        </div>
+      </div>
+
+      <!-- Unique Cities / Places -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs hover:border-slate-300 transition">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-medium text-slate-500">Cities & Locales</span>
+          <div class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <i data-lucide="building-2" class="w-4 h-4"></i>
+          </div>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <p id="statUniqueCities" class="text-2xl sm:text-3xl font-display font-bold text-slate-900">0</p>
+          <span class="text-xs text-slate-400">unique spots</span>
+        </div>
+      </div>
+
+      <!-- Countries / Regions -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs hover:border-slate-300 transition">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-medium text-slate-500">Regions / Countries</span>
+          <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <i data-lucide="globe-2" class="w-4 h-4"></i>
+          </div>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <p id="statRegions" class="text-2xl sm:text-3xl font-display font-bold text-slate-900">0</p>
+          <span class="text-xs text-slate-400">explored</span>
+        </div>
+      </div>
+
+      <!-- Average Rating -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs hover:border-slate-300 transition">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-medium text-slate-500">Average Rating</span>
+          <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center">
+            <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+          </div>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <p id="statAvgRating" class="text-2xl sm:text-3xl font-display font-bold text-slate-900">0.0</p>
+          <span class="text-xs text-slate-400">/ 5.0 score</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Controls Bar: Search, Category Pills, Sort & View Mode -->
+    <section aria-label="Filters and Controls" class="space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <!-- Search Input -->
+        <div class="relative flex-1 max-w-md">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            type="text"
+            id="searchInput"
+            oninput="handleFilterChange()"
+            placeholder="Search places, cities, tags, or memories..."
+            class="w-full pl-10 pr-9 py-2.5 bg-white border border-slate-200/90 rounded-xl text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 transition"
+          />
+          <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Right Controls: Sort & View Switcher -->
+        <div class="flex items-center justify-between sm:justify-end gap-2.5">
+          <!-- Sort Select -->
+          <div class="relative">
+            <select id="sortSelect" onchange="handleFilterChange()" class="appearance-none bg-white border border-slate-200/90 rounded-xl pl-3.5 pr-9 py-2.5 text-xs sm:text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 cursor-pointer">
+              <option value="newest">Newest First</option>
+              <option value="oldest">Oldest First</option>
+              <option value="highest">Highest Rated</option>
+              <option value="name">Place Name (A–Z)</option>
+            </select>
+            <i data-lucide="arrow-up-down" class="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          </div>
+
+          <!-- View Toggle -->
+          <div class="inline-flex p-1 bg-slate-200/70 rounded-xl border border-slate-200/60" role="group" aria-label="View Mode">
+            <button id="viewGridBtn" onclick="setViewMode('grid')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs transition">
+              <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+              <span class="hidden sm:inline">Grid</span>
+            </button>
+            <button id="viewTimelineBtn" onclick="setViewMode('timeline')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition">
+              <i data-lucide="list-tree" class="w-3.5 h-3.5"></i>
+              <span class="hidden sm:inline">Timeline</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div id="categoryPills" class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+        <!-- Injected dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- 3. Visits Display Area -->
+    <section aria-label="Logged Visits">
+      <!-- Results Count Header -->
+      <div class="flex items-center justify-between mb-4">
+        <p id="resultsCountText" class="text-xs font-medium text-slate-500">Showing all visits</p>
+      </div>
+
+      <!-- Grid Container -->
+      <div id="visitsGridContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Cards rendered via JS -->
+      </div>
+
+      <!-- Timeline Container -->
+      <div id="visitsTimelineContainer" class="hidden max-w-3xl mx-auto space-y-6">
+        <!-- Timeline items rendered via JS -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyStateContainer" class="hidden bg-white border border-dashed border-slate-300 rounded-3xl p-10 sm:p-14 text-center max-w-lg mx-auto my-8">
+        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center mx-auto mb-4">
+          <i data-lucide="map-pin-off" class="w-6 h-6"></i>
+        </div>
+        <h3 class="font-display font-bold text-lg text-slate-900 mb-1">No visits found</h3>
+        <p id="emptyStateSubtitle" class="text-sm text-slate-500 mb-6">Start curating your personal map by logging your favorite cafes, trips, and hidden gems.</p>
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button onclick="openVisitModal()" class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            Log Your First Visit
+          </button>
+          <button id="resetFiltersEmptyBtn" onclick="resetAllFilters()" class="hidden px-4 py-2.5 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition">
+            Reset Filters
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimalist Footer -->
+  <footer class="border-t border-slate-200/70 bg-white mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+      <p>Kurato Visits — Personal Offline-First Travel & Place Journal</p>
+      <p>All data stays privately in your browser's local storage.</p>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: ADD / EDIT VISIT MODAL                                       -->
+  <!-- ===================================================================== -->
+  <div id="visitFormModal" class="hidden fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity" onclick="closeVisitModal()"></div>
+
+    <div class="flex min-h-full items-center justify-center p-4">
+      <div class="relative w-full max-w-xl bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden my-8">
+        <!-- Modal Header -->
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+          <div>
+            <h2 id="visitModalTitle" class="font-display font-bold text-lg text-slate-900">Log a New Visit</h2>
+            <p class="text-xs text-slate-500">Record a place, memory, and your personal rating.</p>
+          </div>
+          <button onclick="closeVisitModal()" class="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Form -->
+        <form id="visitForm" onsubmit="handleVisitSubmit(event)" class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+          <input type="hidden" id="visitIdInput" />
+
+          <!-- Place Name -->
+          <div>
+            <label for="placeNameInput" class="block text-xs font-semibold text-slate-700 mb-1.5">Place Name <span class="text-rose-500">*</span></label>
+            <input type="text" id="placeNameInput" required placeholder="e.g., Blue Bottle Coffee, Kyoto Imperial Palace..." class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-500" />
+          </div>
+
+          <!-- City & Country/Region -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="cityInput" class="block text-xs font-semibold text-slate-700 mb-1.5">City / Area <span class="text-rose-500">*</span></label>
+              <input type="text" id="cityInput" required placeholder="e.g., Kyoto, Cebu City, Biliran" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-500" />
+            </div>
+            <div>
+              <label for="countryInput" class="block text-xs font-semibold text-slate-700 mb-1.5">Country / Region <span class="text-rose-500">*</span></label>
+              <input type="text" id="countryInput" required placeholder="e.g., Japan, Philippines" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-500" />
+            </div>
+          </div>
+
+          <!-- Category & Date -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="categoryInput" class="block text-xs font-semibold text-slate-700 mb-1.5">Category</label>
+              <select id="categoryInput" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-500">
+                <option value="Cafe">Cafe</option>
+                <option value="Restaurant">Restaurant</option>
+                <option value="Landmark">Landmark</option>
+                <option value="Nature">Nature</option>
+                <option value="Museum">Museum</option>
+                <option value="Stay">Stay</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div>
+              <label for="dateInput" class="block text-xs font-semibold text-slate-700 mb-1.5">Visit Date <span class="text-rose-500">*</span></label>
+              <input type="date" id="dateInput" required class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-500" />
+            </div>
+          </div>
+
+          <!-- Interactive Star Rating -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Rating</label>
+            <div class="flex items-center gap-2">
+              <div id="starRatingPicker" class="inline-flex items-center gap-1 bg-slate-50 border border-slate-200/80 px-3 py-2 rounded-xl">
+                <!-- Stars populated by JS -->
+              </div>
+              <span id="ratingLabelText" class="text-xs font-medium text-slate-500 ml-1">5.0 — Loved it</span>
+            </div>
+            <input type="hidden" id="ratingInput" value="5" />
+          </div>
+
+          <!-- Companions / Tags -->
+          <div>
+            <label for="tagsInput" class="block text-xs font-semibold text-slate-700 mb-1.5">Companions & Tags <span class="font-normal text-slate-400">(comma separated)</span></label>
+            <input type="text" id="tagsInput" placeholder="e.g., Solo, Matcha, Sunset, Weekend Trip" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-500" />
+          </div>
+
+          <!-- Notes / Memories -->
+          <div>
+            <label for="notesInput" class="block text-xs font-semibold text-slate-700 mb-1.5">Notes & Memories</label>
+            <textarea id="notesInput" rows="3" placeholder="What made this visit memorable? Favorite dish, view, or vibe..." class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-500 resize-none"></textarea>
+          </div>
+
+          <!-- Cover Visual: Optional Photo URL OR Preset Gradient -->
+          <div class="space-y-3 pt-1 border-t border-slate-100">
+            <div>
+              <label for="photoUrlInput" class="block text-xs font-semibold text-slate-700 mb-1.5">Cover Photo URL <span class="font-normal text-slate-400">(optional — uses gradient card if blank)</span></label>
+              <input type="url" id="photoUrlInput" placeholder="https://images.unsplash.com/..." class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-500" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Fallback Cover Theme</label>
+              <div id="gradientPicker" class="grid grid-cols-6 gap-2">
+                <!-- Gradient swatches rendered by JS -->
+              </div>
+              <input type="hidden" id="gradientInput" value="sunset" />
+            </div>
+          </div>
+
+          <!-- Submit Actions -->
+          <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-2.5">
+            <button type="button" onclick="closeVisitModal()" class="px-4 py-2.5 text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition">
+              Cancel
+            </button>
+            <button type="submit" class="px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl transition shadow-sm">
+              Save Visit
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: VISIT DETAIL VIEW MODAL                                      -->
+  <!-- ===================================================================== -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="fixed inset-0 bg-slate-900/45 backdrop-blur-xs transition-opacity" onclick="closeDetailModal()"></div>
+
+    <div class="flex min-h-full items-center justify-center p-4">
+      <div id="detailModalContent" class="relative w-full max-w-xl bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden my-8">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: CUSTOM CONFIRMATION DIALOG (Replaces window.confirm)         -->
+  <!-- ===================================================================== -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="fixed inset-0 bg-slate-900/45 backdrop-blur-xs" onclick="closeConfirmModal()"></div>
+    <div class="flex min-h-full items-center justify-center p-4">
+      <div class="relative w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-slate-200 p-6 text-center">
+        <div id="confirmIconBox" class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-4">
+          <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+        </div>
+        <h3 id="confirmTitle" class="font-display font-bold text-lg text-slate-900 mb-1.5">Confirm Action</h3>
+        <p id="confirmMessage" class="text-sm text-slate-500 mb-6">Are you sure you want to proceed?</p>
+        <div class="flex items-center justify-center gap-2.5">
+          <button onclick="closeConfirmModal()" class="flex-1 px-4 py-2.5 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition">
+            Cancel
+          </button>
+          <button id="confirmProceedBtn" class="flex-1 px-4 py-2.5 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition">
+            Confirm
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastNotification" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs sm:text-sm font-medium border border-slate-800">
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+      <span id="toastMessage">Saved successfully</span>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. STATE & CONSTANTS
+    // =========================================================================
+    const STORAGE_KEY = 'kurato_visits_personal_v1';
+
+    const CATEGORIES = [
+      { id: 'All', label: 'All Places', icon: 'layers' },
+      { id: 'Cafe', label: 'Cafes', icon: 'coffee' },
+      { id: 'Restaurant', label: 'Food & Dining', icon: 'utensils' },
+      { id: 'Landmark', label: 'Landmarks', icon: 'landmark' },
+      { id: 'Nature', label: 'Nature', icon: 'trees' },
+      { id: 'Museum', label: 'Museums', icon: 'palette' },
+      { id: 'Stay', label: 'Stays', icon: 'bed' },
+      { id: 'Other', label: 'Other', icon: 'map-pin' }
+    ];
+
+    const CATEGORY_STYLES = {
+      Cafe:       { bg: 'bg-amber-50',   text: 'text-amber-800',   border: 'border-amber-200/70',   icon: 'coffee' },
+      Restaurant: { bg: 'bg-orange-50',  text: 'text-orange-800',  border: 'border-orange-200/70',  icon: 'utensils' },
+      Landmark:   { bg: 'bg-indigo-50',  text: 'text-indigo-800',  border: 'border-indigo-200/70',  icon: 'landmark' },
+      Nature:     { bg: 'bg-emerald-50', text: 'text-emerald-800', border: 'border-emerald-200/70', icon: 'trees' },
+      Museum:     { bg: 'bg-purple-50',  text: 'text-purple-800',  border: 'border-purple-200/70',  icon: 'palette' },
+      Stay:       { bg: 'bg-sky-50',     text: 'text-sky-800',     border: 'border-sky-200/70',     icon: 'bed' },
+      Other:      { bg: 'bg-slate-100',  text: 'text-slate-800',   border: 'border-slate-200/70',   icon: 'map-pin' }
+    };
+
+    const COVER_GRADIENTS = {
+      sunset:  { name: 'Warm Sunset',   classes: 'from-amber-200 via-orange-200 to-rose-200',     iconColor: 'text-orange-700/70' },
+      ocean:   { name: 'Coastal Mist',  classes: 'from-sky-200 via-cyan-100 to-teal-200',         iconColor: 'text-teal-700/70' },
+      forest:  { name: 'Matcha Moss',   classes: 'from-emerald-200 via-teal-100 to-lime-200',     iconColor: 'text-emerald-700/70' },
+      twilight:{ name: 'Indigo Dusk',   classes: 'from-indigo-200 via-purple-100 to-pink-200',    iconColor: 'text-indigo-700/70' },
+      sand:    { name: 'Minimal Stone', classes: 'from-stone-200 via-neutral-100 to-amber-100',   iconColor: 'text-stone-700/70' },
+      berry:   { name: 'Soft Berry',    classes: 'from-rose-200 via-pink-100 to-violet-200',      iconColor: 'text-rose-700/70' }
+    };
+
+    const SAMPLE_VISITS = [
+      {
+        id: 'sample-1',
+        isSample: true,
+        placeName: 'Kissa & Co. Roasters',
+        city: 'Kyoto',
+        country: 'Japan',
+        category: 'Cafe',
+        date: '2026-11-18',
+        rating: 5,
+        tags: ['Solo', 'Pour-over', 'Morning Quiet'],
+        notes: 'Tucked along a quiet wooden street near Higashiyama. Ordered the Ethiopian hand-drip and warm kinako toast while watching morning rain.',
+        photoUrl: '',
+        gradient: 'sand'
+      },
+      {
+        id: 'sample-2',
+        isSample: true,
+        placeName: 'Sambawan Island Ridge',
+        city: 'Maripipi, Biliran',
+        country: 'Philippines',
+        category: 'Nature',
+        date: '2026-10-24',
+        rating: 5,
+        tags: ['Weekend Escape', 'Island Hopping', 'Sunset'],
+        notes: 'Crystal clear turquoise waters and sweeping grassy hills. Climbed up to the watchtower just before golden hour—unforgettable 360-degree ocean view.',
+        photoUrl: '',
+        gradient: 'ocean'
+      },
+      {
+        id: 'sample-3',
+        isSample: true,
+        placeName: 'Benesse House Museum',
+        city: 'Naoshima',
+        country: 'Japan',
+        category: 'Museum',
+        date: '2026-09-12',
+        rating: 5,
+        tags: ['Architecture', 'Tadao Ando', 'Art'],
+        notes: 'Minimalist concrete galleries opening directly toward the Seto Inland Sea. Walking through the quiet outdoor sculptures felt meditative.',
+        photoUrl: '',
+        gradient: 'twilight'
+      },
+      {
+        id: 'sample-4',
+        isSample: true,
+        placeName: 'La Mesa Modern Bistro',
+        city: 'Cebu City',
+        country: 'Philippines',
+        category: 'Restaurant',
+        date: '2026-08-30',
+        rating: 4,
+        tags: ['Dinner with Friends', 'Local Flavors'],
+        notes: 'Great contemporary take on Visayan comfort food. The slow-cooked pork belly and calamansi tart were standouts.',
+        photoUrl: '',
+        gradient: 'sunset'
+      },
+      {
+        id: 'sample-5',
+        isSample: true,
+        placeName: 'Intramuros Stone Walls & Fort Santiago',
+        city: 'Manila',
+        country: 'Philippines',
+        category: 'Landmark',
+        date: '2026-07-14',
+        rating: 4,
+        tags: ['History', 'Walking Tour', 'Photography'],
+        notes: 'Explored the cobblestone pathways late in the afternoon when the light hits the old stone arches.',
+        photoUrl: '',
+        gradient: 'forest'
+      },
+      {
+        id: 'sample-6',
+        isSample: true,
+        placeName: 'Ryokan Kurashiki',
+        city: 'Okayama',
+        country: 'Japan',
+        category: 'Stay',
+        date: '2026-06-05',
+        rating: 5,
+        tags: ['Tatami', 'Canal View', 'Slow Travel'],
+        notes: 'Restored Edo-period merchant house overlooking the willow-lined canal. Waking up to birdsong and green tea was pure calm.',
+        photoUrl: '',
+        gradient: 'berry'
+      }
+    ];
+
+    let visits = [];
+    let activeCategory = 'All';
+    let currentView = 'grid'; // 'grid' | 'timeline'
+    let pendingConfirmCallback = null;
+
+    // =========================================================================
+    // 2. INITIALIZATION & STORAGE
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadVisitsFromStorage();
+      renderCategoryPills();
+      initFormControls();
+      refreshApp();
+
+      // Close data dropdown when clicking outside
+      document.addEventListener('click', (e) => {
+        const wrapper = document.getElementById('dataMenuWrapper');
+        const dropdown = document.getElementById('dataMenuDropdown');
+        if (wrapper && !wrapper.contains(e.target)) {
+          dropdown.classList.add('hidden');
+        }
+      });
+    });
+
+    function loadVisitsFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw === null) {
+          // First visit ever: seed with sample data
+          visits = [...SAMPLE_VISITS];
+          saveVisitsToStorage();
+        } else {
+          const parsed = JSON.parse(raw);
+          visits = Array.isArray(parsed) ? parsed : [];
+        }
+      } catch (err) {
+        console.error('Failed to read localStorage:', err);
+        visits = [...SAMPLE_VISITS];
+      }
+    }
+
+    function saveVisitsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(visits));
+      } catch (err) {
+        console.error('Failed to save to localStorage:', err);
+        showToast('Could not save to browser storage');
+      }
+    }
+
+    function refreshApp() {
+      updateStats();
+      updateSampleBanner();
+      renderCategoryPills();
+      renderVisits();
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 3. KPI STATS & SAMPLE BANNER
+    // =========================================================================
+    function updateStats() {
+      const total = visits.length;
+      const uniqueCities = new Set(visits.map(v => v.city.trim().toLowerCase()).filter(Boolean)).size;
+      const uniqueRegions = new Set(visits.map(v => v.country.trim().toLowerCase()).filter(Boolean)).size;
+      const avgRating = total > 0
+        ? (visits.reduce((acc, v) => acc + Number(v.rating || 0), 0) / total).toFixed(1)
+        : '0.0';
+
+      document.getElementById('statTotalVisits').textContent = total;
+      document.getElementById('statUniqueCities').textContent = uniqueCities;
+      document.getElementById('statRegions').textContent = uniqueRegions;
+      document.getElementById('statAvgRating').textContent = avgRating;
+    }
+
+    function updateSampleBanner() {
+      const hasSamples = visits.some(v => v.isSample);
+      const banner = document.getElementById('sampleBanner');
+      if (hasSamples) {
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 4. FILTERING, SORTING & VIEW MODES
+    // =========================================================================
+    function renderCategoryPills() {
+      const container = document.getElementById('categoryPills');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const count = cat.id === 'All'
+          ? visits.length
+          : visits.filter(v => v.category === cat.id).length;
+
+        const isActive = activeCategory === cat.id;
+        const activeClasses = isActive
+          ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
+          : 'bg-white text-slate-600 border-slate-200/90 hover:bg-slate-50 hover:text-slate-900';
+
+        return `
+          <button
+            onclick="selectCategory('${cat.id}')"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-medium whitespace-nowrap transition ${activeClasses}"
+          >
+            <i data-lucide="${cat.icon}" class="w-3.5 h-3.5 ${isActive ? 'text-slate-200' : 'text-slate-400'}"></i>
+            <span>${cat.label}</span>
+            <span class="ml-0.5 text-[11px] px-1.5 py-0.2 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(catId) {
+      activeCategory = catId;
+      renderCategoryPills();
+      renderVisits();
+      lucide.createIcons();
+    }
+
+    function handleFilterChange() {
+      const searchVal = document.getElementById('searchInput').value;
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (searchVal.trim().length > 0) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+      renderVisits();
+      lucide.createIcons();
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      handleFilterChange();
+    }
+
+    function resetAllFilters() {
+      activeCategory = 'All';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('sortSelect').value = 'newest';
+      handleFilterChange();
+      renderCategoryPills();
+      lucide.createIcons();
+    }
+
+    function setViewMode(mode) {
+      currentView = mode;
+      const gridBtn = document.getElementById('viewGridBtn');
+      const timelineBtn = document.getElementById('viewTimelineBtn');
+
+      if (mode === 'grid') {
+        gridBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs transition';
+        timelineBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition';
+      } else {
+        timelineBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs transition';
+        gridBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition';
+      }
+      renderVisits();
+      lucide.createIcons();
+    }
+
+    function getFilteredAndSortedVisits() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const sortBy = document.getElementById('sortSelect').value;
+
+      let filtered = visits.filter(visit => {
+        const matchesCat = activeCategory === 'All' || visit.category === activeCategory;
+        if (!matchesCat) return false;
+
+        if (!query) return true;
+        const haystack = [
+          visit.placeName,
+          visit.city,
+          visit.country,
+          visit.category,
+          visit.notes,
+          ...(visit.tags || [])
+        ].join(' ').toLowerCase();
+
+        return haystack.includes(query);
+      });
+
+      filtered.sort((a, b) => {
+        if (sortBy === 'newest') {
+          return new Date(b.date) - new Date(a.date);
+        }
+        if (sortBy === 'oldest') {
+          return new Date(a.date) - new Date(b.date);
+        }
+        if (sortBy === 'highest') {
+          if (b.rating !== a.rating) return b.rating - a.rating;
+          return new Date(b.date) - new Date(a.date);
+        }
+        if (sortBy === 'name') {
+          return a.placeName.localeCompare(b.placeName);
+        }
+        return 0;
+      });
+
+      return filtered;
+    }
+
+    // =========================================================================
+    // 5. RENDERING GRID & TIMELINE VIEWS
+    // =========================================================================
+    function renderVisits() {
+      const list = getFilteredAndSortedVisits();
+      const gridEl = document.getElementById('visitsGridContainer');
+      const timelineEl = document.getElementById('visitsTimelineContainer');
+      const emptyEl = document.getElementById('emptyStateContainer');
+      const countText = document.getElementById('resultsCountText');
+      const resetEmptyBtn = document.getElementById('resetFiltersEmptyBtn');
+
+      // Update count subtitle
+      if (visits.length === 0) {
+        countText.textContent = '0 visits logged';
+      } else if (list.length === visits.length) {
+        countText.textContent = `Showing all ${list.length} visit${list.length === 1 ? '' : 's'}`;
+      } else {
+        countText.textContent = `Showing ${list.length} of ${visits.length} visits`;
+      }
+
+      // Handle empty state
+      if (list.length === 0) {
+        gridEl.classList.add('hidden');
+        timelineEl.classList.add('hidden');
+        emptyEl.classList.remove('hidden');
+
+        if (visits.length > 0) {
+          document.getElementById('emptyStateSubtitle').textContent = 'No logged places match your current search or category filter.';
+          resetEmptyBtn.classList.remove('hidden');
+        } else {
+          document.getElementById('emptyStateSubtitle').textContent = 'Start curating your personal map by logging your favorite cafes, trips, and hidden gems.';
+          resetEmptyBtn.classList.add('hidden');
+        }
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+
+      if (currentView === 'grid') {
+        timelineEl.classList.add('hidden');
+        gridEl.classList.remove('hidden');
+        gridEl.innerHTML = list.map(visit => buildVisitCardHTML(visit)).join('');
+      } else {
+        gridEl.classList.add('hidden');
+        timelineEl.classList.remove('hidden');
+        timelineEl.innerHTML = buildTimelineHTML(list);
+      }
+    }
+
+    function buildCoverVisualHTML(visit, heightClass = 'h-40') {
+      const catStyle = CATEGORY_STYLES[visit.category] || CATEGORY_STYLES.Other;
+      const grad = COVER_GRADIENTS[visit.gradient] || COVER_GRADIENTS.sunset;
+
+      if (visit.photoUrl && visit.photoUrl.trim() !== '') {
+        return `
+          <div class="relative ${heightClass} w-full overflow-hidden bg-slate-100">
+            <img
+              src="${escapeHTML(visit.photoUrl)}"
+              alt="${escapeHTML(visit.placeName)}"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+            <div style="display:none;" class="w-full h-full bg-gradient-to-br ${grad.classes} items-center justify-center">
+              <i data-lucide="${catStyle.icon}" class="w-10 h-10 ${grad.iconColor}"></i>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="relative ${heightClass} w-full bg-gradient-to-br ${grad.classes} flex items-center justify-center overflow-hidden">
+          <div class="w-14 h-14 rounded-2xl bg-white/55 backdrop-blur-xs flex items-center justify-center shadow-2xs group-hover:scale-110 transition-transform duration-300">
+            <i data-lucide="${catStyle.icon}" class="w-7 h-7 ${grad.iconColor}"></i>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildVisitCardHTML(visit) {
+      const catStyle = CATEGORY_STYLES[visit.category] || CATEGORY_STYLES.Other;
+      const formattedDate = formatDisplayDate(visit.date);
+      const starsHTML = renderStarsHTML(visit.rating, 'w-3.5 h-3.5');
+      const tags = (visit.tags || []).slice(0, 3);
+
+      return `
+        <article
+          onclick="openDetailModal('${visit.id}')"
+          class="group bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-2xs hover:shadow-md hover:border-slate-300 transition-all duration-200 flex flex-col cursor-pointer"
+        >
+          <!-- Visual Header -->
+          <div class="relative">
+            ${buildCoverVisualHTML(visit, 'h-40')}
+
+            <!-- Category Badge -->
+            <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold bg-white/90 backdrop-blur-xs text-slate-800 shadow-2xs border border-white/60">
+              <i data-lucide="${catStyle.icon}" class="w-3.5 h-3.5 text-slate-600"></i>
+              ${escapeHTML(visit.category)}
+            </span>
+
+            <!-- Sample Tag if applicable -->
+            ${visit.isSample ? `
+              <span class="absolute top-3 right-3 px-2 py-0.5 rounded-lg text-[10px] font-semibold uppercase tracking-wider bg-slate-900/75 text-white backdrop-blur-xs">
+                Sample
+              </span>
+            ` : ''}
+          </div>
+
+          <!-- Card Body -->
+          <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+            <div>
+              <!-- Date & Rating Row -->
+              <div class="flex items-center justify-between gap-2 text-xs text-slate-500 mb-1.5">
+                <span class="inline-flex items-center gap-1">
+                  <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400"></i>
+                  ${formattedDate}
+                </span>
+                <div class="flex items-center gap-0.5" title="${visit.rating} out of 5">
+                  ${starsHTML}
+                </div>
+              </div>
+
+              <!-- Place Title -->
+              <h3 class="font-display font-bold text-base text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-1">
+                ${escapeHTML(visit.placeName)}
+              </h3>
+
+              <!-- Location -->
+              <p class="text-xs font-medium text-slate-500 flex items-center gap-1 mt-0.5">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+                <span class="truncate">${escapeHTML(visit.city)}, ${escapeHTML(visit.country)}</span>
+              </p>
+
+              <!-- Notes Snippet -->
+              ${visit.notes ? `
+                <p class="mt-3 text-xs sm:text-sm text-slate-600 line-clamp-2 leading-relaxed">
+                  ${escapeHTML(visit.notes)}
+                </p>
+              ` : ''}
+            </div>
+
+            <!-- Tags Footer -->
+            ${tags.length > 0 ? `
+              <div class="pt-3 border-t border-slate-100 flex flex-wrap gap-1.5">
+                ${tags.map(t => `
+                  <span class="px-2 py-0.5 rounded-lg text-[11px] font-medium bg-slate-100 text-slate-600">
+                    #${escapeHTML(t)}
+                  </span>
+                `).join('')}
+                ${(visit.tags.length > 3) ? `<span class="text-[11px] text-slate-400 self-center">+${visit.tags.length - 3}</span>` : ''}
+              </div>
+            ` : ''}
+          </div>
+        </article>
+      `;
+    }
+
+    function buildTimelineHTML(list) {
+      return `
+        <div class="relative pl-6 sm:pl-8 border-l-2 border-slate-200 space-y-6">
+          ${list.map(visit => {
+            const catStyle = CATEGORY_STYLES[visit.category] || CATEGORY_STYLES.Other;
+            const formattedDate = formatDisplayDate(visit.date);
+            const starsHTML = renderStarsHTML(visit.rating, 'w-3.5 h-3.5');
+
+            return `
+              <div class="relative group">
+                <!-- Timeline Node Dot -->
+                <span class="absolute -left-[31px] sm:-left-[39px] top-5 w-3.5 h-3.5 rounded-full bg-white border-[3px] border-slate-900 group-hover:border-indigo-600 transition"></span>
+
+                <div
+                  onclick="openDetailModal('${visit.id}')"
+                  class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs hover:shadow-md hover:border-slate-300 transition cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                >
+                  <div class="space-y-1.5 flex-1 min-w-0">
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                      <span class="font-semibold text-slate-500">${formattedDate}</span>
+                      <span class="text-slate-300">•</span>
+                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold ${catStyle.bg} ${catStyle.text}">
+                        <i data-lucide="${catStyle.icon}" class="w-3 h-3"></i>
+                        ${escapeHTML(visit.category)}
+                      </span>
+                      ${visit.isSample ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-500">Sample</span>` : ''}
+                    </div>
+
+                    <h3 class="font-display font-bold text-base sm:text-lg text-slate-900 group-hover:text-indigo-600 transition">
+                      ${escapeHTML(visit.placeName)}
+                    </h3>
+
+                    <p class="text-xs font-medium text-slate-500 flex items-center gap-1">
+                      <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400"></i>
+                      ${escapeHTML(visit.city)}, ${escapeHTML(visit.country)}
+                    </p>
+
+                    ${visit.notes ? `
+                      <p class="text-xs sm:text-sm text-slate-600 line-clamp-2 pt-1">
+                        ${escapeHTML(visit.notes)}
+                      </p>
+                    ` : ''}
+                  </div>
+
+                  <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0 border-t sm:border-t-0 pt-3 sm:pt-0 border-slate-100">
+                    <div class="flex items-center gap-0.5">
+                      ${starsHTML}
+                    </div>
+                    <span class="inline-flex items-center gap-1 text-xs font-medium text-slate-400 group-hover:text-slate-800 transition">
+                      Details <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. ADD / EDIT VISIT MODAL LOGIC
+    // =========================================================================
+    function initFormControls() {
+      // Render Gradient Swatches
+      const picker = document.getElementById('gradientPicker');
+      picker.innerHTML = Object.entries(COVER_GRADIENTS).map(([key, item]) => `
+        <button
+          type="button"
+          data-grad="${key}"
+          onclick="selectGradient('${key}')"
+          title="${item.name}"
+          class="grad-swatch h-9 rounded-xl bg-gradient-to-br ${item.classes} border-2 border-transparent focus:outline-none transition flex items-center justify-center"
+        >
+          <i data-lucide="check" class="w-4 h-4 text-slate-800 hidden check-icon"></i>
+        </button>
+      `).join('');
+
+      selectGradient('sunset');
+      setStarRating(5);
+    }
+
+    function setStarRating(value) {
+      const rating = Number(value);
+      document.getElementById('ratingInput').value = rating;
+      const labels = {
+        1: '1.0 — Not for me',
+        2: '2.0 — Just okay',
+        3: '3.0 — Good visit',
+        4: '4.0 — Great spot',
+        5: '5.0 — Unforgettable'
+      };
+      document.getElementById('ratingLabelText').textContent = labels[rating] || '';
+
+      const container = document.getElementById('starRatingPicker');
+      container.innerHTML = [1, 2, 3, 4, 5].map(star => {
+        const filled = star <= rating;
+        return `
+          <button
+            type="button"
+            onclick="setStarRating(${star})"
+            class="p-1 rounded-lg hover:scale-110 transition focus:outline-none"
+            aria-label="Rate ${star} stars"
+          >
+            <i data-lucide="star" class="w-5 h-5 ${filled ? 'text-amber-400 fill-amber-400' : 'text-slate-300'}"></i>
+          </button>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function selectGradient(gradKey) {
+      document.getElementById('gradientInput').value = gradKey;
+      document.querySelectorAll('.grad-swatch').forEach(btn => {
+        const check = btn.querySelector('.check-icon');
+        if (btn.dataset.grad === gradKey) {
+          btn.classList.add('border-slate-900', 'scale-105');
+          check.classList.remove('hidden');
+        } else {
+          btn.classList.remove('border-slate-900', 'scale-105');
+          check.classList.add('hidden');
+        }
+      });
+    }
+
+    function openVisitModal(editVisitId = null) {
+      const modal = document.getElementById('visitFormModal');
+      const form = document.getElementById('visitForm');
+      form.reset();
+
+      if (editVisitId) {
+        const existing = visits.find(v => v.id === editVisitId);
+        if (!existing) return;
+
+        document.getElementById('visitModalTitle').textContent = 'Edit Visit';
+        document.getElementById('visitIdInput').value = existing.id;
+        document.getElementById('placeNameInput').value = existing.placeName;
+        document.getElementById('cityInput').value = existing.city;
+        document.getElementById('countryInput').value = existing.country;
+        document.getElementById('categoryInput').value = existing.category;
+        document.getElementById('dateInput').value = existing.date;
+        document.getElementById('tagsInput').value = (existing.tags || []).join(', ');
+        document.getElementById('notesInput').value = existing.notes || '';
+        document.getElementById('photoUrlInput').value = existing.photoUrl || '';
+        setStarRating(existing.rating || 5);
+        selectGradient(existing.gradient || 'sunset');
+      } else {
+        document.getElementById('visitModalTitle').textContent = 'Log a New Visit';
+        document.getElementById('visitIdInput').value = '';
+        // Default date to today (YYYY-MM-DD)
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('dateInput').value = today;
+        setStarRating(5);
+        selectGradient('sunset');
+      }
+
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeVisitModal() {
+      document.getElementById('visitFormModal').classList.add('hidden');
+    }
+
+    function handleVisitSubmit(event) {
+      event.preventDefault();
+
+      const id = document.getElementById('visitIdInput').value;
+      const placeName = document.getElementById('placeNameInput').value.trim();
+      const city = document.getElementById('cityInput').value.trim();
+      const country = document.getElementById('countryInput').value.trim();
+      const category = document.getElementById('categoryInput').value;
+      const date = document.getElementById('dateInput').value;
+      const rating = Number(document.getElementById('ratingInput').value) || 5;
+      const rawTags = document.getElementById('tagsInput').value;
+      const notes = document.getElementById('notesInput').value.trim();
+      const photoUrl = document.getElementById('photoUrlInput').value.trim();
+      const gradient = document.getElementById('gradientInput').value;
+
+      const tags = rawTags
+        .split(',')
+        .map(t => t.trim())
+        .filter(Boolean);
+
+      if (id) {
+        // Update existing visit
+        const idx = visits.findIndex(v => v.id === id);
+        if (idx !== -1) {
+          visits[idx] = {
+            ...visits[idx],
+            isSample: false, // Edited entries become user entries
+            placeName,
+            city,
+            country,
+            category,
+            date,
+            rating,
+            tags,
+            notes,
+            photoUrl,
+            gradient
+          };
+          showToast('Visit updated');
+        }
+      } else {
+        // Create new visit
+        const newVisit = {
+          id: 'visit-' + Date.now(),
+          isSample: false,
+          placeName,
+          city,
+          country,
+          category,
+          date,
+          rating,
+          tags,
+          notes,
+          photoUrl,
+          gradient
+        };
+        visits.unshift(newVisit);
+        showToast('New visit logged!');
+      }
+
+      saveVisitsToStorage();
+      closeVisitModal();
+      refreshApp();
+    }
+
+    // =========================================================================
+    // 7. DETAIL VIEW MODAL & DELETE
+    // =========================================================================
+    function openDetailModal(visitId) {
+      const visit = visits.find(v => v.id === visitId);
+      if (!visit) return;
+
+      const catStyle = CATEGORY_STYLES[visit.category] || CATEGORY_STYLES.Other;
+      const formattedDate = formatDisplayDate(visit.date);
+      const starsHTML = renderStarsHTML(visit.rating, 'w-4 h-4');
+      const tags = visit.tags || [];
+
+      const content = document.getElementById('detailModalContent');
+      content.innerHTML = `
+        <div class="relative">
+          ${buildCoverVisualHTML(visit, 'h-52 sm:h-60')}
+          <button onclick="closeDetailModal()" class="absolute top-4 right-4 p-2 rounded-xl bg-white/90 hover:bg-white text-slate-700 shadow-sm backdrop-blur-xs transition">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+          <span class="absolute bottom-4 left-6 inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold bg-white/95 text-slate-800 shadow-sm">
+            <i data-lucide="${catStyle.icon}" class="w-3.5 h-3.5 text-slate-600"></i>
+            ${escapeHTML(visit.category)}
+          </span>
+        </div>
+
+        <div class="p-6 sm:p-7 space-y-5">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 mb-2">
+              <span class="inline-flex items-center gap-1.5 font-medium">
+                <i data-lucide="calendar" class="w-4 h-4 text-slate-400"></i>
+                Visited on ${formattedDate}
+              </span>
+              <div class="flex items-center gap-1 bg-amber-50/80 border border-amber-200/70 px-2.5 py-1 rounded-xl">
+                ${starsHTML}
+                <span class="ml-1 font-bold text-amber-900">${Number(visit.rating).toFixed(1)}</span>
+              </div>
+            </div>
+
+            <h2 class="font-display font-bold text-2xl text-slate-900">${escapeHTML(visit.placeName)}</h2>
+            <p class="text-sm font-medium text-slate-500 flex items-center gap-1.5 mt-1">
+              <i data-lucide="map-pin" class="w-4 h-4 text-indigo-500"></i>
+              ${escapeHTML(visit.city)}, ${escapeHTML(visit.country)}
+            </p>
+          </div>
+
+          ${visit.notes ? `
+            <div class="bg-slate-50/90 border border-slate-200/70 rounded-2xl p-4">
+              <h4 class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Notes & Memories</h4>
+              <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHTML(visit.notes)}</p>
+            </div>
+          ` : ''}
+
+          ${tags.length > 0 ? `
+            <div>
+              <h4 class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Companions & Tags</h4>
+              <div class="flex flex-wrap gap-2">
+                ${tags.map(t => `
+                  <span class="px-3 py-1 rounded-xl text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200/60">
+                    #${escapeHTML(t)}
+                  </span>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Modal Actions -->
+          <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+            <button
+              onclick="promptDeleteVisit('${visit.id}')"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium text-rose-600 hover:bg-rose-50 rounded-xl transition"
+            >
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+              Delete
+            </button>
+
+            <div class="flex items-center gap-2">
+              <button
+                onclick="closeDetailModal()"
+                class="px-4 py-2 text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition"
+              >
+                Close
+              </button>
+              <button
+                onclick="editFromDetail('${visit.id}')"
+                class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl transition"
+              >
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                Edit Entry
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('detailModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detailModal').classList.add('hidden');
+    }
+
+    function editFromDetail(visitId) {
+      closeDetailModal();
+      openVisitModal(visitId);
+    }
+
+    function promptDeleteVisit(visitId) {
+      const target = visits.find(v => v.id === visitId);
+      if (!target) return;
+
+      openConfirmModal(
+        'Delete Visit?',
+        `Remove "${target.placeName}" from your personal log? This cannot be undone.`,
+        () => {
+          visits = visits.filter(v => v.id !== visitId);
+          saveVisitsToStorage();
+          closeDetailModal();
+          refreshApp();
+          showToast('Visit deleted');
+        }
+      );
+    }
+
+    // =========================================================================
+    // 8. DATA BACKUP, EXPORT, IMPORT & CLEAR SAMPLE DATA
+    // =========================================================================
+    function toggleDataMenu() {
+      document.getElementById('dataMenuDropdown').classList.toggle('hidden');
+    }
+
+    function exportData() {
+      document.getElementById('dataMenuDropdown').classList.add('hidden');
+      const payload = {
+        app: 'Kurato Visits',
+        exportedAt: new Date().toISOString(),
+        visits
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kurato-visits-backup-${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON downloaded');
+    }
+
+    function importData(event) {
+      document.getElementById('dataMenuDropdown').classList.add('hidden');
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const importedList = Array.isArray(parsed) ? parsed : parsed.visits;
+          if (!Array.isArray(importedList)) {
+            throw new Error('Invalid JSON structure');
+          }
+          visits = importedList;
+          saveVisitsToStorage();
+          refreshApp();
+          showToast(`Imported ${visits.length} visits`);
+        } catch (err) {
+          showToast('Invalid backup file format');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function promptClearSampleData() {
+      document.getElementById('dataMenuDropdown').classList.add('hidden');
+      const sampleCount = visits.filter(v => v.isSample).length;
+      if (sampleCount === 0) {
+        showToast('No sample entries to clear');
+        return;
+      }
+
+      openConfirmModal(
+        'Clear Sample Visits?',
+        `This will remove the ${sampleCount} pre-loaded sample visits while keeping any places you added yourself.`,
+        () => {
+          visits = visits.filter(v => !v.isSample);
+          saveVisitsToStorage();
+          refreshApp();
+          showToast('Sample visits cleared');
+        }
+      );
+    }
+
+    function promptResetAllData() {
+      document.getElementById('dataMenuDropdown').classList.add('hidden');
+      openConfirmModal(
+        'Reset Everything?',
+        'This will permanently clear all logged visits from your browser storage.',
+        () => {
+          visits = [];
+          saveVisitsToStorage();
+          refreshApp();
+          showToast('All data cleared');
+        }
+      );
+    }
+
+    // =========================================================================
+    // 9. CUSTOM CONFIRMATION MODAL & TOAST UTILITIES
+    // =========================================================================
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      pendingConfirmCallback = onConfirm;
+
+      const proceedBtn = document.getElementById('confirmProceedBtn');
+      proceedBtn.onclick = () => {
+        if (typeof pendingConfirmCallback === 'function') {
+          pendingConfirmCallback();
+        }
+        closeConfirmModal();
+      };
+
+      document.getElementById('confirmModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.add('hidden');
+      pendingConfirmCallback = null;
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toastNotification');
+      document.getElementById('toastMessage').textContent = message;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 10. FORMATTING HELPERS
+    // =========================================================================
+    function formatDisplayDate(dateStr) {
+      if (!dateStr) return 'Unknown date';
+      const [y, m, d] = dateStr.split('-').map(Number);
+      if (!y || !m || !d) return dateStr;
+      const dateObj = new Date(y, m - 1, d);
+      return dateObj.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+      });
+    }
+
+    function renderStarsHTML(rating, sizeClasses = 'w-3.5 h-3.5') {
+      const score = Math.round(Number(rating) || 0);
+      return [1, 2, 3, 4, 5].map(i => {
+        const isFilled = i <= score;
+        return `<i data-lucide="star" class="${sizeClasses} ${isFilled ? 'text-amber-400 fill-amber-400' : 'text-slate-200'}"></i>`;
+      }).join('');
+    }
+
+    function escapeHTML(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
