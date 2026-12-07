@@ -2748,5 +2748,68 @@ renderAll();
 
   window.addEventListener('load', renderGoalsModule);
 </script>
+<script>
+  window.addEventListener('load', () => {
+    const searchInput = document.querySelector('input[placeholder*="Search anything"]');
+    if (!searchInput) return;
+
+    // Walk up 2 levels to grab the full top header row
+    const topBar = searchInput.parentElement?.parentElement;
+    if (!topBar) return;
+
+    Object.assign(topBar.style, {
+      position: 'sticky',
+      top: '0',
+      zIndex: '60',
+      background: 'rgba(20, 26, 23, 0.78)',
+      backdropFilter: 'blur(14px)',
+      WebkitBackdropFilter: 'blur(14px)',
+      padding: '12px 18px',
+      marginBottom: '16px',
+      borderRadius: '16px',
+      border: '1px solid rgba(255, 255, 255, 0.08)'
+    });
+
+    // Ensure no parent wrapper blocks position: sticky with overflow: hidden
+    let parent = topBar.parentElement;
+    while (parent && parent !== document.body) {
+      const ov = getComputedStyle(parent).overflowY;
+      if (ov === 'hidden') parent.style.overflowY = 'visible';
+      parent = parent.parentElement;
+    }
+  });
+</script>
+
+<script>
+  window.addEventListener('load', () => {
+    const searchInput = document.querySelector('input[placeholder*="Search anything"]');
+    if (!searchInput) return;
+
+    // Walk up 2 levels to grab the full top header row
+    const topBar = searchInput.parentElement?.parentElement;
+    if (!topBar) return;
+
+    Object.assign(topBar.style, {
+      position: 'sticky',
+      top: '0',
+      zIndex: '60',
+      background: 'rgba(20, 26, 23, 0.78)',
+      backdropFilter: 'blur(14px)',
+      WebkitBackdropFilter: 'blur(14px)',
+      padding: '12px 18px',
+      marginBottom: '16px',
+      borderRadius: '16px',
+      border: '1px solid rgba(255, 255, 255, 0.08)'
+    });
+
+    // Ensure no parent wrapper blocks position: sticky with overflow: hidden
+    let parent = topBar.parentElement;
+    while (parent && parent !== document.body) {
+      const ov = getComputedStyle(parent).overflowY;
+      if (ov === 'hidden') parent.style.overflowY = 'visible';
+      parent = parent.parentElement;
+    }
+  });
+</script>
 </body>
 </html>
