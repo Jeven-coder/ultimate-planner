@@ -2918,12 +2918,12 @@ body.motion-calm * {
 
  <section id="today" class="section active">
     <style>
-    /* Dynamic Theme Variables synced with Settings -> Appearance */
-    #today {
-      --t-primary: var(--crestly-primary, var(--primary, var(--accent, #22c55e)));
-      --t-secondary: var(--crestly-secondary, var(--secondary, #38bdf8));
-      --t-tint: var(--crestly-tint, var(--tint, rgba(24, 32, 28, 0.78)));
-    }
+      /* Dynamic Theme Variables synced with Settings -> Appearance */
+  #today {
+    --t-primary: var(--accent, var(--crestly-primary, var(--primary, #22c55e)));
+    --t-secondary: var(--secondary, var(--crestly-secondary, #38bdf8));
+    --t-tint: var(--card-bg, var(--crestly-tint, var(--tint, rgba(24, 32, 28, 0.78))));
+  }
 
     #today .t-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
     #today .t-stack { display: flex; flex-direction: column; gap: 18px; }
