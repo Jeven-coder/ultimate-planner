@@ -11,12 +11,14 @@
     --bg-overlay: linear-gradient(180deg, rgba(10, 15, 22, 0.55) 0%, rgba(10, 14, 20, 0.78) 100%);
   }
 
+    body.light,
+  html.light,
   body.light-mode,
   body.theme-light,
   html[data-theme="light"],
   body[data-theme="light"] {
-    --bg-wallpaper: radial-gradient(circle at 78% 22%, rgba(253, 186, 116, 0.55) 0%, transparent 48%), radial-gradient(circle at 18% 30%, rgba(125, 211, 252, 0.55) 0%, transparent 55%), linear-gradient(160deg, #dbeafe 0%, #e0f2fe 50%, #fef3c7 100%);
-    --bg-overlay: linear-gradient(180deg, rgba(244, 247, 250, 0.62) 0%, rgba(235, 240, 246, 0.78) 100%);
+    --bg-wallpaper: url("bg-light.jpg");
+    --bg-overlay: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(244, 247, 250, 0.38) 100%);
   }
 
   body,
@@ -36,15 +38,17 @@
     border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
   }
 
+    body.light .sidebar,
+  html.light .sidebar,
   body.light-mode .sidebar,
   body.theme-light .sidebar,
   html[data-theme="light"] .sidebar,
   body[data-theme="light"] .sidebar {
-    background: rgba(255, 255, 255, 0.68) !important;
+    background: rgba(255, 255, 255, 0.58) !important;
     border-right: 1px solid rgba(0, 0, 0, 0.08) !important;
   }
 
-  .main, main {
+  .app, .shell, .layout, .content, .main, main {
     background: transparent !important;
   }
 
@@ -7756,12 +7760,17 @@ function submitAddGoalModal() {
     const darkPhoto = "bg-dark.jpg";
     const lightPhoto = "bg-light.jpg";
 
-    function updateNatureBg() {
+        function updateNatureBg() {
+      const savedTheme = (localStorage.getItem("crestly-theme") || localStorage.getItem("theme") || "").toLowerCase();
       const isLight =
+        document.body.classList.contains("light") ||
+        document.documentElement.classList.contains("light") ||
         document.body.classList.contains("light-mode") ||
         document.body.classList.contains("theme-light") ||
         document.documentElement.getAttribute("data-theme") === "light" ||
-        document.body.getAttribute("data-theme") === "light";
+        document.body.getAttribute("data-theme") === "light" ||
+        savedTheme === "light" ||
+        (savedTheme === "system" && window.matchMedia("(prefers-color-scheme: light)").matches);
 
       document.documentElement.style.setProperty("--bg-wallpaper", `url("${isLight ? lightPhoto : darkPhoto}")`);
     }
