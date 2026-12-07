@@ -5204,39 +5204,111 @@ function submitAddGoalModal() {
     renderWellnessModule();
   };
 
-  function buildLineSvg(values, minVal, maxVal, strokeColor, yLabels) {
-    const w = 460;
-    const h = 150;
-    const padL = 36;
-    const padR = 10;
-    const padT = 12;
-    const padB = 22;
+    function buildLineSvg(values, minVal, maxVal, strokeColor, yLabels, isRested) {
+    const w = 480;
+    const h = 185;
+    const padL = 40;
+    const padR = 12;
+    const padT = 36;
+    const padB = 26;
     const plotW = w - padL - padR;
     const plotH = h - padT - padB;
+    const uid = 'wlnGrad_' + strokeColor.replace('#', '');
+    const restNames = ['', 'Low', 'Meh', 'Okay', 'Good', 'Great'];
 
-    const pts = values.map((v, i) => {
+    const now = new Date();
+    const coords = values.map((v, i) => {
       const x = padL + (i / Math.max(1, values.length - 1)) * plotW;
       const norm = (v - minVal) / Math.max(0.01, maxVal - minVal);
       const y = padT + plotH - norm * plotH;
-      return `${x.toFixed(1)},${y.toFixed(1)}`;
+      const d = new Date(now);
+      d.setDate(now.getDate() - (values.length - 1 - i));
+      const shortDate = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+      const fullDay = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+      return { x, y, v, shortDate, fullDay };
     });
+
+    let pathD = `M ${coords[0].x.toFixed(1)},${coords[0].y.toFixed(1)}`;
+    for (let i = 0; i < coords.length - 1; i++) {
+      const p0 = coords[i];
+      const p1 = coords[i + 1];
+      const cx = ((p0.x + p1.x) / 2).toFixed(1);
+      pathD += ` C ${cx},${p0.y.toFixed(1)} ${cx},${p1.y.toFixed(1)} ${p1.x.toFixed(1)},${p1.y.toFixed(1)}`;
+    }
+    const areaD = `${pathD} L ${coords[coords.length - 1].x.toFixed(1)},${padT + plotH} L ${coords[0].x.toFixed(1)},${padT + plotH} Z`;
 
     const gridLines = yLabels.map((lbl, idx) => {
       const y = padT + (idx / Math.max(1, yLabels.length - 1)) * plotH;
       return `
-        <line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+        <line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 3" stroke-width="1"/>
         <text x="0" y="${y + 4}" fill="#8f9e95" font-size="10">${lbl}</text>
       `;
     }).join('');
 
+    const xTicks = [0, 6, 12, 18, 24, values.length - 1]
+      .filter((idx, pos, arr) => idx < values.length && arr.indexOf(idx) === pos)
+      .map(idx => `<text x="${coords[idx].x.toFixed(1)}" y="${h - 4}" text-anchor="middle" fill="#8f9e95" font-size="10">${coords[idx].shortDate}</text>`)
+      .join('');
+
+    const bestPoint = coords.reduce((best, cur) => (cur.v > best.v ? cur : best), coords[0]);
+    const defIdx = Math.floor(coords.length * 0.52);
+    const defPt = coords[defIdx];
+    const defValTxt = isRested ? restNames[Math.round(defPt.v)] : `${defPt.v.toFixed(1)} h`;
+
+    const hitCols = coords.map((pt) => {
+      const colW = plotW / values.length;
+      const valTxt = isRested ? restNames[Math.round(pt.v)] : `${pt.v.toFixed(1)} h`;
+      const boxX = Math.min(w - 64, Math.max(padL, pt.x - 28)).toFixed(1);
+      const boxY = Math.max(2, pt.y - 34).toFixed(1);
+      return `
+        <rect x="${(pt.x - colW / 2).toFixed(1)}" y="${padT}" width="${colW.toFixed(1)}" height="${plotH}" fill="transparent" style="cursor:pointer;"
+          onmouseenter="
+            const g = this.closest('svg');
+            g.querySelector('.wln-xhair').setAttribute('x1', '${pt.x.toFixed(1)}');
+            g.querySelector('.wln-xhair').setAttribute('x2', '${pt.x.toFixed(1)}');
+            g.querySelector('.wln-xdot').setAttribute('cx', '${pt.x.toFixed(1)}');
+            g.querySelector('.wln-xdot').setAttribute('cy', '${pt.y.toFixed(1)}');
+            g.querySelector('.wln-tt-box').setAttribute('x', '${boxX}');
+            g.querySelector('.wln-tt-box').setAttribute('y', '${boxY}');
+            g.querySelector('.wln-tt-val').setAttribute('x', '${(Number(boxX) + 28).toFixed(1)}');
+            g.querySelector('.wln-tt-val').setAttribute('y', '${(Number(boxY) + 13).toFixed(1)}');
+            g.querySelector('.wln-tt-val').textContent = '${valTxt}';
+            g.querySelector('.wln-tt-date').setAttribute('x', '${(Number(boxX) + 28).toFixed(1)}');
+            g.querySelector('.wln-tt-date').setAttribute('y', '${(Number(boxY) + 24).toFixed(1)}');
+            g.querySelector('.wln-tt-date').textContent = '${pt.shortDate}';
+          "
+        />
+      `;
+    }).join('');
+
+    const defBoxX = Math.min(w - 64, Math.max(padL, defPt.x - 28)).toFixed(1);
+    const defBoxY = Math.max(2, defPt.y - 34).toFixed(1);
+
     return `
-      <svg viewBox="0 0 ${w} ${h}" class="wln-svg-chart">
+      <svg viewBox="0 0 ${w} ${h}" class="wln-svg-chart" style="height:205px;">
+        <defs>
+          <linearGradient id="${uid}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${strokeColor}" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="${strokeColor}" stop-opacity="0.02"/>
+          </linearGradient>
+        </defs>
         ${gridLines}
-        <polyline fill="none" stroke="${strokeColor}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(' ')}"/>
+        ${xTicks}
+        <path d="${areaD}" fill="url(#${uid})"/>
+        <path d="${pathD}" fill="none" stroke="${strokeColor}" stroke-width="2.5" stroke-linecap="round"/>
+        <line class="wln-xhair" x1="${defPt.x.toFixed(1)}" y1="${padT}" x2="${defPt.x.toFixed(1)}" y2="${padT + plotH}" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+        <circle class="wln-xdot" cx="${defPt.x.toFixed(1)}" cy="${defPt.y.toFixed(1)}" r="4.5" fill="#141c18" stroke="#f59e0b" stroke-width="2.5"/>
+        <rect class="wln-tt-box" x="${defBoxX}" y="${defBoxY}" width="56" height="30" rx="7" fill="#0d1310" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+        <text class="wln-tt-val" x="${(Number(defBoxX) + 28).toFixed(1)}" y="${(Number(defBoxY) + 13).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${defValTxt}</text>
+        <text class="wln-tt-date" x="${(Number(defBoxX) + 28).toFixed(1)}" y="${(Number(defBoxY) + 24).toFixed(1)}" text-anchor="middle" fill="#9ba8a0" font-size="9">${defPt.shortDate}</text>
+        ${hitCols}
       </svg>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; font-size:12px; color:#9ba8a0;">
+        <span><span class="area-dot" style="background:${strokeColor};"></span>${isRested ? 'Rested score' : 'Hours asleep'}</span>
+        <span>Best: ${bestPoint.fullDay}</span>
+      </div>
     `;
   }
-
   window.renderWellnessModule = function () {
     // 1. Water Tab
     const goal = wlnState.waterGoal;
@@ -5298,8 +5370,8 @@ function submitAddGoalModal() {
     document.getElementById('wlnSleepAvgSub').textContent = `30 nights: ${avg30} h`;
 
     document.getElementById('wlnSleepChartWrap').innerHTML = sleepChartMode === 'hours'
-      ? buildLineSvg(wlnState.sleep30, 5, 9.5, '#22c55e', ['9.0 h', '7.0 h', '5.0 h'])
-      : buildLineSvg(wlnState.rested30, 1, 5, '#22c55e', ['Great', 'Okay', 'Low']);
+      ? buildLineSvg(wlnState.sleep30, 4.0, 9.0, '#22c55e', ['9.0 h', '6.5 h', '4.0 h'], false)
+      : buildLineSvg(wlnState.rested30, 1, 5, '#22c55e', ['Great', 'Okay', 'Low'], true);
 
     // 3. Mood Tab
     const mAvg = (wlnState.mood30.reduce((a, b) => a + b, 0) / wlnState.mood30.length).toFixed(1);
@@ -5309,7 +5381,7 @@ function submitAddGoalModal() {
     document.getElementById('wlnMoodLoggedStat').textContent = `${wlnState.mood30.length} days`;
 
     document.getElementById('wlnMoodChartWrap').innerHTML =
-      buildLineSvg(wlnState.mood30, 1, 5, '#f59e0b', ['Great', 'Okay', 'Low']);
+      buildLineSvg(wlnState.mood30, 1, 5, '#f59e0b', ['Great', 'Okay', 'Low'], true);
 
     document.getElementById('wlnMoodNotesList').innerHTML = wlnState.moodNotes.slice(0, 6).map(n => `
       <div class="wln-note-row">
