@@ -2162,6 +2162,7 @@ body.glass-mode .card { background: rgba(22, 32, 28, 0.72); backdrop-filter: blu
     <div class="nav-group-label">Reflect</div>
     <div class="nav-item" data-tab="wellness"><span>Wellness</span></div>
     <div class="nav-item" data-tab="journal"><span>Journal</span></div>
+    <div class="nav-item" data-tab="insights"><span>Insights</span></div>
     <div class="nav-item" data-tab="settings"><span>Settings</span></div>
   </div>
   <div class="sidebar-footer">
@@ -5513,7 +5514,7 @@ function submitAddGoalModal() {
         <path d="${areaD}" fill="url(#${uid})"/>
         <path d="${pathD}" fill="none" stroke="${strokeColor}" stroke-width="2.5" stroke-linecap="round"/>
         <line class="wln-xhair" x1="${defPt.x.toFixed(1)}" y1="${padT}" x2="${defPt.x.toFixed(1)}" y2="${padT + plotH}" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
-        <circle class="wln-xdot" cx="${defPt.x.toFixed(1)}" cy="${defPt.y.toFixed(1)}" r="4.5" fill="#141c18" stroke="#f59e0b" stroke-width="2.5"/>
+        <circle class="wln-xdot" cx="${defPt.x.toFixed(1)}" cy="${defPt.y.toFixed(1)}" r="4.5" fill="#141c18" stroke="${strokeColor}" stroke-width="2.5"/>
         <rect class="wln-tt-box" x="${defBoxX}" y="${defBoxY}" width="56" height="30" rx="7" fill="#0d1310" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
         <text class="wln-tt-val" x="${(Number(defBoxX) + 28).toFixed(1)}" y="${(Number(defBoxY) + 13).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${defValTxt}</text>
         <text class="wln-tt-date" x="${(Number(defBoxX) + 28).toFixed(1)}" y="${(Number(defBoxY) + 24).toFixed(1)}" text-anchor="middle" fill="#9ba8a0" font-size="9">${defPt.shortDate}</text>
@@ -5903,6 +5904,569 @@ function submitAddGoalModal() {
   };
 
   renderJournalModule();
+})();
+</script>
+
+<script>
+(function () {
+  const JRN_KEY = 'crestly_journal_v1';
+  const ALL_TAGS = ['All', 'family', 'focus', 'health', 'home', 'learning', 'outdoors', 'rest', 'work'];
+
+  let jrnState = JSON.parse(localStorage.getItem(JRN_KEY)) || {
+    entries: [
+      {
+        id: 1,
+        title: 'The workshop went well',
+        body: 'Presented the onboarding flow to the client team. They liked the calmer first screen. Two questions about the progress bar I should simplify before Friday.',
+        moodLabel: 'Good',
+        moodEmoji: '🙂',
+        dateShort: 'Mon 23 Nov',
+        dateFull: 'Monday, 23 November 2026',
+        tags: ['work', 'family'],
+        isToday: false
+      },
+      {
+        id: 2,
+        title: 'A slower Saturday',
+        body: 'Skipped the alarm on purpose. Long breakfast, then batch-cooked lentil soup and two trays of vegetables. Felt guilty about not working for about an hour. Then it passed.',
+        moodLabel: 'Good',
+        moodEmoji: '🙂',
+        dateShort: 'Sat 21 Nov',
+        dateFull: 'Saturday, 21 November 2026',
+        tags: ['rest', 'home'],
+        isToday: false
+      },
+      {
+        id: 3,
+        title: 'Patscherkofel at sunrise',
+        body: 'Started the hike at 6. The valley was still in fog and the peaks were lit pink. My knees were fine on the way down this time — the slow pace worked.',
+        moodLabel: 'Great',
+        moodEmoji: '😄',
+        dateShort: 'Fri 20 Nov',
+        dateFull: 'Friday, 20 November 2026',
+        tags: ['outdoors', 'health'],
+        isToday: false
+      },
+      {
+        id: 4,
+        title: 'Too many tabs',
+        body: 'Scattered day. I kept switching between the case study and email. Tomorrow: two focus blocks before opening the inbox, phone in the hall.',
+        moodLabel: 'Meh',
+        moodEmoji: '😕',
+        dateShort: 'Wed 18 Nov',
+        dateFull: 'Wednesday, 18 November 2026',
+        tags: ['focus'],
+        isToday: false
+      },
+      {
+        id: 5,
+        title: 'German class breakthrough',
+        body: 'Held a five-minute conversation about my weekend without switching to English. Small, but it felt big.',
+        moodLabel: 'Great',
+        moodEmoji: '😄',
+        dateShort: 'Sun 15 Nov',
+        dateFull: 'Sunday, 15 November 2026',
+        tags: ['learning'],
+        isToday: false
+      }
+    ],
+    gratitude: [
+      { id: 101, group: 'TODAY', text: 'The first coffee and the light on the mountains', time: '5 h ago' },
+      { id: 102, group: 'MON 23 NOV', text: "Grandma's voice on the phone", time: 'Yesterday, 21:45' },
+      { id: 103, group: 'MON 23 NOV', text: 'A client who listens', time: 'Yesterday, 21:46' },
+      { id: 104, group: 'SUN 22 NOV', text: 'Warm socks and lentil soup', time: 'Sun, 21:00' },
+      { id: 105, group: 'FRI 20 NOV', text: 'Knees that held up on the descent', time: 'Fri, 20:30' }
+    ]
+  };
+
+  let activeJrnTag = 'All';
+  let editingJrnId = null;
+  let modalJrnMood = { label: 'Good', emoji: '🙂' };
+
+  function saveJrn() {
+    localStorage.setItem(JRN_KEY, JSON.stringify(jrnState));
+  }
+
+  window.switchJournalTab = function (tab, btn) {
+    document.querySelectorAll('[data-jrn-tab]').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    document.getElementById('jrnViewEntries').style.display = tab === 'entries' ? 'block' : 'none';
+    document.getElementById('jrnViewGratitude').style.display = tab === 'gratitude' ? 'grid' : 'none';
+    renderJournalModule();
+  };
+
+  window.setJrnTag = function (tag) {
+    activeJrnTag = tag;
+    renderJournalModule();
+  };
+
+  window.openJournalModal = function (entryObj) {
+    editingJrnId = entryObj ? entryObj.id : null;
+    document.getElementById('jrnModalHeading').textContent = entryObj ? 'Edit journal entry' : 'New journal entry';
+    document.getElementById('jrnSubmitBtn').textContent = entryObj ? 'Save changes' : 'Add entry';
+    document.getElementById('jrnModalDateSub').textContent = entryObj
+      ? entryObj.dateFull
+      : new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+    document.getElementById('jrnTitleInput').value = entryObj ? entryObj.title : '';
+    document.getElementById('jrnBodyInput').value = entryObj ? entryObj.body : '';
+    document.getElementById('jrnTagsInput').value = entryObj ? entryObj.tags.join(', ') : '';
+
+    const moodLabel = entryObj ? entryObj.moodLabel : 'Good';
+    const moodBtn = document.querySelector(`#jrnModalMoodRow .wln-emoji-btn[data-label="${moodLabel}"]`);
+    if (moodBtn) selectJrnMood(moodBtn);
+
+    document.getElementById('jrnModalBackdrop').classList.add('open');
+    setTimeout(() => document.getElementById('jrnTitleInput').focus(), 50);
+  };
+
+  window.closeJournalModal = function () {
+    document.getElementById('jrnModalBackdrop').classList.remove('open');
+  };
+
+  window.selectJrnMood = function (btn) {
+    document.querySelectorAll('#jrnModalMoodRow .wln-emoji-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    modalJrnMood = { label: btn.dataset.label, emoji: btn.dataset.emoji };
+  };
+    window.submitJournalModal = function () {
+    const title = document.getElementById('jrnTitleInput').value.trim();
+    const body = document.getElementById('jrnBodyInput').value.trim();
+    if (!title && !body) {
+      document.getElementById('jrnTitleInput').focus();
+      return;
+    }
+
+    const tags = document.getElementById('jrnTagsInput').value
+      .split(',')
+      .map(t => t.trim().replace(/^#/, '').toLowerCase())
+      .filter(Boolean);
+
+    if (editingJrnId) {
+      const e = jrnState.entries.find(x => x.id === editingJrnId);
+      if (e) {
+        e.title = title || 'Untitled';
+        e.body = body;
+        e.moodLabel = modalJrnMood.label;
+        e.moodEmoji = modalJrnMood.emoji;
+        e.tags = tags;
+      }
+    } else {
+      const now = new Date();
+      jrnState.entries.unshift({
+        id: Date.now(),
+        title: title || 'Today',
+        body,
+        moodLabel: modalJrnMood.label,
+        moodEmoji: modalJrnMood.emoji,
+        dateShort: now.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }),
+        dateFull: now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+        tags,
+        isToday: true
+      });
+    }
+
+    saveJrn();
+    closeJournalModal();
+    renderJournalModule();
+  };
+
+  window.openJournalDrawer = function (id) {
+    const e = jrnState.entries.find(x => x.id === id);
+    if (!e) return;
+    document.getElementById('jrnDrawerTitle').textContent = e.title;
+    document.getElementById('jrnDrawerDate').textContent = e.dateFull;
+    const badge = document.getElementById('jrnDrawerMood');
+    badge.textContent = `${e.moodEmoji} ${e.moodLabel}`;
+    badge.className = `jrn-mood-badge ${e.moodLabel === 'Meh' || e.moodLabel === 'Low' ? 'meh' : ''}`;
+    document.getElementById('jrnDrawerShortDate').textContent = e.dateShort;
+    document.getElementById('jrnDrawerBody').textContent = e.body;
+    document.getElementById('jrnDrawerTags').innerHTML = e.tags.map(t => `<span class="jrn-tag-chip">#${t}</span>`).join('');
+
+    document.getElementById('jrnDrawerDeleteBtn').onclick = () => {
+      jrnState.entries = jrnState.entries.filter(x => x.id !== id);
+      saveJrn();
+      closeJournalDrawer();
+      renderJournalModule();
+    };
+
+    document.getElementById('jrnDrawerEditBtn').onclick = () => {
+      closeJournalDrawer();
+      openJournalModal(e);
+    };
+
+    document.getElementById('jrnDrawerBackdrop').classList.add('open');
+  };
+
+  window.closeJournalDrawer = function () {
+    document.getElementById('jrnDrawerBackdrop').classList.remove('open');
+  };
+
+  window.addGratitudeItem = function () {
+    const inp = document.getElementById('jrnGratInput');
+    const text = inp.value.trim();
+    if (!text) {
+      inp.focus();
+      return;
+    }
+    const now = new Date();
+    const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    jrnState.gratitude.unshift({
+      id: Date.now(),
+      group: 'TODAY',
+      text,
+      time: `Today, ${timeStr}`
+    });
+    inp.value = '';
+    saveJrn();
+    renderJournalModule();
+  };
+
+  window.removeGratitudeItem = function (id) {
+    jrnState.gratitude = jrnState.gratitude.filter(x => x.id !== id);
+    saveJrn();
+    renderJournalModule();
+  };
+
+  window.renderJournalModule = function () {
+    document.getElementById('jrnCountBadge').textContent = jrnState.entries.length;
+
+    // Tag filter pills
+    document.getElementById('jrnTagPills').innerHTML = ALL_TAGS.map(t => {
+      const label = t === 'All' ? 'All' : `#${t}`;
+      return `<button type="button" class="area-pill ${activeJrnTag === t ? 'active' : ''}" onclick="setJrnTag('${t}')">${label}</button>`;
+    }).join('');
+
+    // Hide prompt banner if an entry was already written today
+    const hasToday = jrnState.entries.some(e => e.isToday);
+    document.getElementById('jrnPromptBanner').style.display = hasToday ? 'none' : 'flex';
+
+    // Filter entries by search + tag
+    const q = (document.getElementById('jrnSearchInput').value || '').toLowerCase().trim();
+    const filtered = jrnState.entries.filter(e => {
+      const matchTag = activeJrnTag === 'All' || e.tags.includes(activeJrnTag);
+      const matchQuery = !q || e.title.toLowerCase().includes(q) || e.body.toLowerCase().includes(q) || e.tags.some(t => t.includes(q));
+      return matchTag && matchQuery;
+    });
+
+    document.getElementById('jrnEntriesGrid').innerHTML = filtered.map(e => `
+      <div class="jrn-entry-card" onclick="openJournalDrawer(${e.id})">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <span class="jrn-mood-badge ${e.moodLabel === 'Meh' || e.moodLabel === 'Low' ? 'meh' : ''}">${e.moodEmoji} ${e.moodLabel}</span>
+            <span style="font-size:12px; color:#8f9e95;">${e.dateShort}</span>
+          </div>
+          <div style="font-weight:700; font-size:16px; color:#fff; margin-bottom:6px;">${e.title}</div>
+          <div style="font-size:13px; color:#9ba8a0; line-height:1.5; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;">${e.body}</div>
+        </div>
+        <div style="margin-top:4px;">
+          ${e.tags.map(t => `<span class="jrn-tag-chip">#${t}</span>`).join('')}
+        </div>
+      </div>
+    `).join('') || `<p style="color:#9ba8a0; font-size:13px;">No journal entries match your filter.</p>`;
+
+    // Gratitude progress (out of 3 today)
+    const todayGrats = jrnState.gratitude.filter(g => g.group === 'TODAY').length;
+    const capped = Math.min(3, todayGrats);
+    document.getElementById('jrnGratProgressText').textContent = `${capped} of 3 today`;
+    document.getElementById('jrnGratBars').innerHTML = [1, 2, 3].map(n => `
+      <div style="height:6px; flex:1; border-radius:999px; background:${n <= capped ? '#22c55e' : 'rgba(255,255,255,0.1)'};"></div>
+    `).join('');
+
+    // Group gratitude list by day
+    const groups = [];
+    jrnState.gratitude.forEach(item => {
+      if (!groups.includes(item.group)) groups.push(item.group);
+    });
+
+    document.getElementById('jrnGratListContainer').innerHTML = groups.map(grp => `
+      <div style="margin-bottom:14px;">
+        <div style="font-size:11px; letter-spacing:0.06em; color:#8f9e95; margin-bottom:8px;">${grp}</div>
+        ${jrnState.gratitude.filter(g => g.group === grp).map(g => `
+          <div class="jrn-grat-row">
+            <span><span class="area-dot" style="background:#f59e0b;"></span>${g.text}</span>
+            <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+              <span style="font-size:11px; color:#8f9e95;">${g.time}</span>
+              <button type="button" onclick="removeGratitudeItem(${g.id})" style="background:none; border:none; color:#8f9e95; cursor:pointer;">✕</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `).join('');
+  };
+
+  renderJournalModule();
+})();
+</script>
+
+<script>
+(function () {
+  const INS_DATASETS = {
+    7: {
+      focusTotal: '5h 25m',
+      focusDelta: '↗ +19% vs the 7 days before',
+      habitsPct: '88%',
+      habitsDelta: '↗ +12% vs before',
+      goalsMain: '5 of 5',
+      goalsSub: '6 of 6 done today',
+      sleepMain: '7.4 h',
+      sleepDelta: '↗ +2.0 h a night on average',
+      topArea: 'work',
+      bestDay: 'Thu 19 Nov',
+      bestDayDur: '1h 40m',
+      dailyMins: '45,60,75,35,100,0,50'.split(',').map(Number),
+      areas: [
+        { name: 'Work', label: '2h 55m', pct: 54, color: '#34d399' },
+        { name: 'Learning', label: '1h 15m', pct: 23, color: '#38bdf8' },
+        { name: 'Home', label: '1h 15m', pct: 23, color: '#f472b6' },
+        { name: 'Health', label: '0m', pct: 0, color: '#f59e0b' },
+        { name: 'Mind', label: '0m', pct: 0, color: '#a78bfa' }
+      ],
+      curHabits: '83,100,83,83,100,100,67'.split(',').map(Number),
+      prevHabits: '67,83,83,67,83,83,67'.split(',').map(Number)
+    },
+    14: {
+      focusTotal: '12h 5m',
+      focusDelta: '↗ +31% vs the 14 days before',
+      habitsPct: '83%',
+      habitsDelta: '↗ +7.7% vs before',
+      goalsMain: '5 of 5',
+      goalsSub: '6 of 6 done today',
+      sleepMain: '7.3 h',
+      sleepDelta: '↗ +0.1 h a night on average',
+      topArea: 'work',
+      bestDay: 'Thu 12 Nov',
+      bestDayDur: '2h 15m',
+      dailyMins: '50,45,80,60,135,25,40,45,60,75,35,100,0,50'.split(',').map(Number),
+      areas: [
+        { name: 'Work', label: '5h 25m', pct: 45, color: '#34d399' },
+        { name: 'Learning', label: '3h 15m', pct: 27, color: '#38bdf8' },
+        { name: 'Home', label: '2h 40m', pct: 22, color: '#f472b6' },
+        { name: 'Health', label: '45m', pct: 6, color: '#f59e0b' },
+        { name: 'Mind', label: '0m', pct: 0, color: '#a78bfa' }
+      ],
+      curHabits: '67,83,83,100,83,67,83,83,100,83,83,100,100,67'.split(',').map(Number),
+      prevHabits: '67,67,83,67,83,67,67,67,83,83,67,83,83,67'.split(',').map(Number)
+    },
+    28: {
+      focusTotal: '29h 35m',
+      focusDelta: '↗ +10% vs the 28 days before',
+      habitsPct: '80%',
+      habitsDelta: '↗ +0.7% vs before',
+      goalsMain: '5 of 5',
+      goalsSub: '6 of 6 done today',
+      sleepMain: '7.3 h',
+      sleepDelta: '↗ +0.1 h a night on average',
+      topArea: 'work',
+      bestDay: 'Thu 29 Oct',
+      bestDayDur: '2h 5m',
+      dailyMins: '75,60,90,125,50,45,30,80,70,95,60,85,40,55,50,45,80,60,135,25,40,45,60,75,35,100,0,50'.split(',').map(Number),
+      areas: [
+        { name: 'Work', label: '16h 40m', pct: 56, color: '#34d399' },
+        { name: 'Learning', label: '10h 25m', pct: 35, color: '#38bdf8' },
+        { name: 'Home', label: '2h 30m', pct: 9, color: '#f472b6' },
+        { name: 'Health', label: '0m', pct: 0, color: '#f59e0b' },
+        { name: 'Mind', label: '0m', pct: 0, color: '#a78bfa' }
+      ],
+      curHabits: '83,83,67,100,83,83,67,83,100,83,67,83,83,67,67,83,83,100,83,67,83,83,100,83,83,100,100,67'.split(',').map(Number),
+      prevHabits: '67,83,67,83,67,67,83,67,83,83,67,67,83,83,67,67,83,67,83,67,67,67,83,83,67,83,83,67'.split(',').map(Number)
+    }
+  };
+
+  let insRange = 7;
+
+  function fmtMins(m) {
+    if (!m) return '0m';
+    const h = Math.floor(m / 60);
+    const rem = m % 60;
+    return h ? `${h}h ${rem}m` : `${rem}m`;
+  }
+
+  window.setInsightsRange = function (days, btn) {
+    insRange = days;
+    document.querySelectorAll('[data-ins-days]').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderInsightsModule();
+  };
+
+  window.exportInsightsCsv = function () {
+    const rows = [
+      ['Date', 'Area', 'Duration (min)', 'Session'],
+      ['2026-11-23', 'Work', '50', 'Deep work: onboarding'],
+      ['2026-11-22', 'Learning', '45', 'German vocabulary'],
+      ['2026-11-21', 'Home', '50', 'Meal prep & tidy'],
+      ['2026-11-20', 'Work', '35', 'Budget review'],
+      ['2026-11-19', 'Work', '100', 'Portfolio case study'],
+      ['2026-11-18', 'Learning', '45', 'Deep Work ch. 6']
+    ];
+    const csv = rows.map(r => r.join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'crestly-focus-sessions.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+  window.renderInsightsModule = function () {
+    const d = INS_DATASETS[insRange] || INS_DATASETS[7];
+    document.getElementById('insFocusVal').textContent = d.focusTotal;
+    document.getElementById('insFocusDelta').textContent = d.focusDelta;
+    document.getElementById('insHabitsVal').textContent = d.habitsPct;
+    document.getElementById('insHabitsDelta').textContent = d.habitsDelta;
+    document.getElementById('insGoalsVal').textContent = d.goalsMain;
+    document.getElementById('insGoalsDelta').textContent = d.goalsSub;
+    document.getElementById('insSleepVal').textContent = d.sleepMain;
+    document.getElementById('insSleepDelta').textContent = d.sleepDelta;
+
+    document.getElementById('insNarrativeBanner').innerHTML =
+      `In the last ${insRange} days you focused for <strong>${d.focusTotal}</strong>, mostly on <strong>${d.topArea}</strong>; your best day was <strong>${d.bestDay}</strong> with ${d.bestDayDur}. You kept <strong>${d.habitsPct}</strong> of your habits and slept <strong>${d.sleepMain}</strong> a night.`;
+
+    // Focus Per Day Bars
+    const maxMin = Math.max(120, ...d.dailyMins);
+    const now = new Date();
+    const dayLabels = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+    let barsHtml = `
+      <div class="ins-y-axis">
+        <span>3h</span><span>1h 30m</span><span>0</span>
+      </div>
+    `;
+    d.dailyMins.forEach((m, idx) => {
+      const dt = new Date(now);
+      dt.setDate(now.getDate() - (d.dailyMins.length - 1 - idx));
+      const hPct = Math.max(3, Math.round((m / maxMin) * 100));
+      const isPeak = m === Math.max(...d.dailyMins) && m > 0;
+      const dateTxt = dt.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+      const bottomLbl = insRange === 28 ? dt.getDate() : dayLabels[dt.getDay()];
+      barsHtml += `
+        <div class="ins-bar-item">
+          <div class="ins-bar-tip"><strong>${fmtMins(m)}</strong><br><span style="color:#9ba8a0;">${dateTxt}</span></div>
+          <div class="ins-bar-col ${isPeak ? 'peak' : ''}" style="height:${hPct}%;"></div>
+          <span class="ins-bar-day">${bottomLbl}</span>
+        </div>
+      `;
+    });
+    document.getElementById('insFocusBarsBox').innerHTML = barsHtml;
+
+    // Focus By Area
+    document.getElementById('insFocusAreasList').innerHTML = d.areas.map(a => `
+      <div class="area-row">
+        <div class="area-row-top">
+          <span><span class="area-dot" style="background:${a.color};"></span>${a.name}</span>
+          <span style="color:#cfd8d3;">${a.label}</span>
+        </div>
+        <div class="area-bar-track">
+          <div class="area-bar-fill" style="width:${a.pct}%; background:${a.color};"></div>
+        </div>
+      </div>
+    `).join('');
+
+    // Dual-line Comparison SVG for Habits Kept Per Day
+    const w = 680;
+    const h = 195;
+    const padL = 40;
+    const padR = 14;
+    const padT = 38;
+    const padB = 26;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+
+    const toCoords = arr => arr.map((val, i) => {
+      const x = padL + (i / Math.max(1, arr.length - 1)) * plotW;
+      const y = padT + plotH - (val / 100) * plotH;
+      const dt = new Date(now);
+      dt.setDate(now.getDate() - (arr.length - 1 - i));
+      const shortDate = dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+      return { x, y, val, shortDate };
+    });
+
+    const smoothPath = pts => {
+      let path = `M ${pts[0].x.toFixed(1)},${pts[0].y.toFixed(1)}`;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const cx = ((pts[i].x + pts[i + 1].x) / 2).toFixed(1);
+        path += ` C ${cx},${pts[i].y.toFixed(1)} ${cx},${pts[i + 1].y.toFixed(1)} ${pts[i + 1].x.toFixed(1)},${pts[i + 1].y.toFixed(1)}`;
+      }
+      return path;
+    };
+
+    const curPts = toCoords(d.curHabits);
+    const prevPts = toCoords(d.prevHabits);
+    const curLine = smoothPath(curPts);
+    const prevLine = smoothPath(prevPts);
+    const curArea = `${curLine} L ${curPts[curPts.length - 1].x.toFixed(1)},${padT + plotH} L ${curPts[0].x.toFixed(1)},${padT + plotH} Z`;
+
+    const defIdx = Math.max(0, curPts.length - 2);
+    const defPt = curPts[defIdx];
+    const defPrev = prevPts[defIdx];
+    const defBoxX = Math.min(w - 115, Math.max(padL, defPt.x - 52)).toFixed(1);
+    const defBoxY = Math.max(2, defPt.y - 36).toFixed(1);
+
+    const hitRects = curPts.map((pt, idx) => {
+      const colW = plotW / curPts.length;
+      const pVal = prevPts[idx].val;
+      const bx = Math.min(w - 115, Math.max(padL, pt.x - 52)).toFixed(1);
+      const by = Math.max(2, pt.y - 36).toFixed(1);
+      return `
+        <rect x="${(pt.x - colW / 2).toFixed(1)}" y="${padT}" width="${colW.toFixed(1)}" height="${plotH}" fill="transparent" style="cursor:pointer;"
+          onmouseenter="
+            const g = this.closest('svg');
+            g.querySelector('.ins-xhair').setAttribute('x1', '${pt.x.toFixed(1)}');
+            g.querySelector('.ins-xhair').setAttribute('x2', '${pt.x.toFixed(1)}');
+            g.querySelector('.ins-xdot').setAttribute('cx', '${pt.x.toFixed(1)}');
+            g.querySelector('.ins-xdot').setAttribute('cy', '${pt.y.toFixed(1)}');
+            g.querySelector('.ins-tt-box').setAttribute('x', '${bx}');
+            g.querySelector('.ins-tt-box').setAttribute('y', '${by}');
+            g.querySelector('.ins-tt-main').setAttribute('x', '${(Number(bx) + 52).toFixed(1)}');
+            g.querySelector('.ins-tt-main').setAttribute('y', '${(Number(by) + 13).toFixed(1)}');
+            g.querySelector('.ins-tt-main').textContent = '${pt.val}%';
+            g.querySelector('.ins-tt-sub').setAttribute('x', '${(Number(bx) + 52).toFixed(1)}');
+            g.querySelector('.ins-tt-sub').setAttribute('y', '${(Number(by) + 25).toFixed(1)}');
+            g.querySelector('.ins-tt-sub').textContent = '${pt.shortDate} · before ${pVal}%';
+          "
+        />
+      `;
+    }).join('');
+
+    const xTicks = curPts
+      .filter((_, i) => insRange === 7 || i % Math.ceil(curPts.length / 7) === 0 || i === curPts.length - 1)
+      .map(pt => `<text x="${pt.x.toFixed(1)}" y="${h - 4}" text-anchor="middle" fill="#8f9e95" font-size="10">${pt.shortDate}</text>`)
+      .join('');
+
+    document.getElementById('insHabitsCompareWrap').innerHTML = `
+      <svg viewBox="0 0 ${w} ${h}" class="wln-svg-chart" style="height:210px;">
+        <defs>
+          <linearGradient id="insHabGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#22c55e" stop-opacity="0.26"/>
+            <stop offset="100%" stop-color="#22c55e" stop-opacity="0.02"/>
+          </linearGradient>
+        </defs>
+        <line x1="${padL}" y1="${padT}" x2="${w - padR}" y2="${padT}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 3"/>
+        <text x="0" y="${padT + 4}" fill="#8f9e95" font-size="10">100%</text>
+        <line x1="${padL}" y1="${padT + plotH / 2}" x2="${w - padR}" y2="${padT + plotH / 2}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 3"/>
+        <text x="0" y="${padT + plotH / 2 + 4}" fill="#8f9e95" font-size="10">50%</text>
+        <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 3"/>
+        <text x="0" y="${padT + plotH + 4}" fill="#8f9e95" font-size="10">0%</text>
+        ${xTicks}
+        <path d="${curArea}" fill="url(#insHabGrad)"/>
+        <path d="${prevLine}" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.8" stroke-dasharray="4 4"/>
+        <path d="${curLine}" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round"/>
+        <line class="ins-xhair" x1="${defPt.x.toFixed(1)}" y1="${padT}" x2="${defPt.x.toFixed(1)}" y2="${padT + plotH}" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+        <circle class="ins-xdot" cx="${defPt.x.toFixed(1)}" cy="${defPt.y.toFixed(1)}" r="4.5" fill="#141c18" stroke="#22c55e" stroke-width="2.5"/>
+        <rect class="ins-tt-box" x="${defBoxX}" y="${defBoxY}" width="104" height="31" rx="7" fill="#0d1310" stroke="rgba(255,255,255,0.16)"/>
+        <text class="ins-tt-main" x="${(Number(defBoxX) + 52).toFixed(1)}" y="${(Number(defBoxY) + 13).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${defPt.val}%</text>
+        <text class="ins-tt-sub" x="${(Number(defBoxX) + 52).toFixed(1)}" y="${(Number(defBoxY) + 25).toFixed(1)}" text-anchor="middle" fill="#9ba8a0" font-size="9">${defPt.shortDate} · before ${defPrev.val}%</text>
+        ${hitRects}
+      </svg>
+      <div style="display:flex; gap:18px; align-items:center; margin-top:8px; font-size:12px; color:#9ba8a0;">
+        <span><span class="area-dot" style="background:#22c55e;"></span>Last ${insRange} days</span>
+        <span><span style="display:inline-block; width:14px; border-top:2px dashed rgba(255,255,255,0.35); margin-right:6px; vertical-align:middle;"></span>The ${insRange} before</span>
+      </div>
+    `;
+  };
+
+  renderInsightsModule();
 })();
 </script>
 </body>
