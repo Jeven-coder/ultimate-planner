@@ -741,6 +741,18 @@ body.glass-mode .card { background: rgba(22, 32, 28, 0.72); backdrop-filter: blu
       <p style="font-size: 16px; font-weight: 600;">Every morning is a fresh start.</p>
     </div>
   </div>
+  
+  <!-- Bottom Motivational Progress Bar -->
+<div class="crestly-bottom-bar">
+  <div class="crestly-bottom-left">
+    <span class="crestly-bottom-icon">△</span>
+    <span>Small steps every day</span>
+  </div>
+  <div class="crestly-bottom-track">
+    <div class="crestly-bottom-fill" id="dailyStepsProgress"></div>
+  </div>
+  <div class="crestly-bottom-right">big changes over time</div>
+</div>
 </section>
 
 
@@ -1687,7 +1699,6 @@ function renderAll() {
 }
 
 renderCalendar();
-syncTimerDisplays();
 renderAll();
 </script>
 <script>
@@ -1778,6 +1789,223 @@ renderAll();
 
     window.addEventListener('load', wireSettingsTabs);
   })();
+</script>
+
+<script>
+  // === FOCUS TIMER, SESSIONS & SOUNDSCAPES ===
+  const focusLengths = { focus: 25, short: 5, long: 15 };
+  let currentFocusMode = 'focus';
+  let focusSecondsLeft = 25 * 60;
+  let focusTotalSeconds = 25 * 60;
+  let focusInterval = null;
+  let completedRounds = 0;
+  let todayFocusMinutes = 0;
+
+  let sessionHistory = JSON.parse(localStorage.getItem('crestly_focus_sessions') || 'null') || [
+    { title: 'Budget review', area: 'Work', date: 'Mon 24 Nov · 09:05', mins: 25 },
+    { title: 'Inbox zero', area: 'Work', date: 'Sun 23 Nov · 10:24', mins: 50 },
+    { title: 'Onboarding screens', area: 'Work', date: 'Sat 22 Nov · 16:07', mins: 25 },
+    { title: 'Deep Work, ch. 6', area: 'Learning', date: 'Fri 21 Nov · 12:46', mins: 25 },
+    { title: 'Morning meditation', area: 'Mind', date: 'Thu 20 Nov · 08:15', mins: 15 }
+  ];
+
+  function switchFocusSubtab(tabName, btn) {
+    ['timer', 'sessions', 'soundscapes'].forEach(name => {
+      const el = document.getElementById('focus-sub-' + name);
+      if (el) el.style.display = (name === tabName) ? '' : 'none';
+    });
+    document.querySelectorAll('.focus-subtab-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    if (tabName === 'sessions') renderFocusSessions('All');
+  }
+
+  function updateFocusDisplay() {
+    const mins = String(Math.floor(focusSecondsLeft / 60)).padStart(2, '0');
+    const secs = String(focusSecondsLeft % 60).padStart(2, '0');
+    const digitsEl = document.getElementById('pomoMainDigits');
+    if (digitsEl) digitsEl.textContent = `${mins}:${secs}`;
+
+    const ring = document.getElementById('pomoRingCircle');
+    if (ring) {
+      const circumference = 603;
+      const offset = circumference - (focusSecondsLeft / focusTotalSeconds) * circumference;
+      ring.style.strokeDashoffset = offset;
+    }
+  }
+
+  function setFocusMode(mode) {
+    clearInterval(focusInterval);
+    focusInterval = null;
+    currentFocusMode = mode;
+    focusSecondsLeft = focusLengths[mode] * 60;
+    focusTotalSeconds = focusSecondsLeft;
+
+    document.querySelectorAll('.focus-mode-pill[id^="mode-"]').forEach(p => p.classList.remove('active'));
+    const activePill = document.getElementById('mode-' + mode);
+    if (activePill) activePill.classList.add('active');
+
+    const labels = { focus: 'Focus time', short: 'Short break', long: 'Long break' };
+    document.getElementById('pomoModeLabel').textContent = labels[mode];
+    document.getElementById('pomoToggleBtn').textContent = '▶ Start';
+    updateFocusDisplay();
+  }
+
+  function adjustTimerLength(mode, delta) {
+    focusLengths[mode] = Math.max(1, Math.min(90, focusLengths[mode] + delta));
+    document.getElementById('len-' + mode).textContent = `${focusLengths[mode]} min`;
+    if (currentFocusMode === mode && !focusInterval) {
+      setFocusMode(mode);
+    }
+  }
+
+  function toggleFocusTimer() {
+    const btn = document.getElementById('pomoToggleBtn');
+    if (focusInterval) {
+      clearInterval(focusInterval);
+      focusInterval = null;
+      btn.textContent = '▶ Resume';
+      return;
+    }
+
+    btn.textContent = '⏸ Pause';
+    focusInterval = setInterval(() => {
+      if (focusSecondsLeft > 0) {
+        focusSecondsLeft--;
+        updateFocusDisplay();
+      } else {
+        clearInterval(focusInterval);
+        focusInterval = null;
+        btn.textContent = '▶ Start';
+        if (currentFocusMode === 'focus') {
+          completedRounds++;
+          todayFocusMinutes += focusLengths.focus;
+          document.getElementById('focusTodayMins').textContent = `${todayFocusMinutes} min`;
+          document.getElementById('focusTodayRounds').textContent = `${completedRounds} rounds finished`;
+          document.getElementById('currentRoundNum').textContent = (completedRounds % 4) + 1;
+          document.querySelectorAll('#roundSegments .round-seg').forEach((seg, idx) => {
+            seg.classList.toggle('done', idx < (completedRounds % 4 || 4));
+          });
+
+          const taskName = document.getElementById('focusTaskSelect')?.value || 'Focus session';
+          sessionHistory.unshift({
+            title: taskName,
+            area: 'Work',
+            date: 'Today · Just now',
+            mins: focusLengths.focus
+          });
+          localStorage.setItem('crestly_focus_sessions', JSON.stringify(sessionHistory));
+        }
+      }
+    }, 1000);
+  }
+
+  function resetFocusTimer() {
+    setFocusMode(currentFocusMode);
+  }
+
+  function renderFocusSessions(filterArea, chipBtn) {
+    if (chipBtn) {
+      document.querySelectorAll('#sessionFilterRow .session-chip').forEach(c => c.classList.remove('active'));
+      chipBtn.classList.add('active');
+    }
+    const listEl = document.getElementById('focusSessionsList');
+    if (!listEl) return;
+
+    const filtered = filterArea === 'All'
+      ? sessionHistory
+      : sessionHistory.filter(s => s.area === filterArea);
+
+    listEl.innerHTML = filtered.map(s => `
+      <div class="session-log-item">
+        <div>
+          <div style="font-weight:600; font-size:0.9rem;">${s.title}</div>
+          <div style="font-size:0.78rem; color:var(--text-secondary, #9aa59f);">${s.area} · ${s.date}</div>
+        </div>
+        <div style="font-weight:600; font-size:0.88rem;">${s.mins} min</div>
+      </div>
+    `).join('');
+  }
+
+  function filterFocusSessions(area, btn) {
+    renderFocusSessions(area, btn);
+  }
+
+  function exportSessionsCSV() {
+    const rows = [['Task', 'Area', 'Date', 'Minutes'], ...sessionHistory.map(s => [s.title, s.area, s.date, s.mins])];
+    const csv = rows.map(r => r.map(v => `"${v}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'crestly-focus-sessions.csv';
+    a.click();
+  }
+
+  // Web Audio Filtered Noise Generator (Zero external audio files needed)
+  let audioCtx = null;
+  let activeNoiseNode = null;
+  let activeGainNode = null;
+  let activeSoundId = null;
+
+  function toggleSoundscape(type, cardEl) {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    if (activeNoiseNode) {
+      activeNoiseNode.stop();
+      activeNoiseNode.disconnect();
+      activeNoiseNode = null;
+    }
+
+    document.querySelectorAll('.sound-card').forEach(c => {
+      c.classList.remove('playing');
+      c.querySelector('.sound-card-sub').textContent = 'Tap to play';
+    });
+
+    if (activeSoundId === type) {
+      activeSoundId = null;
+      return;
+    }
+
+    activeSoundId = type;
+    cardEl.classList.add('playing');
+    cardEl.querySelector('.sound-card-sub').textContent = 'Playing...';
+
+    const bufferSize = audioCtx.sampleRate * 2;
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    let lastOut = 0;
+    for (let i = 0; i < bufferSize; i++) {
+      const white = Math.random() * 2 - 1;
+      data[i] = (lastOut + (0.04 * white)) / 1.04;
+      lastOut = data[i];
+      data[i] *= 2.5;
+    }
+
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = buffer;
+    noise.loop = true;
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'lowpass';
+    const freqs = { rain: 950, forest: 650, stream: 1200, fire: 420 };
+    filter.frequency.value = freqs[type] || 800;
+
+    activeGainNode = audioCtx.createGain();
+    const vol = (document.querySelector('#focus-sub-soundscapes input[type="range"]')?.value || 50) / 100;
+    activeGainNode.gain.value = vol * 0.35;
+
+    noise.connect(filter);
+    filter.connect(activeGainNode);
+    activeGainNode.connect(audioCtx.destination);
+    noise.start();
+    activeNoiseNode = noise;
+  }
+
+  function setSoundscapeVolume(val) {
+    document.getElementById('soundVolumePct').textContent = val + '%';
+    if (activeGainNode) {
+      activeGainNode.gain.value = (val / 100) * 0.35;
+    }
+  }
 </script>
 </body>
 </html>
