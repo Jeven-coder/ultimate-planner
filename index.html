@@ -5,12 +5,48 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Jovan Daily Planner</title>
 <style>
-  /* Hero Landscape Background & Glass Mode */
-body.has-wallpaper {
-  background: linear-gradient(rgba(11, 17, 14, 0.55), rgba(11, 17, 14, 0.85)),
-              url('https://unsplash.com') center/cover fixed;
-}
-body.has-wallpaper .sidebar { background: rgba(11, 17, 14, 0.82); backdrop-filter: blur(12px); }
+    /* Scenic Wallpaper Background (Auto Dark & Light Mode) */
+  :root {
+    --bg-wallpaper: radial-gradient(circle at 75% 68%, rgba(234, 118, 56, 0.42) 0%, transparent 45%), radial-gradient(circle at 20% 25%, rgba(28, 78, 108, 0.65) 0%, transparent 55%), linear-gradient(160deg, #0b1926 0%, #152b3c 48%, #2b1d19 100%);
+    --bg-overlay: linear-gradient(180deg, rgba(10, 15, 22, 0.55) 0%, rgba(10, 14, 20, 0.78) 100%);
+  }
+
+  body.light-mode,
+  body.theme-light,
+  html[data-theme="light"],
+  body[data-theme="light"] {
+    --bg-wallpaper: radial-gradient(circle at 78% 22%, rgba(253, 186, 116, 0.55) 0%, transparent 48%), radial-gradient(circle at 18% 30%, rgba(125, 211, 252, 0.55) 0%, transparent 55%), linear-gradient(160deg, #dbeafe 0%, #e0f2fe 50%, #fef3c7 100%);
+    --bg-overlay: linear-gradient(180deg, rgba(244, 247, 250, 0.62) 0%, rgba(235, 240, 246, 0.78) 100%);
+  }
+
+  body,
+  body.has-wallpaper {
+    background-image: var(--bg-overlay), var(--bg-wallpaper) !important;
+    background-position: center !important;
+    background-size: cover !important;
+    background-attachment: fixed !important;
+    background-repeat: no-repeat !important;
+  }
+
+  .sidebar,
+  body.has-wallpaper .sidebar {
+    background: rgba(15, 20, 26, 0.62) !important;
+    backdrop-filter: blur(20px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
+  }
+
+  body.light-mode .sidebar,
+  body.theme-light .sidebar,
+  html[data-theme="light"] .sidebar,
+  body[data-theme="light"] .sidebar {
+    background: rgba(255, 255, 255, 0.68) !important;
+    border-right: 1px solid rgba(0, 0, 0, 0.08) !important;
+  }
+
+  .main, main {
+    background: transparent !important;
+  }
 
 /* Hero Clock & Weather */
 .hero-clock { font-size: 46px; font-weight: 700; letter-spacing: -1px; line-height: 1.1; font-variant-numeric: tabular-nums; }
