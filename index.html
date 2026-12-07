@@ -8016,14 +8016,42 @@ function submitAddGoalModal() {
     const notifCount = document.getElementById("topbarNotifCount");
     const clearBtn = document.getElementById("clearNotifsBtn");
 
+        function findSettingsThemeBtn(label) {
+      const buttons = document.querySelectorAll("#settings button, #setViewAppearance button, button");
+      for (const btn of buttons) {
+        if (btn.id === "topbarThemeToggle") continue;
+        if (btn.textContent.trim().toLowerCase() === label.toLowerCase()) {
+          return btn;
+        }
+      }
+      return null;
+    }
+
     function isCurrentlyLight() {
-      return (
-        document.body.classList.contains("light") ||
-        document.documentElement.classList.contains("light") ||
-        document.body.classList.contains("light-mode") ||
-        document.documentElement.getAttribute("data-theme") === "light" ||
-        document.body.getAttribute("data-theme") === "light"
-      );
+      const html = document.documentElement;
+      const body = document.body;
+      const allAttrs = [
+        html.className,
+        body.className,
+        html.getAttribute("data-theme") || "",
+        body.getAttribute("data-theme") || "",
+        html.getAttribute("data-mode") || "",
+        body.getAttribute("data-mode") || ""
+      ].join(" ").toLowerCase();
+
+      if (/\blight\b|theme-light|light-mode/.test(allAttrs)) return true;
+      if (/\bdark\b|theme-dark|dark-mode/.test(allAttrs)) return false;
+
+      const lightBtn = findSettingsThemeBtn("light");
+      if (lightBtn && (lightBtn.classList.contains("active") || lightBtn.getAttribute("aria-pressed") === "true" ||
+          getComputedStyle(lightBtn).backgroundColor !== "rgba(0, 0, 0, 0)")) {
+        return true;
+      }
+
+      const saved = (localStorage.getItem("crestly-theme") || localStorage.getItem("theme") || "").toLowerCase();
+      if (saved === "light") return true;
+      if (saved === "system") return window.matchMedia("(prefers-color-scheme: light)").matches;
+      return false;
     }
 
     function syncTopbarThemeIcon() {
@@ -8036,19 +8064,24 @@ function submitAddGoalModal() {
     }
 
     themeBtn?.addEventListener("click", () => {
-      const nextMode = isCurrentlyLight() ? "dark" : "light";
-      if (typeof applyThemeMode === "function") {
-        const matchingBtn = document.querySelector(`[data-theme-mode="${nextMode}"], [onclick*="${nextMode}"]`);
-        applyThemeMode(nextMode, matchingBtn);
+      const targetLabel = isCurrentlyLight() ? "dark" : "light";
+      const realBtn = findSettingsThemeBtn(targetLabel);
+
+      if (realBtn) {
+        realBtn.click();
+      } else if (typeof applyThemeMode === "function") {
+        applyThemeMode(targetLabel);
       } else {
-        document.body.classList.toggle("light", nextMode === "light");
-        document.body.classList.toggle("light-mode", nextMode === "light");
-        document.documentElement.setAttribute("data-theme", nextMode);
-        localStorage.setItem("crestly-theme", nextMode);
+        document.body.classList.toggle("light", targetLabel === "light");
+        document.body.classList.toggle("theme-light", targetLabel === "light");
+        document.documentElement.setAttribute("data-theme", targetLabel);
+        localStorage.setItem("crestly-theme", targetLabel);
       }
-      syncTopbarThemeIcon();
+
+      setTimeout(syncTopbarThemeIcon, 50);
     });
 
+    document.addEventListener("click", () => setTimeout(syncTopbarThemeIcon, 50));
     function collectReminders() {
       const items = [];
 
