@@ -1873,6 +1873,166 @@ body.glass-mode .card { background: rgba(22, 32, 28, 0.72); backdrop-filter: blu
   background: rgba(34, 197, 94, 0.2);
   color: #e8edea;
 }
+
+/* === WELLNESS MODULE === */
+.wln-2col {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 18px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .wln-2col {
+    grid-template-columns: 1fr;
+  }
+}
+.wln-water-top {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 18px;
+}
+.wln-cups-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.wln-cup-btn {
+  aspect-ratio: 0.85;
+  border-radius: 12px;
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: #8f9e95;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 6px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+.wln-cup-btn:hover {
+  transform: translateY(-2px);
+  border-color: #22c55e;
+}
+.wln-cup-btn.filled {
+  border-color: rgba(34, 197, 94, 0.6);
+  color: #fff;
+}
+.wln-cup-btn.filled::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 72%;
+  background: linear-gradient(180deg, rgba(34, 197, 94, 0.45), rgba(34, 197, 94, 0.75));
+  z-index: 0;
+}
+.wln-cup-btn span {
+  position: relative;
+  z-index: 1;
+}
+.wln-goal-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 13px;
+  color: #9ba8a0;
+}
+.wln-bars-wrap {
+  position: relative;
+  height: 190px;
+  display: grid;
+  grid-template-columns: 24px repeat(14, minmax(0, 1fr));
+  gap: 6px;
+  align-items: end;
+  padding-top: 16px;
+}
+.wln-bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.wln-bar-fill {
+  width: 100%;
+  max-width: 18px;
+  border-radius: 6px 6px 2px 2px;
+  background: rgba(34, 197, 94, 0.45);
+  transition: height 0.3s ease, background 0.2s ease;
+}
+.wln-bar-fill.goal-met {
+  background: #22c55e;
+}
+.wln-bar-lbl {
+  font-size: 10px;
+  color: #8f9e95;
+}
+.wln-goal-dashed {
+  position: absolute;
+  left: 26px;
+  right: 0;
+  border-top: 1.5px dashed rgba(255, 255, 255, 0.25);
+  pointer-events: none;
+}
+
+/* Sleep & Mood Emoji Row */
+.wln-emoji-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.wln-emoji-btn {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 10px 4px;
+  color: #cfd8d3;
+  font-size: 12px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.wln-emoji-btn span:first-child {
+  font-size: 18px;
+}
+.wln-emoji-btn.active {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: #f59e0b;
+  color: #fff;
+  font-weight: 600;
+}
+.wln-svg-chart {
+  width: 100%;
+  height: 180px;
+  overflow: visible;
+}
+.wln-note-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  margin-bottom: 8px;
+  font-size: 13px;
+}
 </style>
 </head>
 <body class="glass-mode has-wallpaper">
@@ -3010,51 +3170,173 @@ body.glass-mode .card { background: rgba(22, 32, 28, 0.72); backdrop-filter: blu
 
   <!-- WELLNESS -->
   <section id="wellness" class="section">
-    <div class="page-header">
-      <div>
-        <h2>Wellness</h2>
-        <p>Water, sleep and mood &mdash; the quiet things that decide how the day goes.</p>
-      </div>
+  <div class="hab-header-row">
+    <div>
+      <h1 style="margin:0 0 4px;">Wellness</h1>
+      <p style="margin:0; color:var(--text-secondary, #9aa59f); font-size:0.9rem;">Water, sleep and mood — the quiet things that decide how the day goes.</p>
     </div>
-    <div class="sub-tabs">
-      <div class="sub-tab active" onclick="switchWellnessTab('water', this)">Water</div>
-      <div class="sub-tab" onclick="switchWellnessTab('sleep', this)">Sleep</div>
-      <div class="sub-tab" onclick="switchWellnessTab('mood', this)">Mood</div>
+  </div>
+
+  <!-- Sub-tabs: Water | Sleep | Mood -->
+  <div class="hab-subtabs">
+    <button class="hab-subtab active" data-wln-tab="water" onclick="switchWellnessView('water', this)">Water</button>
+    <button class="hab-subtab" data-wln-tab="sleep" onclick="switchWellnessView('sleep', this)">Sleep</button>
+    <button class="hab-subtab" data-wln-tab="mood" onclick="switchWellnessView('mood', this)">Mood</button>
+  </div>
+
+  <!-- TAB 1: WATER -->
+  <div id="wlnViewWater" class="wln-2col">
+    <div class="goals-card">
+      <div class="goals-card-label" style="margin-bottom:14px;">TODAY</div>
+      <div class="wln-water-top">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 88 88">
+            <circle class="ring-bg" cx="44" cy="44" r="36"></circle>
+            <circle class="ring-fg" id="wlnWaterRing" cx="44" cy="44" r="36"
+                    stroke-dasharray="226.2" stroke-dashoffset="56.5"></circle>
+          </svg>
+          <div class="ring-label">
+            <strong id="wlnRingFraction">6 / 8</strong>
+            <span>glasses</span>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:26px; font-weight:700; color:#fff; margin-bottom:4px;" id="wlnMlTotal">1,500 ml</div>
+          <div style="font-size:13px; color:#9ba8a0; margin-bottom:12px;" id="wlnRemainingText">2 more glasses to go.</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="goals-btn-primary" style="padding:7px 14px; font-size:13px;" onclick="adjustWater(1)">+ Add a glass</button>
+            <button type="button" class="milestone-btn" onclick="adjustWater(-1)">↺ Undo</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="wln-cups-grid" id="wlnCupsGrid"></div>
+
+      <div class="wln-goal-bar">
+        <span>Daily goal</span>
+        <div class="step-controls">
+          <button type="button" class="step-btn" onclick="adjustWaterGoal(-1)">−</button>
+          <strong style="color:#fff;" id="wlnGoalLabel">8 glasses</strong>
+          <button type="button" class="step-btn" onclick="adjustWaterGoal(1)">+</button>
+        </div>
+      </div>
     </div>
 
-    <div id="wellness-water" class="card">
-      <div class="card-title">Daily Water Intake (250 ml per glass)</div>
-      <div class="stat-big" id="water-ml">0 ml</div>
-      <div class="stat-sub" id="water-glasses-label">0 / 8 glasses</div>
-      <div class="glasses-grid" id="glasses-grid"></div>
-      <div style="display:flex; gap:8px;">
-        <button class="btn" onclick="changeWater(1)">+ Add a glass</button>
-        <button class="btn btn-secondary" onclick="changeWater(-1)">Undo</button>
+    <div class="goals-card">
+      <div class="goals-card-label" style="margin-bottom:4px;">TWO WEEKS</div>
+      <div style="font-size:13px; color:#9ba8a0; margin-bottom:14px;" id="wlnTwoWeekSub">Goal met on 6 of 14 days.</div>
+      <div class="wln-bars-wrap" id="wlnTwoWeekChart"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: SLEEP -->
+  <div id="wlnViewSleep" class="wln-2col" style="display:none;">
+    <div class="goals-left-stack">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+        <div class="hab-kpi-card">
+          <div class="hab-kpi-label">🌙 Last night</div>
+          <div class="hab-kpi-val" style="font-size:22px;" id="wlnLastNightVal">7 h 24 min</div>
+          <div class="hab-kpi-sub" id="wlnLastNightSub">23:05 – 06:29</div>
+        </div>
+        <div class="hab-kpi-card">
+          <div class="hab-kpi-label">🕒 7-night average</div>
+          <div class="hab-kpi-val" style="font-size:22px;" id="wlnSleepAvgVal">7.4 h</div>
+          <div class="hab-kpi-sub" id="wlnSleepAvgSub">30 nights: 7.3 h</div>
+        </div>
+      </div>
+
+      <div class="goals-card">
+        <div class="goals-card-label" style="margin-bottom:14px;">LOG LAST NIGHT</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:14px;">
+          <div>
+            <label style="display:block; font-size:11px; color:#9ba8a0; margin-bottom:4px;">Hours</label>
+            <input type="number" id="wlnSleepHrsInput" class="goal-input" step="0.1" min="0" max="24" value="7.4">
+          </div>
+          <div>
+            <label style="display:block; font-size:11px; color:#9ba8a0; margin-bottom:4px;">Bed</label>
+            <input type="time" id="wlnSleepBedInput" class="goal-input" value="23:05">
+          </div>
+          <div>
+            <label style="display:block; font-size:11px; color:#9ba8a0; margin-bottom:4px;">Wake</label>
+            <input type="time" id="wlnSleepWakeInput" class="goal-input" value="06:29">
+          </div>
+        </div>
+
+        <label style="display:block; font-size:11px; color:#9ba8a0; margin-bottom:6px;">How rested?</label>
+        <div class="wln-emoji-row" id="wlnSleepRestRow">
+          <button type="button" class="wln-emoji-btn" data-val="1" onclick="selectSleepRest(1, this)"><span>😫</span><span>Low</span></button>
+          <button type="button" class="wln-emoji-btn" data-val="2" onclick="selectSleepRest(2, this)"><span>😕</span><span>Meh</span></button>
+          <button type="button" class="wln-emoji-btn" data-val="3" onclick="selectSleepRest(3, this)"><span>😐</span><span>Okay</span></button>
+          <button type="button" class="wln-emoji-btn active" data-val="4" onclick="selectSleepRest(4, this)"><span>🙂</span><span>Good</span></button>
+          <button type="button" class="wln-emoji-btn" data-val="5" onclick="selectSleepRest(5, this)"><span>😄</span><span>Great</span></button>
+        </div>
+
+        <button type="button" class="goals-btn-primary" style="width:100%; justify-content:center;" onclick="saveSleepEntry()">Save</button>
       </div>
     </div>
 
-    <div id="wellness-sleep" class="card" style="display:none;">
-      <div class="card-title">Nightly Sleep Log</div>
-      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:14px;">
-        <input type="number" id="sleep-hours" step="0.5" min="0" max="24" value="7.5" style="width:100px;">
-        <span>hours slept last night</span>
-        <button class="btn" onclick="logSleep()">Log Sleep</button>
+    <div class="goals-card">
+      <div class="pln-card-top">
+        <div class="goals-card-label" style="margin:0;">THIRTY NIGHTS</div>
+        <div class="area-pills" style="margin:0;">
+          <button type="button" class="area-pill active" id="wlnSleepModeHrs" onclick="setSleepChartMode('hours', this)">Hours</button>
+          <button type="button" class="area-pill" id="wlnSleepModeRest" onclick="setSleepChartMode('rested', this)">Rested</button>
+        </div>
       </div>
-      <div id="sleep-history" class="stat-sub"></div>
+      <div id="wlnSleepChartWrap"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: MOOD -->
+  <div id="wlnViewMood" class="wln-2col" style="display:none;">
+    <div class="goals-left-stack">
+      <div class="goals-card">
+        <div class="goals-card-label" style="margin-bottom:12px;">HOW ARE YOU TODAY?</div>
+        <div class="wln-emoji-row" id="wlnMoodSelectRow">
+          <button type="button" class="wln-emoji-btn" data-score="1" data-label="Low" data-emoji="😫" onclick="selectMoodOption(this)"><span>😫</span><span>Low</span></button>
+          <button type="button" class="wln-emoji-btn" data-score="2" data-label="Meh" data-emoji="😕" onclick="selectMoodOption(this)"><span>😕</span><span>Meh</span></button>
+          <button type="button" class="wln-emoji-btn" data-score="3" data-label="Okay" data-emoji="😐" onclick="selectMoodOption(this)"><span>😐</span><span>Okay</span></button>
+          <button type="button" class="wln-emoji-btn active" data-score="4" data-label="Good" data-emoji="🙂" onclick="selectMoodOption(this)"><span>🙂</span><span>Good</span></button>
+          <button type="button" class="wln-emoji-btn" data-score="5" data-label="Great" data-emoji="😄" onclick="selectMoodOption(this)"><span>😄</span><span>Great</span></button>
+        </div>
+
+        <div class="goal-field">
+          <label>A line about it (optional)</label>
+          <input type="text" id="wlnMoodNoteInput" class="goal-input" placeholder="Calm start, coffee by the window">
+        </div>
+
+        <button type="button" class="goals-btn-primary" style="width:100%; justify-content:center;" onclick="logMoodEntry()">Log mood</button>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px;">
+        <div class="hab-kpi-card" style="padding:14px;">
+          <div class="hab-kpi-label">30-day average</div>
+          <div style="font-size:20px; font-weight:700;" id="wlnMoodAvgStat">3.4 / 5</div>
+        </div>
+        <div class="hab-kpi-card" style="padding:14px;">
+          <div class="hab-kpi-label">Good or great</div>
+          <div style="font-size:20px; font-weight:700;" id="wlnMoodGoodStat">48%</div>
+        </div>
+        <div class="hab-kpi-card" style="padding:14px;">
+          <div class="hab-kpi-label">Logged</div>
+          <div style="font-size:20px; font-weight:700;" id="wlnMoodLoggedStat">29 days</div>
+        </div>
+      </div>
     </div>
 
-    <div id="wellness-mood" class="card" style="display:none;">
-      <div class="card-title">Daily Mood Check-In</div>
-      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
-        <button class="mood-btn" onclick="selectMood('Great', this)">Great</button>
-        <button class="mood-btn" onclick="selectMood('Good', this)">Good</button>
-        <button class="mood-btn" onclick="selectMood('Calm', this)">Calm</button>
-        <button class="mood-btn" onclick="selectMood('Tired', this)">Tired</button>
-        <button class="mood-btn" onclick="selectMood('Stressed', this)">Stressed</button>
+    <div class="goals-left-stack">
+      <div class="goals-card">
+        <div class="goals-card-label" style="margin-bottom:12px;">THIRTY DAYS</div>
+        <div id="wlnMoodChartWrap"></div>
       </div>
-      <div id="mood-status" class="stat-sub">No mood logged yet today.</div>
+
+      <div class="goals-card">
+        <div class="goals-card-label" style="margin-bottom:12px;">NOTES</div>
+        <div id="wlnMoodNotesList"></div>
+      </div>
     </div>
-  </section>
+  </div>
+</section>
 
   <!-- JOURNAL -->
   <section id="journal" class="section">
@@ -4809,6 +5091,239 @@ function submitAddGoalModal() {
   };
 
   renderPlannerModule();
+})();
+</script>
+
+<script>
+(function () {
+  const WLN_KEY = 'crestly_wellness_v1';
+  const DAY_NAMES = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+
+    let wlnState = JSON.parse(localStorage.getItem(WLN_KEY)) || {
+    waterToday: 6,
+    waterGoal: 8,
+        waterHistory: '8,7,9,6,8,8,5,7,8,9,6,8,7,6'.split(',').map(Number),
+    sleepLast: { hours: 7.4, bed: '23:05', wake: '06:29', rested: 4 },
+    sleep30: '7.2,6.8,7.5,8.0,7.1,6.5,7.4,7.8,7.3,6.9,7.6,8.1,7.0,6.7,7.5,7.4,7.9,6.6,7.2,7.7,7.4,6.9,7.5,7.8,7.1,7.3,7.6,7.0,7.5,7.4'.split(',').map(Number),
+    rested30: '4,3,4,5,4,3,4,4,4,3,4,5,3,3,4,4,5,3,4,4,4,3,4,5,4,4,4,3,4,4'.split(',').map(Number),
+    mood30: '3,4,4,2,3,5,4,3,4,3,2,4,4,3,5,4,3,3,4,4,3,2,4,5,4,3,4,3,4,4'.split(',').map(Number),
+    moodNotes: [
+      { emoji: '😐', label: 'Okay', text: 'Lovely dinner with friends', date: 'Sun 22 Nov' },
+      { emoji: '🙂', label: 'Good', text: 'Great run by the river', date: 'Sat 21 Nov' },
+      { emoji: '🙂', label: 'Good', text: 'Calm, cosy evening', date: 'Thu 19 Nov' },
+      { emoji: '😕', label: 'Meh', text: 'Calm, cosy evening', date: 'Tue 17 Nov' },
+      { emoji: '😐', label: 'Okay', text: 'Lovely dinner with friends', date: 'Mon 16 Nov' }
+    ]
+  };
+
+  let sleepChartMode = 'hours';
+  let selectedSleepRest = 4;
+  let selectedMood = { score: 4, label: 'Good', emoji: '🙂' };
+
+  function saveWln() {
+    localStorage.setItem(WLN_KEY, JSON.stringify(wlnState));
+  }
+
+  window.switchWellnessView = function (tab, btn) {
+    document.querySelectorAll('[data-wln-tab]').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    document.getElementById('wlnViewWater').style.display = tab === 'water' ? 'grid' : 'none';
+    document.getElementById('wlnViewSleep').style.display = tab === 'sleep' ? 'grid' : 'none';
+    document.getElementById('wlnViewMood').style.display = tab === 'mood' ? 'grid' : 'none';
+    renderWellnessModule();
+  };
+
+  window.adjustWater = function (delta) {
+    wlnState.waterToday = Math.max(0, Math.min(20, wlnState.waterToday + delta));
+    wlnState.waterHistory[wlnState.waterHistory.length - 1] = wlnState.waterToday;
+    saveWln();
+    renderWellnessModule();
+  };
+
+  window.setWaterCount = function (count) {
+    wlnState.waterToday = count;
+    wlnState.waterHistory[wlnState.waterHistory.length - 1] = count;
+    saveWln();
+    renderWellnessModule();
+  };
+
+  window.adjustWaterGoal = function (delta) {
+    wlnState.waterGoal = Math.max(4, Math.min(16, wlnState.waterGoal + delta));
+    saveWln();
+    renderWellnessModule();
+  };
+
+  window.selectSleepRest = function (val, btn) {
+    selectedSleepRest = val;
+    document.querySelectorAll('#wlnSleepRestRow .wln-emoji-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+  };
+
+  window.setSleepChartMode = function (mode, btn) {
+    sleepChartMode = mode;
+    document.querySelectorAll('#wlnSleepModeHrs, #wlnSleepModeRest').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderWellnessModule();
+  };
+
+  window.saveSleepEntry = function () {
+    const hrs = parseFloat(document.getElementById('wlnSleepHrsInput').value) || 7.4;
+    const bed = document.getElementById('wlnSleepBedInput').value || '23:05';
+    const wake = document.getElementById('wlnSleepWakeInput').value || '06:29';
+    wlnState.sleepLast = { hours: hrs, bed, wake, rested: selectedSleepRest };
+    wlnState.sleep30[wlnState.sleep30.length - 1] = hrs;
+    wlnState.rested30[wlnState.rested30.length - 1] = selectedSleepRest;
+    saveWln();
+    renderWellnessModule();
+  };
+  window.selectMoodOption = function (btn) {
+    document.querySelectorAll('#wlnMoodSelectRow .wln-emoji-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedMood = {
+      score: parseInt(btn.dataset.score, 10),
+      label: btn.dataset.label,
+      emoji: btn.dataset.emoji
+    };
+  };
+
+  window.logMoodEntry = function () {
+    const noteInput = document.getElementById('wlnMoodNoteInput');
+    const text = noteInput.value.trim() || 'Checked in';
+    const d = new Date();
+    const dateStr = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+    wlnState.mood30.push(selectedMood.score);
+    if (wlnState.mood30.length > 30) wlnState.mood30.shift();
+    wlnState.moodNotes.unshift({
+      emoji: selectedMood.emoji,
+      label: selectedMood.label,
+      text,
+      date: dateStr
+    });
+    noteInput.value = '';
+    saveWln();
+    renderWellnessModule();
+  };
+
+  function buildLineSvg(values, minVal, maxVal, strokeColor, yLabels) {
+    const w = 460;
+    const h = 150;
+    const padL = 36;
+    const padR = 10;
+    const padT = 12;
+    const padB = 22;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+
+    const pts = values.map((v, i) => {
+      const x = padL + (i / Math.max(1, values.length - 1)) * plotW;
+      const norm = (v - minVal) / Math.max(0.01, maxVal - minVal);
+      const y = padT + plotH - norm * plotH;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    });
+
+    const gridLines = yLabels.map((lbl, idx) => {
+      const y = padT + (idx / Math.max(1, yLabels.length - 1)) * plotH;
+      return `
+        <line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+        <text x="0" y="${y + 4}" fill="#8f9e95" font-size="10">${lbl}</text>
+      `;
+    }).join('');
+
+    return `
+      <svg viewBox="0 0 ${w} ${h}" class="wln-svg-chart">
+        ${gridLines}
+        <polyline fill="none" stroke="${strokeColor}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(' ')}"/>
+      </svg>
+    `;
+  }
+
+  window.renderWellnessModule = function () {
+    // 1. Water Tab
+    const goal = wlnState.waterGoal;
+    const cur = wlnState.waterToday;
+    const pct = Math.min(100, Math.round((cur / goal) * 100));
+    const offset = 226.2 - (pct / 100) * 226.2;
+    document.getElementById('wlnWaterRing').style.strokeDashoffset = offset;
+    document.getElementById('wlnRingFraction').textContent = `${cur} / ${goal}`;
+    document.getElementById('wlnMlTotal').textContent = `${(cur * 250).toLocaleString()} ml`;
+    document.getElementById('wlnRemainingText').textContent =
+      cur >= goal ? 'Daily hydration goal reached!' : `${goal - cur} more glasses to go.`;
+    document.getElementById('wlnGoalLabel').textContent = `${goal} glasses`;
+
+    const totalCups = Math.max(goal, cur, 8);
+    let cupsHtml = '';
+    for (let i = 1; i <= totalCups; i++) {
+      const filled = i <= cur;
+      cupsHtml += `
+        <button type="button" class="wln-cup-btn ${filled ? 'filled' : ''}" onclick="setWaterCount(${i === cur ? i - 1 : i})">
+          <span>${filled ? '+250' : ''}</span>
+        </button>
+      `;
+    }
+    document.getElementById('wlnCupsGrid').innerHTML = cupsHtml;
+
+    const metDays = wlnState.waterHistory.filter(v => v >= goal).length;
+    document.getElementById('wlnTwoWeekSub').textContent = `Goal met on ${metDays} of 14 days.`;
+    const maxBar = Math.max(goal + 2, ...wlnState.waterHistory);
+    const goalPctHeight = Math.round((goal / maxBar) * 145);
+    const now = new Date();
+    let barsHtml = `
+      <div style="display:flex; flex-direction:column; justify-content:space-between; height:145px; font-size:10px; color:#8f9e95; padding-bottom:18px;">
+        <span>${maxBar}</span><span>${Math.round(maxBar / 2)}</span><span>0</span>
+      </div>
+      <div class="wln-goal-dashed" style="bottom:${18 + goalPctHeight}px;"></div>
+    `;
+    wlnState.waterHistory.forEach((val, idx) => {
+      const d = new Date(now);
+      d.setDate(now.getDate() - (13 - idx));
+      const hPx = Math.max(6, Math.round((val / maxBar) * 145));
+      barsHtml += `
+        <div class="wln-bar-col">
+          <div class="wln-bar-fill ${val >= goal ? 'goal-met' : ''}" style="height:${hPx}px;" title="${val} glasses"></div>
+          <span class="wln-bar-lbl">${DAY_NAMES[d.getDay()]}</span>
+        </div>
+      `;
+    });
+    document.getElementById('wlnTwoWeekChart').innerHTML = barsHtml;
+
+    // 2. Sleep Tab
+    const hrs = wlnState.sleepLast.hours;
+    const wholeH = Math.floor(hrs);
+    const mins = Math.round((hrs - wholeH) * 60);
+    document.getElementById('wlnLastNightVal').textContent = `${wholeH} h ${mins} min`;
+    document.getElementById('wlnLastNightSub').textContent = `${wlnState.sleepLast.bed} – ${wlnState.sleepLast.wake}`;
+    const avg30 = (wlnState.sleep30.reduce((a, b) => a + b, 0) / wlnState.sleep30.length).toFixed(1);
+    const avg7 = (wlnState.sleep30.slice(-7).reduce((a, b) => a + b, 0) / 7).toFixed(1);
+    document.getElementById('wlnSleepAvgVal').textContent = `${avg7} h`;
+    document.getElementById('wlnSleepAvgSub').textContent = `30 nights: ${avg30} h`;
+
+    document.getElementById('wlnSleepChartWrap').innerHTML = sleepChartMode === 'hours'
+      ? buildLineSvg(wlnState.sleep30, 5, 9.5, '#22c55e', ['9.0 h', '7.0 h', '5.0 h'])
+      : buildLineSvg(wlnState.rested30, 1, 5, '#22c55e', ['Great', 'Okay', 'Low']);
+
+    // 3. Mood Tab
+    const mAvg = (wlnState.mood30.reduce((a, b) => a + b, 0) / wlnState.mood30.length).toFixed(1);
+    const goodPct = Math.round((wlnState.mood30.filter(s => s >= 4).length / wlnState.mood30.length) * 100);
+    document.getElementById('wlnMoodAvgStat').textContent = `${mAvg} / 5`;
+    document.getElementById('wlnMoodGoodStat').textContent = `${goodPct}%`;
+    document.getElementById('wlnMoodLoggedStat').textContent = `${wlnState.mood30.length} days`;
+
+    document.getElementById('wlnMoodChartWrap').innerHTML =
+      buildLineSvg(wlnState.mood30, 1, 5, '#f59e0b', ['Great', 'Okay', 'Low']);
+
+    document.getElementById('wlnMoodNotesList').innerHTML = wlnState.moodNotes.slice(0, 6).map(n => `
+      <div class="wln-note-row">
+        <div>
+          <span style="margin-right:6px;">${n.emoji}</span>
+          <strong style="margin-right:8px;">${n.label}</strong>
+          <span style="color:#cfd8d3;">${n.text}</span>
+        </div>
+        <span style="font-size:11px; color:#8f9e95; flex-shrink:0;">${n.date}</span>
+      </div>
+    `).join('');
+  };
+
+  renderWellnessModule();
 })();
 </script>
 </body>
