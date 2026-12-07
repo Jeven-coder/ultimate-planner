@@ -4,10 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Crestly Daily Planner</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#5f826b">
-<link rel="apple-touch-icon" href="icon-192.png">
-
 <style>
   /* Hero Landscape Background & Glass Mode */
 body.has-wallpaper {
@@ -208,6 +204,7 @@ body.glass-mode .card { background: rgba(22, 32, 28, 0.72); backdrop-filter: blu
     <div class="nav-group-label">Reflect</div>
     <div class="nav-item" data-tab="wellness"><span>Wellness</span></div>
     <div class="nav-item" data-tab="journal"><span>Journal</span></div>
+    <div class="nav-item" data-tab="settings"><span>Settings</span></div>
   </div>
   <div class="sidebar-footer">
     <div class="mini-timer">
@@ -1207,13 +1204,6 @@ function renderAll() {
 renderCalendar();
 syncTimerDisplays();
 renderAll();
-</script>
-  <script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js');
-    });
-  }
 </script>
 </body>
 </html>
