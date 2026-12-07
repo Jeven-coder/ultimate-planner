@@ -2785,34 +2785,82 @@ renderAll();
     const searchInput = document.querySelector('input[placeholder*="Search anything"]');
     if (!searchInput) return;
 
-    // Find the exact compact header row (height under 120px, not the whole page wrapper)
+    // Find the exact compact header row (height under 140px, not the whole page wrapper)
     let topBar = searchInput.parentElement;
-    while (topBar && topBar.parentElement && topBar.parentElement.offsetHeight < 120) {
+    while (topBar && topBar.parentElement && topBar.parentElement.offsetHeight < 140) {
       topBar = topBar.parentElement;
     }
     if (!topBar) return;
 
     const mainContainer = topBar.parentElement;
+    const searchWrapper = searchInput.parentElement !== topBar ? searchInput.parentElement : searchInput;
 
     function pinTopBar() {
-      const rect = mainContainer.getBoundingClientRect();
-      Object.assign(topBar.style, {
-        position: 'fixed',
-        top: '14px',
-        left: rect.left + 'px',
-        width: rect.width + 'px',
-        zIndex: '999',
-        background: 'rgba(20, 26, 23, 0.85)',
-        backdropFilter: 'blur(16px)',
-        WebkitBackdropFilter: 'blur(16px)',
-        padding: '12px 18px',
-        borderRadius: '16px',
-        border: '1px solid rgba(255, 255, 255, 0.1)',
-        boxShadow: '0 10px 30px rgba(0, 0, 0, 0.35)',
-        boxSizing: 'border-box'
-      });
-      // Push content down so the fixed bar doesn't cover the clock/hero card
-      mainContainer.style.paddingTop = (topBar.offsetHeight + 24) + 'px';
+      const isMobile = window.innerWidth < 768;
+
+      if (isMobile) {
+        // Keep inside the mobile layout and stack the search bar onto a second row
+        Object.assign(topBar.style, {
+          position: 'relative',
+          top: 'auto',
+          left: 'auto',
+          width: '100%',
+          zIndex: '20',
+          background: 'rgba(20, 26, 23, 0.85)',
+          backdropFilter: 'blur(16px)',
+          webkitBackdropFilter: 'blur(16px)',
+          padding: '12px 14px',
+          borderRadius: '16px',
+          border: '1px solid rgba(255, 255, 255, 0.1)',
+          boxShadow: '0 10px 30px rgba(0, 0, 0, 0.35)',
+          boxSizing: 'border-box',
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '10px',
+          marginBottom: '16px'
+        });
+
+        Object.assign(searchWrapper.style, {
+          order: '3',
+          flex: '1 1 100%',
+          width: '100%',
+          minWidth: '0'
+        });
+
+        searchInput.style.width = '100%';
+        searchInput.style.boxSizing = 'border-box';
+        mainContainer.style.paddingTop = '';
+      } else {
+        // Desktop: Pin cleanly at the top matching mainContainer width
+        const rect = mainContainer.getBoundingClientRect();
+        Object.assign(topBar.style, {
+          position: 'fixed',
+          top: '14px',
+          left: rect.left + 'px',
+          width: rect.width + 'px',
+          zIndex: '999',
+          background: 'rgba(20, 26, 23, 0.85)',
+          backdropFilter: 'blur(16px)',
+          webkitBackdropFilter: 'blur(16px)',
+          padding: '12px 18px',
+          borderRadius: '16px',
+          border: '1px solid rgba(255, 255, 255, 0.1)',
+          boxShadow: '0 10px 30px rgba(0, 0, 0, 0.35)',
+          boxSizing: 'border-box',
+          flexWrap: 'nowrap',
+          marginBottom: ''
+        });
+
+        Object.assign(searchWrapper.style, {
+          order: '',
+          flex: '',
+          width: ''
+        });
+
+        mainContainer.style.paddingTop = (topBar.offsetHeight + 24) + 'px';
+      }
     }
 
     pinTopBar();
