@@ -969,10 +969,13 @@ body.glass-mode .card { background: rgba(22, 32, 28, 0.72); backdrop-filter: blu
   position: sticky;
   top: 0;
   z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03)) !important;
   backdrop-filter: blur(20px) saturate(140%) !important;
   -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
-  padding: 12px 18px;
+  padding: 7px 14px !important;
   margin-bottom: 16px;
   border-radius: 16px;
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
@@ -981,11 +984,17 @@ body.glass-mode .card { background: rgba(22, 32, 28, 0.72); backdrop-filter: blu
   transition: box-shadow 0.25s ease, background 0.25s ease;
 }
 
-/* === TOPBAR GLASS SEARCH, THEME TOGGLE & NOTIFICATIONS === */
-.topbar-actions {
+/* Remove inner dark box/border around search & icons */
+.topbar-actions,
+.topbar > div {
   display: flex;
   align-items: center;
   gap: 10px;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
 }
 
 .topbar-search-wrap {
