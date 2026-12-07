@@ -2927,7 +2927,17 @@ body.motion-calm * {
 
     #today .t-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
     #today .t-stack { display: flex; flex-direction: column; gap: 18px; }
-    #today .t-card { background: var(--card-bg, var(--t-tint)); border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 20px; position: relative; backdrop-filter: blur(14px); }
+        #today .t-card {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-top-color: rgba(255, 255, 255, 0.22);
+      border-radius: 18px;
+      padding: 20px;
+      position: relative;
+      backdrop-filter: blur(20px) saturate(140%);
+      -webkit-backdrop-filter: blur(20px) saturate(140%);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
     #today .t-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-secondary, #9ba8a0); }
     #today .t-icon-btn { width: 28px; height: 28px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.04); color: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; transition: 0.15s; }
     #today .t-icon-btn:hover { background: rgba(255,255,255,0.12); color: var(--t-primary); }
