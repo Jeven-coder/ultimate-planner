@@ -2274,6 +2274,278 @@ body.glass-mode .card { background: rgba(22, 32, 28, 0.72); backdrop-filter: blu
   opacity: 1;
   transform: translateY(0);
 }
+
+/* === SETTINGS & LIVE THEME ENGINE === */
+:root {
+  --crestly-primary: #22c55e;
+  --crestly-secondary: #38bdf8;
+  --crestly-tint: rgba(24, 32, 28, 0.88);
+  --crestly-radius: 16px;
+  --crestly-glow: 0px;
+}
+
+body.theme-light {
+  background: #f4f6f5 !important;
+  color: #16201b !important;
+}
+body.theme-light aside,
+body.theme-light .sidebar {
+  background: #ffffff !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+  color: #16201b !important;
+}
+body.theme-light .goals-card,
+body.theme-light .hab-kpi-card,
+body.theme-light .hab-item-card,
+body.theme-light .hab-streak-card,
+body.theme-light .ins-kpi-card,
+body.theme-light .ins-summary-banner,
+body.theme-light .jrn-filter-bar,
+body.theme-light .jrn-prompt-banner,
+body.theme-light .jrn-entry-card,
+body.theme-light .card,
+body.theme-light .set-card {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border-color: rgba(0, 0, 0, 0.09) !important;
+  color: #16201b !important;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05) !important;
+}
+body.theme-light h1,
+body.theme-light h2,
+body.theme-light h3,
+body.theme-light strong,
+body.theme-light .hab-kpi-val,
+body.theme-light .ins-kpi-val {
+  color: #111915 !important;
+}
+body.theme-light .goal-input,
+body.theme-light .set-input {
+  background: #f1f4f2 !important;
+  border-color: rgba(0, 0, 0, 0.14) !important;
+  color: #111915 !important;
+}
+
+/* Global Dynamic Accent & Card Overrides */
+.nav-item.active,
+.goals-btn-primary,
+.hab-dot-btn.done,
+.hab-bar-fill.goal-met,
+.set-switch.on {
+  background-color: var(--crestly-primary) !important;
+  border-color: var(--crestly-primary) !important;
+}
+.nav-item.active {
+  box-shadow: 0 0 var(--crestly-glow) var(--crestly-primary) !important;
+}
+.hab-subtab.active,
+.goals-subtab-btn.active {
+  color: var(--crestly-primary) !important;
+}
+.hab-subtab.active::after {
+  background: var(--crestly-primary) !important;
+}
+.goals-card,
+.hab-kpi-card,
+.hab-item-card,
+.hab-streak-card,
+.ins-kpi-card,
+.ins-summary-banner,
+.jrn-filter-bar,
+.jrn-prompt-banner,
+.jrn-entry-card,
+.set-card {
+  border-radius: var(--crestly-radius) !important;
+}
+body.style-solid .goals-card,
+body.style-solid .hab-kpi-card,
+body.style-solid .ins-kpi-card,
+body.style-solid .jrn-entry-card,
+body.style-solid .set-card {
+  backdrop-filter: none !important;
+  background: #18201c !important;
+}
+body.theme-light.style-solid .goals-card,
+body.theme-light.style-solid .set-card {
+  background: #ffffff !important;
+}
+body.density-compact .goals-card,
+body.density-compact .hab-kpi-card,
+body.density-compact .ins-kpi-card,
+body.density-compact .set-card {
+  padding: 12px 14px !important;
+}
+body.motion-calm * {
+  transition: none !important;
+  animation: none !important;
+}
+
+.set-2col {
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  gap: 18px;
+  align-items: start;
+}
+@media (max-width: 920px) {
+  .set-2col {
+    grid-template-columns: 1fr;
+  }
+}
+.set-card {
+  background: rgba(24, 32, 28, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 18px 20px;
+}
+.set-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.set-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+.set-row-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+.set-row-sub {
+  font-size: 12px;
+  color: #8f9e95;
+}
+.set-seg {
+  display: inline-flex;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 3px;
+}
+.set-seg-btn {
+  background: none;
+  border: none;
+  color: #9ba8a0;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.set-seg-btn.active {
+  background: var(--crestly-primary);
+  color: #0b1410;
+}
+.set-palette-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 14px;
+}
+.set-pal-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.set-pal-btn.active {
+  border-color: var(--crestly-primary);
+  background: rgba(34, 197, 94, 0.14);
+}
+.set-swatch-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.set-color-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.set-color-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.set-color-box input[type="color"] {
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+}
+.set-hex-pill {
+  font-family: monospace;
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.set-switch {
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: none;
+  position: relative;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.18s ease;
+}
+.set-switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.18s ease;
+}
+.set-switch.on::after {
+  transform: translateX(18px);
+}
+.set-toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: #141c18;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 2000;
+}
+.set-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
 </style>
 </head>
 <body class="glass-mode has-wallpaper">
@@ -2496,119 +2768,324 @@ body.glass-mode .card { background: rgba(22, 32, 28, 0.72); backdrop-filter: blu
 
 <!-- ==================== SETTINGS VIEW ==================== -->
 <section id="settings" class="section">
-  <div class="page-header">
+  <div class="hab-header-row">
     <div>
-      <h2>Settings</h2>
-      <p>Make Crestly yours - your times, your colours, your reminders.</p>
+      <h1 style="margin:0 0 4px;">Settings</h1>
+      <p style="margin:0; color:var(--text-secondary, #9aa59f); font-size:0.9rem;">Make Crestly yours — your times, your colours, your reminders.</p>
     </div>
   </div>
 
-  <div class="tabs">
-    <button class="tab-btn active" onclick="switchSettingsTab('profile', this)">Profile</button>
-    <button class="tab-btn" onclick="switchSettingsTab('appearance', this)">Appearance</button>
-    <button class="tab-btn" onclick="switchSettingsTab('reminders', this)">Reminders</button>
-    <button class="tab-btn" onclick="switchSettingsTab('data', this)">Data</button>
+  <!-- Sub-tabs: Profile | Appearance | Reminders | Data -->
+  <div class="hab-subtabs">
+    <button class="hab-subtab active" data-set-tab="profile" onclick="switchSettingsView('profile', this)">Profile</button>
+    <button class="hab-subtab" data-set-tab="appearance" onclick="switchSettingsView('appearance', this)">Appearance</button>
+    <button class="hab-subtab" data-set-tab="reminders" onclick="switchSettingsView('reminders', this)">Reminders</button>
+    <button class="hab-subtab" data-set-tab="data" onclick="switchSettingsView('data', this)">Data</button>
   </div>
 
-  <!-- Tab 1: Profile -->
-  <div id="settings-profile" class="settings-pane grid-2">
-    <div class="card">
-      <div class="grid-2">
-        <div class="form-group"><label class="form-label">Name</label><input class="form-input" value="Elif Demir"></div>
-        <div class="form-group"><label class="form-label">Email</label><input class="form-input" value="elif@crestly.app"></div>
+  <!-- TAB 1: PROFILE -->
+  <div id="setViewProfile" class="set-2col">
+    <div class="set-card">
+      <div class="goals-card-label" style="margin-bottom:14px;">👤 YOU</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;" class="goal-field">
+        <div>
+          <label>Name</label>
+          <input type="text" id="setProfName" class="goal-input set-input" value="Elif Demir">
+        </div>
+        <div>
+          <label>Email</label>
+          <input type="email" id="setProfEmail" class="goal-input set-input" value="elif@crestly.app">
+        </div>
       </div>
-      <div class="form-group"><label class="form-label">City (for the weather)</label><input class="form-input" value="Innsbruck"></div>
-      <div class="grid-2">
-        <div class="form-group"><label class="form-label">You wake at</label><input type="time" class="form-input" value="06:30"></div>
-        <div class="form-group"><label class="form-label">You go to bed at</label><input type="time" class="form-input" value="23:00"></div>
+
+      <div class="goal-field">
+        <label>City (for the weather)</label>
+        <input type="text" id="setProfCity" class="goal-input set-input" value="Innsbruck">
       </div>
-      <div class="form-group"><label class="form-label">About you</label><textarea class="form-input" rows="2">Product designer. Morning person in training.</textarea></div>
-      <button class="btn-primary">Save profile</button>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;" class="goal-field">
+        <div>
+          <label>You wake at</label>
+          <input type="time" id="setProfWake" class="goal-input set-input" value="06:30">
+        </div>
+        <div>
+          <label>You go to bed at</label>
+          <input type="time" id="setProfBed" class="goal-input set-input" value="23:00">
+        </div>
+      </div>
+
+      <div class="goal-field">
+        <label>About you</label>
+        <textarea id="setProfBio" class="goal-input set-input" rows="2">Product designer. Morning person in training.</textarea>
+      </div>
+
+      <button type="button" class="goals-btn-primary" onclick="saveProfileSettings()">Save profile</button>
     </div>
-    <div class="card">
-      <h4 style="font-size:12px; text-transform:uppercase; color:var(--text-secondary); margin-bottom:10px;">Why the times matter</h4>
-      <p style="font-size:13px; color:var(--text-secondary); line-height:1.6;">
-        Your wake and bed times draw the line along the foot of Today - how much of your waking day has passed - and decide when the evening reflection reminder comes.
+
+    <div class="set-card">
+      <div class="goals-card-label" style="margin-bottom:10px;">WHY THE TIMES MATTER</div>
+      <p style="font-size:13.5px; line-height:1.6; color:#9ba8a0; margin:0;">
+        Your wake and bed times draw the line along the foot of Today — how much of your waking day has passed — and decide when the evening reflection reminder comes.
       </p>
     </div>
   </div>
 
-  <!-- Tab 2: Appearance -->
-  <div id="settings-appearance" class="settings-pane grid-2" style="display:none;">
-    <div class="card">
-      <div class="switch-row">
-        <div><strong>Palette</strong><div style="font-size:12px; color:var(--text-secondary);">Accent colour theme</div></div>
-        <div class="pill-group">
-          <button class="pill-option active" onclick="setAccent('#2ecc71')">Pine</button>
-          <button class="pill-option" onclick="setAccent('#38bdf8')">Fjord</button>
-          <button class="pill-option" onclick="setAccent('#fb923c')">Alpenglow</button>
-          <button class="pill-option" onclick="setAccent('#a78bfa')">Glacier</button>
+  <!-- TAB 2: APPEARANCE -->
+  <div id="setViewAppearance" class="set-2col" style="display:none;">
+    <div class="set-card">
+      <div class="goals-card-label" style="margin-bottom:10px;">🎨 APPEARANCE</div>
+
+      <div class="set-row">
+        <div>
+          <div class="set-row-title">Theme</div>
+          <div class="set-row-sub">System follows your device</div>
+        </div>
+        <div class="set-seg" id="setThemeSeg">
+          <button type="button" class="set-seg-btn" data-val="light" onclick="applyThemeMode('light', this)">Light</button>
+          <button type="button" class="set-seg-btn active" data-val="dark" onclick="applyThemeMode('dark', this)">Dark</button>
+          <button type="button" class="set-seg-btn" data-val="system" onclick="applyThemeMode('system', this)">System</button>
         </div>
       </div>
-      <div class="switch-row">
-        <div><strong>Style</strong><div style="font-size:12px; color:var(--text-secondary);">Glass shows the photo through the cards</div></div>
-        <div class="pill-group">
-          <button class="pill-option active" onclick="document.body.classList.add('glass-mode')">Glass</button>
-          <button class="pill-option" onclick="document.body.classList.remove('glass-mode')">Solid</button>
+
+      <div style="padding:14px 0; border-bottom:1px solid rgba(255,255,255,0.06);">
+        <div class="set-row-title">Palette</div>
+        <div class="set-row-sub">Each one is checked for contrast in both themes</div>
+        <div class="set-palette-grid" id="setPaletteGrid">
+          <button type="button" class="set-pal-btn active" data-pal="pine" onclick="applyColorPalette('pine', this)"><span class="set-swatch-dot" style="background:#22c55e;"></span>Pine</button>
+          <button type="button" class="set-pal-btn" data-pal="fjord" onclick="applyColorPalette('fjord', this)"><span class="set-swatch-dot" style="background:#0ea5e9;"></span>Fjord</button>
+          <button type="button" class="set-pal-btn" data-pal="alpenglow" onclick="applyColorPalette('alpenglow', this)"><span class="set-swatch-dot" style="background:#c97a30;"></span>Alpenglow</button>
+          <button type="button" class="set-pal-btn" data-pal="glacier" onclick="applyColorPalette('glacier', this)"><span class="set-swatch-dot" style="background:#06b6d4;"></span>Glacier</button>
+          <button type="button" class="set-pal-btn" data-pal="clay" onclick="applyColorPalette('clay', this)"><span class="set-swatch-dot" style="background:#b45309;"></span>Clay</button>
+        </div>
+
+        <div class="set-color-row">
+          <div>
+            <div class="set-row-title">Primary</div>
+            <div class="set-row-sub">Buttons, the active page, focus, chart 1</div>
+          </div>
+          <div class="set-color-box">
+            <input type="color" id="setPrimaryPicker" value="#22c55e" oninput="applyCustomColors()">
+            <span class="set-hex-pill" id="setPrimaryHex">#22c55e</span>
+          </div>
+        </div>
+
+        <div class="set-color-row">
+          <div>
+            <div class="set-row-title">Secondary</div>
+            <div class="set-row-sub">Water, breaks, links, chart 2</div>
+          </div>
+          <div class="set-color-box">
+            <input type="color" id="setSecondaryPicker" value="#38bdf8" oninput="applyCustomColors()">
+            <span class="set-hex-pill" id="setSecondaryHex">#38bdf8</span>
+          </div>
+        </div>
+
+        <div class="set-color-row">
+          <div>
+            <div class="set-row-title">Tint</div>
+            <div class="set-row-sub">The glass hue — kept soft so text stays readable</div>
+          </div>
+          <div class="set-color-box">
+            <input type="color" id="setTintPicker" value="#18201c" oninput="applyCustomColors()">
+            <span class="set-hex-pill" id="setTintHex">#18201c</span>
+          </div>
         </div>
       </div>
-      <div class="switch-row" style="border:none;">
-        <div><strong>Roundness</strong><div style="font-size:12px; color:var(--text-secondary);">Cards, buttons, inputs, menus</div></div>
-        <span style="font-size:13px; color:var(--accent);">16px</span>
+
+      <div class="set-row">
+        <div>
+          <div class="set-row-title">Text size</div>
+          <div class="set-row-sub">Every label and figure scales</div>
+        </div>
+        <div class="set-seg" id="setTextSizeSeg">
+          <button type="button" class="set-seg-btn" onclick="applyTextSize(0.92, this)">S</button>
+          <button type="button" class="set-seg-btn active" onclick="applyTextSize(1.0, this)">M</button>
+          <button type="button" class="set-seg-btn" onclick="applyTextSize(1.07, this)">L</button>
+          <button type="button" class="set-seg-btn" onclick="applyTextSize(1.14, this)">XL</button>
+        </div>
+      </div>
+
+      <div class="set-row">
+        <div>
+          <div class="set-row-title">Glow</div>
+          <div class="set-row-sub">A soft halo on the main button and active page</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <input type="range" id="setGlowRange" min="0" max="24" value="0" oninput="applyGlow(this.value)">
+          <span style="font-size:12px; width:34px;" id="setGlowLabel">0%</span>
+        </div>
+      </div>
+
+      <div class="set-row">
+        <div>
+          <div class="set-row-title">Style</div>
+          <div class="set-row-sub">Shows the photo through the cards</div>
+        </div>
+        <div class="set-seg">
+          <button type="button" class="set-seg-btn active" onclick="applyCardStyle('glass', this)">Glass</button>
+          <button type="button" class="set-seg-btn" onclick="applyCardStyle('solid', this)">Solid</button>
+        </div>
+      </div>
+
+      <div class="set-row">
+        <div>
+          <div class="set-row-title">Roundness</div>
+          <div class="set-row-sub">Cards, buttons, inputs, menus</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <input type="range" id="setRadiusRange" min="4" max="24" value="16" oninput="applyRoundness(this.value)">
+          <span style="font-size:12px; width:34px;" id="setRadiusLabel">16px</span>
+        </div>
+      </div>
+      <div class="set-row">
+        <div>
+          <div class="set-row-title">Density</div>
+          <div class="set-row-sub">Compact fits more on a screen</div>
+        </div>
+        <div class="set-seg">
+          <button type="button" class="set-seg-btn active" onclick="applyDensity('comfortable', this)">Comfortable</button>
+          <button type="button" class="set-seg-btn" onclick="applyDensity('compact', this)">Compact</button>
+        </div>
+      </div>
+
+      <div class="set-row">
+        <div>
+          <div class="set-row-title">Motion</div>
+          <div class="set-row-sub">Calm keeps every change, drops the movement</div>
+        </div>
+        <div class="set-seg">
+          <button type="button" class="set-seg-btn active" onclick="applyMotion('full', this)">Full</button>
+          <button type="button" class="set-seg-btn" onclick="applyMotion('calm', this)">Calm</button>
+        </div>
+      </div>
+
+      <div class="set-row">
+        <div>
+          <div class="set-row-title">Reset</div>
+          <div class="set-row-sub">Back to Crestly's own look</div>
+        </div>
+        <button type="button" class="milestone-btn" onclick="resetAppearanceDefaults()">↺ Reset to defaults</button>
       </div>
     </div>
-    <div class="card">
-      <h4 style="font-size:12px; text-transform:uppercase; color:var(--text-secondary); margin-bottom:12px;">Preview</h4>
-      <h3>Deep work</h3>
-      <p style="font-size:13px; color:var(--text-secondary); margin:4px 0 14px;">25 minutes on the onboarding screens.</p>
+
+    <!-- Live Preview Card -->
+    <div class="set-card" id="setPreviewCard">
+      <div class="goals-card-label" style="margin-bottom:12px;">PREVIEW</div>
+      <h3 style="margin:0 0 4px; font-size:20px;">Deep work</h3>
+      <p style="margin:0 0 14px; font-size:13px; color:#9ba8a0;">25 minutes on the onboarding screens.</p>
+      <div style="display:grid; grid-template-columns:repeat(6, 1fr); gap:6px; margin-bottom:14px;">
+        <div style="height:26px; border-radius:6px; background:var(--crestly-primary);"></div>
+        <div style="height:26px; border-radius:6px; background:var(--crestly-secondary);"></div>
+        <div style="height:26px; border-radius:6px; background:#f59e0b;"></div>
+        <div style="height:26px; border-radius:6px; background:#a78bfa;"></div>
+        <div style="height:26px; border-radius:6px; background:#f472b6;"></div>
+        <div style="height:26px; border-radius:6px; background:#10b981;"></div>
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <span style="padding:5px 12px; border-radius:999px; background:rgba(34,197,94,0.18); color:var(--crestly-primary); font-size:12px; font-weight:600;">Pomodoro</span>
+        <span style="padding:5px 12px; border-radius:999px; background:rgba(255,255,255,0.06); font-size:12px;">Short break</span>
+      </div>
+      <input type="text" class="goal-input set-input" placeholder="An input" style="margin-bottom:12px;">
       <div style="display:flex; gap:8px;">
-        <button class="btn-primary">Pomodoro</button>
-        <button class="btn-outline">Short break</button>
+        <button type="button" class="goals-btn-primary" style="padding:7px 16px;">Start</button>
+        <button type="button" class="milestone-btn">Later</button>
       </div>
     </div>
   </div>
 
-  <!-- Tab 3: Reminders -->
-  <div id="settings-reminders" class="settings-pane grid-2" style="display:none;">
-    <div class="card">
-      <div class="switch-row">
-        <div><strong>Drink water</strong><div style="font-size:12px; color:var(--text-secondary);">Every 45 minutes while you're awake</div></div>
-        <input type="checkbox" checked>
+  <!-- TAB 3: REMINDERS -->
+  <div id="setViewReminders" class="set-2col" style="display:none;">
+    <div class="set-card">
+      <div class="goals-card-label" style="margin-bottom:8px;">🔔 REMINDERS</div>
+
+      <div class="set-row">
+        <div>
+          <div class="set-row-title">Drink water</div>
+          <div class="set-row-sub">Every 45 minutes while you're awake</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div class="step-controls">
+            <button type="button" class="step-btn" onclick="stepWaterReminder(-15)">−</button>
+            <span style="font-size:12px; font-weight:600;" id="setWaterMinLabel">45 min</span>
+            <button type="button" class="step-btn" onclick="stepWaterReminder(15)">+</button>
+          </div>
+          <button type="button" class="set-switch on" onclick="toggleSetSwitch(this, 'Drink water')"></button>
+        </div>
       </div>
-      <div class="switch-row">
-        <div><strong>Focus timer finished</strong><div style="font-size:12px; color:var(--text-secondary);">A notice when the timer ends</div></div>
-        <input type="checkbox" checked>
+
+      <div class="set-row">
+        <div>
+          <div class="set-row-title">Focus round finished</div>
+          <div class="set-row-sub">A notice when the timer ends</div>
+        </div>
+        <button type="button" class="set-switch on" onclick="toggleSetSwitch(this, 'Focus round finished')"></button>
       </div>
-      <div class="switch-row">
-        <div><strong>Evening reflection</strong><div style="font-size:12px; color:var(--text-secondary);">30 minutes before bed (22:30)</div></div>
-        <input type="checkbox" checked>
+
+      <div class="set-row">
+        <div>
+          <div class="set-row-title">Habits left today</div>
+          <div class="set-row-sub">At 19:00, if any are still open</div>
+        </div>
+        <button type="button" class="set-switch on" onclick="toggleSetSwitch(this, 'Habits left today')"></button>
       </div>
-      <div class="switch-row" style="border:none;">
-        <div><strong>Weekly review</strong><div style="font-size:12px; color:var(--text-secondary);">Sunday at 10:00, with your insights</div></div>
-        <input type="checkbox" checked>
+
+      <div class="set-row">
+        <div>
+          <div class="set-row-title">Evening reflection</div>
+          <div class="set-row-sub">30 minutes before bed (23:00)</div>
+        </div>
+        <button type="button" class="set-switch on" onclick="toggleSetSwitch(this, 'Evening reflection')"></button>
+      </div>
+
+      <div class="set-row">
+        <div>
+          <div class="set-row-title">Weekly review</div>
+          <div class="set-row-sub">Sunday at 10:00, with your Insights</div>
+        </div>
+        <button type="button" class="set-switch" onclick="toggleSetSwitch(this, 'Weekly review')"></button>
       </div>
     </div>
-    <div class="card">
-      <h4 style="font-size:12px; text-transform:uppercase; color:var(--text-secondary); margin-bottom:10px;">Quiet hours</h4>
-      <p style="font-size:13px; color:var(--text-secondary);">No reminders between 23:00 and 06:30. Change your times in Profile.</p>
+
+    <div class="set-card">
+      <div class="goals-card-label" style="margin-bottom:10px;">QUIET HOURS</div>
+      <p style="font-size:13.5px; line-height:1.6; color:#9ba8a0; margin:0;">
+        No reminders between 23:00 and 06:30. Change your times in Profile.
+      </p>
     </div>
   </div>
 
-  <!-- Tab 4: Data -->
-<div id="settings-data" class="settings-pane grid-2" style="display:none;">
-  <div class="card">
-    <h4 style="font-size:12px; text-transform:uppercase; color:var(--text-secondary); margin-bottom:10px;">
-      Backup &amp; Export
-    </h4>
-    <p style="font-size:13px; color:var(--text-secondary); line-height:1.6; margin-bottom:16px;">
-      Download a JSON backup of all your saved journal notes, habits, and milestones.
-    </p>
-    <div style="display:flex; gap:10px; flex-wrap:wrap;">
-      <button class="btn-primary" onclick="exportCrestlyBackup()">Export / Backup JSON</button>
-      <button class="btn btn-secondary btn-sm" onclick="resetAllData()">Reset Demo Data</button>
+  <!-- TAB 4: DATA -->
+  <div id="setViewData" class="set-2col" style="display:none;">
+    <div class="set-card">
+      <div class="goals-card-label" style="margin-bottom:8px;">💾 YOUR DATA</div>
+
+      <div class="set-row">
+        <div>
+          <div class="set-row-title">Focus sessions</div>
+          <div class="set-row-sub">56 sessions as a spreadsheet (CSV)</div>
+        </div>
+        <button type="button" class="milestone-btn" onclick="exportInsightsCsv()">⬇ CSV</button>
+      </div>
+
+      <div class="set-row">
+        <div>
+          <div class="set-row-title">Everything</div>
+          <div class="set-row-sub">Goals, habits, plans, wellness and journal (JSON)</div>
+        </div>
+        <button type="button" class="milestone-btn" onclick="exportAllCrestlyJson()">⬇ JSON</button>
+      </div>
+    </div>
+
+    <div class="set-card">
+      <div class="goals-card-label" style="margin-bottom:10px;">START OVER</div>
+      <p style="font-size:13px; line-height:1.6; color:#9ba8a0; margin:0 0 14px;">
+        Put the demo data back as it was on the first visit. Your appearance settings stay.
+      </p>
+      <button type="button" class="milestone-btn" onclick="resetCrestlyDemoData()">↺ Reset demo data</button>
     </div>
   </div>
-</div>
+
+  <div class="set-toast" id="setToast"><span class="area-dot" style="background:var(--crestly-primary);"></span><span id="setToastMsg">Saved</span></div>
 </section>
 
   <!-- TODAY -->
@@ -6594,6 +7071,177 @@ function submitAddGoalModal() {
   };
 
   renderInsightsModule();
+})();
+</script>
+
+<script>
+(function () {
+  const THEME_KEY = 'crestly_appearance_v1';
+  const PALETTES = {
+    pine:      { primary: '#22c55e', secondary: '#38bdf8', tint: '#18201c', label: 'Pine palette' },
+    fjord:     { primary: '#0ea5e9', secondary: '#34d399', tint: '#162026', label: 'Fjord palette' },
+    alpenglow: { primary: '#c97a30', secondary: '#4f9478', tint: '#231d19', label: 'Alpenglow palette' },
+    glacier:   { primary: '#06b6d4', secondary: '#818cf8', tint: '#162226', label: 'Glacier palette' },
+    clay:      { primary: '#b45309', secondary: '#10b981', tint: '#221c18', label: 'Clay palette' }
+  };
+
+  let waterReminderMins = 45;
+
+  function showSetToast(msg) {
+    const t = document.getElementById('setToast');
+    const m = document.getElementById('setToastMsg');
+    if (!t || !m) return;
+    m.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(window._setToastTimer);
+    window._setToastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  window.switchSettingsView = function (tab, btn) {
+    document.querySelectorAll('[data-set-tab]').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    document.getElementById('setViewProfile').style.display = tab === 'profile' ? 'grid' : 'none';
+    document.getElementById('setViewAppearance').style.display = tab === 'appearance' ? 'grid' : 'none';
+    document.getElementById('setViewReminders').style.display = tab === 'reminders' ? 'grid' : 'none';
+    document.getElementById('setViewData').style.display = tab === 'data' ? 'grid' : 'none';
+  };
+
+  window.applyThemeMode = function (mode, btn) {
+    document.querySelectorAll('#setThemeSeg .set-seg-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+    const isLight = mode === 'light' || (mode === 'system' && prefersLight);
+    document.body.classList.toggle('theme-light', isLight);
+    localStorage.setItem('crestly_theme_mode', mode);
+  };
+
+  window.applyColorPalette = function (palKey, btn) {
+    const p = PALETTES[palKey];
+    if (!p) return;
+    document.querySelectorAll('#setPaletteGrid .set-pal-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    document.getElementById('setPrimaryPicker').value = p.primary;
+    document.getElementById('setSecondaryPicker').value = p.secondary;
+    document.getElementById('setTintPicker').value = p.tint;
+    applyCustomColors();
+    showSetToast(p.label);
+  };
+
+  window.applyCustomColors = function () {
+    const pri = document.getElementById('setPrimaryPicker').value;
+    const sec = document.getElementById('setSecondaryPicker').value;
+    const tint = document.getElementById('setTintPicker').value;
+    document.documentElement.style.setProperty('--crestly-primary', pri);
+    document.documentElement.style.setProperty('--crestly-secondary', sec);
+    document.documentElement.style.setProperty('--crestly-tint', tint);
+    document.getElementById('setPrimaryHex').textContent = pri;
+    document.getElementById('setSecondaryHex').textContent = sec;
+    document.getElementById('setTintHex').textContent = tint;
+    localStorage.setItem(THEME_KEY, JSON.stringify({ pri, sec, tint }));
+  };
+
+  window.applyTextSize = function (scale, btn) {
+    document.querySelectorAll('#setTextSizeSeg .set-seg-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    document.documentElement.style.fontSize = `${Math.round(16 * scale)}px`;
+  };
+
+  window.applyGlow = function (val) {
+    document.documentElement.style.setProperty('--crestly-glow', `${val}px`);
+    document.getElementById('setGlowLabel').textContent = `${Math.round((val / 24) * 100)}%`;
+  };
+  window.applyCardStyle = function (style, btn) {
+    btn.parentElement.querySelectorAll('.set-seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.body.classList.toggle('style-solid', style === 'solid');
+  };
+
+  window.applyRoundness = function (px) {
+    document.documentElement.style.setProperty('--crestly-radius', `${px}px`);
+    document.getElementById('setRadiusLabel').textContent = `${px}px`;
+  };
+
+  window.applyDensity = function (mode, btn) {
+    btn.parentElement.querySelectorAll('.set-seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.body.classList.toggle('density-compact', mode === 'compact');
+  };
+
+  window.applyMotion = function (mode, btn) {
+    btn.parentElement.querySelectorAll('.set-seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.body.classList.toggle('motion-calm', mode === 'calm');
+  };
+
+  window.resetAppearanceDefaults = function () {
+    applyThemeMode('dark', document.querySelector('#setThemeSeg [data-val="dark"]'));
+    applyColorPalette('pine', document.querySelector('#setPaletteGrid [data-pal="pine"]'));
+    applyTextSize(1.0, document.querySelectorAll('#setTextSizeSeg .set-seg-btn')[1]);
+    document.getElementById('setGlowRange').value = 0;
+    applyGlow(0);
+    document.getElementById('setRadiusRange').value = 16;
+    applyRoundness(16);
+    document.body.classList.remove('style-solid', 'density-compact', 'motion-calm');
+    showSetToast('Reset to defaults');
+  };
+
+  window.saveProfileSettings = function () {
+    const name = document.getElementById('setProfName').value.trim() || 'Elif Demir';
+    localStorage.setItem('crestly_profile_name', name);
+    showSetToast('Profile saved');
+  };
+
+  window.stepWaterReminder = function (delta) {
+    waterReminderMins = Math.max(15, Math.min(180, waterReminderMins + delta));
+    document.getElementById('setWaterMinLabel').textContent = `${waterReminderMins} min`;
+  };
+
+  window.toggleSetSwitch = function (btn, label) {
+    btn.classList.toggle('on');
+    const isOn = btn.classList.contains('on');
+    showSetToast(`${label} ${isOn ? 'on' : 'off'}`);
+  };
+
+  window.exportAllCrestlyJson = function () {
+    const dump = {
+      exportedAt: new Date().toISOString(),
+      goals: localStorage.getItem('crestly_goals_v1'),
+      habits: localStorage.getItem('crestly_habits_module_v1'),
+      planner: localStorage.getItem('crestly_planner_blocks_v1'),
+      wellness: localStorage.getItem('crestly_wellness_v1'),
+      journal: localStorage.getItem('crestly_journal_v1')
+    };
+    const blob = new Blob([JSON.stringify(dump, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'crestly-backup.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showSetToast('JSON backup downloaded');
+  };
+
+  window.resetCrestlyDemoData = function () {
+    ['crestly_goals_v1', 'crestly_habits_module_v1', 'crestly_planner_blocks_v1', 'crestly_wellness_v1', 'crestly_journal_v1']
+      .forEach(k => localStorage.removeItem(k));
+    showSetToast('Demo data restored — reloading...');
+    setTimeout(() => location.reload(), 900);
+  };
+
+  const savedMode = localStorage.getItem('crestly_theme_mode');
+  if (savedMode) {
+    const btn = document.querySelector(`#setThemeSeg [data-val="${savedMode}"]`);
+    applyThemeMode(savedMode, btn);
+  }
+  const savedCols = JSON.parse(localStorage.getItem(THEME_KEY) || 'null');
+  if (savedCols) {
+    document.getElementById('setPrimaryPicker').value = savedCols.pri;
+    document.getElementById('setSecondaryPicker').value = savedCols.sec;
+    document.getElementById('setTintPicker').value = savedCols.tint;
+    applyCustomColors();
+  }
 })();
 </script>
 </body>
