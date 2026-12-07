@@ -1632,6 +1632,24 @@ body.glass-mode .card { background: rgba(22, 32, 28, 0.72); backdrop-filter: blu
   }
 }
 
+@media (max-width: 768px) {
+  .hab-heatmap-wrap {
+    overflow-x: hidden !important;
+    width: 100% !important;
+  }
+
+  .hab-heatmap-grid {
+    grid-template-columns: 24px repeat(12, minmax(0, 1fr)) !important;
+    gap: 3px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .hab-hm-cell {
+    border-radius: 3px !important;
+  }
+}
+
 </style>
 </head>
 <body class="glass-mode has-wallpaper">
