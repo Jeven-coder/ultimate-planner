@@ -591,6 +591,338 @@ body.glass-mode .card { background: rgba(22, 32, 28, 0.72); backdrop-filter: blu
   color: var(--text-secondary, #9aa59f);
   font-size: 0.85rem;
 }
+
+/* === GOALS MODULE STYLES === */
+.goals-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.goals-subtabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--card-bg, rgba(255, 255, 255, 0.05));
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+  margin-bottom: 20px;
+}
+
+.goals-subtab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary, #9aa59f);
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.goals-subtab-btn.active {
+  background: var(--accent, #34d37d);
+  color: #0b140f;
+  font-weight: 600;
+}
+
+.goals-count-pill {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  background: rgba(128, 128, 128, 0.2);
+}
+
+.goals-subtab-btn.active .goals-count-pill {
+  background: rgba(0, 0, 0, 0.18);
+  color: #0b140f;
+}
+
+.goals-main-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.65fr;
+  gap: 18px;
+}
+
+@media (max-width: 880px) {
+  .goals-main-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.goals-left-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.goals-card {
+  background: var(--card-bg, rgba(255, 255, 255, 0.05));
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+  border-radius: 18px;
+  padding: 20px;
+  backdrop-filter: blur(12px);
+}
+
+.goals-card-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary, #9aa59f);
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+/* Circular Progress Ring */
+.goals-ring-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.goals-ring-box {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.goals-ring-box svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+
+.goals-ring-bg {
+  fill: none;
+  stroke: rgba(128, 128, 128, 0.2);
+  stroke-width: 8;
+}
+
+.goals-ring-fg {
+  fill: none;
+  stroke: var(--accent, #34d37d);
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-dasharray: 251.2;
+  stroke-dashoffset: 150;
+  transition: stroke-dashoffset 0.4s ease;
+}
+
+.goals-ring-center {
+  text-align: center;
+  z-index: 1;
+}
+
+.goals-ring-pct {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.goals-ring-sub {
+  font-size: 0.72rem;
+  color: var(--text-secondary, #9aa59f);
+}
+
+/* By Area Breakdown Bars */
+.area-bar-row {
+  margin-bottom: 12px;
+}
+
+.area-bar-row:last-child {
+  margin-bottom: 0;
+}
+
+.area-bar-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.84rem;
+  margin-bottom: 5px;
+}
+
+.area-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 7px;
+}
+
+.area-track {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(128, 128, 128, 0.2);
+  overflow: hidden;
+}
+
+.area-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent, #34d37d);
+  transition: width 0.35s ease;
+}
+
+/* Area Filter Chips */
+.goals-filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.goal-area-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  background: transparent;
+  color: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.goal-area-chip.active {
+  background: var(--accent, #34d37d);
+  color: #0b140f;
+  font-weight: 600;
+  border-color: transparent;
+}
+
+/* Goal Checklist Row */
+.goal-task-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(128, 128, 128, 0.06);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.06));
+  margin-bottom: 10px;
+}
+
+.goal-task-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.goal-check-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 2px solid var(--accent, #34d37d);
+  background: transparent;
+  color: #0b140f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.8rem;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.goal-check-btn.checked {
+  background: var(--accent, #34d37d);
+}
+
+.goal-task-title {
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.goal-task-title.done {
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+
+.goal-task-meta {
+  font-size: 0.76rem;
+  color: var(--text-secondary, #9aa59f);
+  margin-top: 2px;
+}
+
+.goal-task-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.8rem;
+  color: var(--text-secondary, #9aa59f);
+}
+
+.goal-step-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.14));
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* Milestones Grid */
+.milestones-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 900px) {
+  .milestones-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.milestone-card {
+  background: var(--card-bg, rgba(255, 255, 255, 0.05));
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+  border-radius: 18px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.milestone-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+/* Undo Toast */
+.goals-undo-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1b221e;
+  color: #f3f5f4;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 10px 18px;
+  border-radius: 999px;
+  display: none;
+  align-items: center;
+  gap: 14px;
+  z-index: 9999;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  font-size: 0.85rem;
+}
 </style>
 </head>
 <body class="glass-mode has-wallpaper">
@@ -1221,45 +1553,100 @@ body.glass-mode .card { background: rgba(22, 32, 28, 0.72); backdrop-filter: blu
         <span id="soundVolumePct" style="font-size:0.85rem; font-weight:600;">50%</span>
       </div>
 
-
-  <!-- GOALS -->
-  <section id="goals" class="section">
-    <div class="page-header">
-      <div>
-        <h2>Goals</h2>
-        <p>Small daily steps, weekly targets, and the milestones they build.</p>
-      </div>
+ <section id="goals" class="section">
+  <div class="goals-header-row">
+    <div>
+      <h1 style="margin:0 0 4px;">Goals</h1>
+      <p style="margin:0; color:var(--text-secondary, #9aa59f); font-size:0.9rem;">Small daily steps, weekly targets, and the milestones they build.</p>
     </div>
-    <div class="grid-3" style="margin-bottom:18px;">
-      <div class="card">
-        <div class="card-title">Completion</div>
-        <div class="stat-big" id="goal-pct">0%</div>
-        <div class="stat-sub" id="goal-summary">0 of 0 completed</div>
-      </div>
-      <div class="card">
-        <div class="card-title">Add Custom Life Area</div>
-        <div style="display:flex; gap:8px;">
-          <input type="text" id="new-area-input" placeholder="e.g. Finance, Creative" style="flex:1;">
-          <button class="btn" onclick="addLifeArea()">Add</button>
-        </div>
-        <div id="area-tags" style="margin-top:10px; display:flex; flex-wrap:wrap; gap:6px;"></div>
-      </div>
-      <div class="card">
-        <div class="card-title">New Goal</div>
-        <div style="display:flex; flex-direction:column; gap:8px;">
-          <input type="text" id="new-goal-title" placeholder="Goal title...">
-          <div style="display:flex; gap:8px;">
-            <select id="new-goal-area" style="flex:1;"></select>
-            <button class="btn" onclick="addGoal()">Add Goal</button>
+    <button class="focus-start-btn" id="goalsPrimaryAddBtn" onclick="openAddGoalModal()">+ New goal</button>
+  </div>
+
+  <!-- Sub-tabs: Today | This week | Milestones -->
+  <div class="goals-subtabs">
+    <button class="goals-subtab-btn active" onclick="switchGoalsScope('today', this)">
+      Today <span class="goals-count-pill" id="badge-scope-today">4</span>
+    </button>
+    <button class="goals-subtab-btn" onclick="switchGoalsScope('week', this)">
+      This week <span class="goals-count-pill" id="badge-scope-week">4</span>
+    </button>
+    <button class="goals-subtab-btn" onclick="switchGoalsScope('milestones', this)">
+      Milestones <span class="goals-count-pill" id="badge-scope-milestones">4</span>
+    </button>
+  </div>
+
+  <!-- TODAY & THIS WEEK VIEW -->
+  <div id="goals-scope-list-view" class="goals-main-grid">
+    <div class="goals-left-stack">
+      <!-- Ring Card -->
+      <div class="goals-card">
+        <div class="goals-ring-header">
+          <div class="goals-ring-box">
+            <svg width="96" height="96" viewBox="0 0 96 96">
+              <circle class="goals-ring-bg" cx="48" cy="48" r="40"></circle>
+              <circle class="goals-ring-fg" id="goalsProgressRing" cx="48" cy="48" r="40"></circle>
+            </svg>
+            <div class="goals-ring-center">
+              <div class="goals-ring-pct" id="goalsRingPct">40%</div>
+              <div class="goals-ring-sub">done</div>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:1.45rem; font-weight:700;" id="goalsFractionText">2 of 6</div>
+            <div style="font-size:0.84rem; color:var(--text-secondary, #9aa59f);" id="goalsOpenSubtext">4 goals still open today</div>
           </div>
         </div>
       </div>
+
+      <!-- By Area Card -->
+      <div class="goals-card">
+        <div class="goals-card-label">BY AREA</div>
+        <div id="goalsByAreaList"></div>
+      </div>
     </div>
-    <div class="card">
-      <div class="card-title">Today's Goals</div>
-      <div id="goals-list"></div>
+
+    <!-- Right Checklist Card -->
+    <div class="goals-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div class="goals-card-label" style="margin:0;" id="goalsListHeading">TODAY'S GOALS</div>
+        <button class="focus-mode-pill" onclick="openAddGoalModal()">+ Add goal</button>
+      </div>
+
+      <div class="goals-filter-chips" id="goalsAreaChips">
+        <button class="goal-area-chip active" onclick="setGoalsAreaFilter('All', this)">All</button>
+        <button class="goal-area-chip" onclick="setGoalsAreaFilter('Work', this)"><span class="area-dot" style="background:#34d37d;"></span>Work</button>
+        <button class="goal-area-chip" onclick="setGoalsAreaFilter('Health', this)"><span class="area-dot" style="background:#f59e0b;"></span>Health</button>
+        <button class="goal-area-chip" onclick="setGoalsAreaFilter('Mind', this)"><span class="area-dot" style="background:#a78bfa;"></span>Mind</button>
+        <button class="goal-area-chip" onclick="setGoalsAreaFilter('Learning', this)"><span class="area-dot" style="background:#38bdf8;"></span>Learning</button>
+        <button class="goal-area-chip" onclick="setGoalsAreaFilter('Home', this)"><span class="area-dot" style="background:#f472b6;"></span>Home</button>
+      </div>
+
+      <div id="goalsTaskContainer"></div>
     </div>
-  </section>
+  </div>
+
+  <!-- MILESTONES VIEW -->
+  <div id="goals-scope-milestones-view" style="display:none;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+      <div class="goals-filter-chips" style="margin:0;" id="milestonesAreaChips">
+        <button class="goal-area-chip active" onclick="setMilestonesAreaFilter('All', this)">All</button>
+        <button class="goal-area-chip" onclick="setMilestonesAreaFilter('Work', this)"><span class="area-dot" style="background:#34d37d;"></span>Work</button>
+        <button class="goal-area-chip" onclick="setMilestonesAreaFilter('Health', this)"><span class="area-dot" style="background:#f59e0b;"></span>Health</button>
+        <button class="goal-area-chip" onclick="setMilestonesAreaFilter('Mind', this)"><span class="area-dot" style="background:#a78bfa;"></span>Mind</button>
+        <button class="goal-area-chip" onclick="setMilestonesAreaFilter('Learning', this)"><span class="area-dot" style="background:#38bdf8;"></span>Learning</button>
+        <button class="goal-area-chip" onclick="setMilestonesAreaFilter('Home', this)"><span class="area-dot" style="background:#f472b6;"></span>Home</button>
+      </div>
+      <button class="focus-mode-pill" onclick="openAddGoalModal(true)">+ New milestone</button>
+    </div>
+    <div class="milestones-grid" id="milestonesGridContainer"></div>
+  </div>
+
+  <!-- Undo Toast -->
+  <div class="goals-undo-toast" id="goalsUndoToast">
+    <span id="goalsUndoText">Goal updated</span>
+    <button onclick="undoLastGoalAction()" style="background:rgba(255,255,255,0.14); border:none; color:#fff; padding:4px 12px; border-radius:999px; cursor:pointer; font-weight:600;">Undo</button>
+  </div>
+</section>
 
   <!-- HABITS -->
   <section id="habits" class="section">
@@ -2061,6 +2448,290 @@ renderAll();
       activeGainNode.gain.value = (val / 100) * 0.35;
     }
   }
+</script>
+
+<script>
+  // === GOALS & MILESTONES ENGINE ===
+  const AREA_COLORS = {
+    Work: '#34d37d',
+    Health: '#f59e0b',
+    Mind: '#a78bfa',
+    Learning: '#38bdf8',
+    Home: '#f472b6'
+  };
+
+  let goalsData = JSON.parse(localStorage.getItem('crestly_goals_v2') || 'null') || {
+    today: [
+      { id: 1, title: 'Plan my day', area: 'Mind', current: 1, target: 1, unit: 'Done', done: true },
+      { id: 2, title: 'Deep work sessions', area: 'Work', current: 0, target: 2, unit: 'sessions', done: false },
+      { id: 3, title: 'Workout', area: 'Health', current: 0, target: 1, unit: 'One step', done: false },
+      { id: 4, title: 'Read 20 pages', area: 'Learning', current: 8, target: 20, unit: 'pages', done: false },
+      { id: 5, title: 'Learn something new', area: 'Learning', current: 0, target: 1, unit: 'One step', done: false },
+      { id: 6, title: 'Morning pages', area: 'Mind', current: 1, target: 1, unit: 'Done', done: true }
+    ],
+    week: [
+      { id: 101, title: 'Ship the onboarding draft', area: 'Work', current: 2, target: 5, unit: 'screens', done: false },
+      { id: 102, title: 'Run 15 km in total', area: 'Health', current: 6.4, target: 15, unit: 'km', done: false },
+      { id: 103, title: 'Call grandma', area: 'Home', current: 1, target: 1, unit: 'Done', done: true },
+      { id: 104, title: 'Batch-cook for the week', area: 'Home', current: 0, target: 1, unit: 'One step', done: false },
+      { id: 105, title: 'Finish chapter 6 of "Deep Work"', area: 'Learning', current: 21, target: 34, unit: 'pages', done: false }
+    ],
+    milestones: [
+      { id: 201, title: 'Hike the Stubai high trail', subtitle: 'Training: three long walks a month', area: 'Health', pct: 35, due: 'Due 9 Jul 2027 · 238 days left', pace: '4 points a week' },
+      { id: 202, title: 'Launch the portfolio site', subtitle: 'Personal showcase & case studies', area: 'Work', pct: 60, due: 'Due 31 Jan 2027 · 68 days left', pace: '4 points a week' },
+      { id: 203, title: 'Hold a 10-minute talk in German', subtitle: 'Conversational fluency milestone', area: 'Learning', pct: 45, due: 'Due 15 Mar 2027 · 111 days left', pace: '3 points a week' },
+      { id: 204, title: 'Meditate 100 days in a row', subtitle: '42 / 100 days completed', area: 'Mind', pct: 42, due: 'Due 22 Feb 2027 · 90 days left', pace: '7 points a week' }
+    ]
+  };
+
+  let currentGoalsScope = 'today';
+  let currentGoalsArea = 'All';
+  let currentMilestonesArea = 'All';
+  let lastGoalsSnapshot = null;
+  let undoToastTimer = null;
+
+  function saveGoalsState() {
+    localStorage.setItem('crestly_goals_v2', JSON.stringify(goalsData));
+    if (typeof syncBottomProgressBar === 'function') syncBottomProgressBar();
+  }
+
+  function showGoalsUndo(msg) {
+    const toast = document.getElementById('goalsUndoToast');
+    const text = document.getElementById('goalsUndoText');
+    if (!toast || !text) return;
+    text.textContent = msg;
+    toast.style.display = 'flex';
+    clearTimeout(undoToastTimer);
+    undoToastTimer = setTimeout(() => { toast.style.display = 'none'; }, 5000);
+  }
+
+  function undoLastGoalAction() {
+    if (!lastGoalsSnapshot) return;
+    goalsData = JSON.parse(lastGoalsSnapshot);
+    lastGoalsSnapshot = null;
+    document.getElementById('goalsUndoToast').style.display = 'none';
+    saveGoalsState();
+    renderGoalsModule();
+  }
+
+  function switchGoalsScope(scope, btn) {
+    currentGoalsScope = scope;
+    document.querySelectorAll('.goals-subtab-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+
+    const isMilestone = scope === 'milestones';
+    document.getElementById('goals-scope-list-view').style.display = isMilestone ? 'none' : '';
+    document.getElementById('goals-scope-milestones-view').style.display = isMilestone ? '' : 'none';
+    document.getElementById('goalsPrimaryAddBtn').textContent = isMilestone ? '+ New milestone' : '+ New goal';
+    document.getElementById('goalsPrimaryAddBtn').setAttribute('onclick', `openAddGoalModal(${isMilestone})`);
+
+    renderGoalsModule();
+  }
+
+  function setGoalsAreaFilter(area, btn) {
+    currentGoalsArea = area;
+    document.querySelectorAll('#goalsAreaChips .goal-area-chip').forEach(c => c.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderGoalsModule();
+  }
+
+  function setMilestonesAreaFilter(area, btn) {
+    currentMilestonesArea = area;
+    document.querySelectorAll('#milestonesAreaChips .goal-area-chip').forEach(c => c.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderGoalsModule();
+  }
+
+  function toggleGoalDone(id) {
+    lastGoalsSnapshot = JSON.stringify(goalsData);
+    const list = goalsData[currentGoalsScope];
+    const item = list.find(g => g.id === id);
+    if (!item) return;
+    item.done = !item.done;
+    if (item.done) item.current = item.target;
+    saveGoalsState();
+    renderGoalsModule();
+    showGoalsUndo(`"${item.title}" ${item.done ? 'done' : 'reopened'}`);
+  }
+
+  function incrementGoalStep(id) {
+    lastGoalsSnapshot = JSON.stringify(goalsData);
+    const list = goalsData[currentGoalsScope];
+    const item = list.find(g => g.id === id);
+    if (!item) return;
+    const step = item.unit === 'km' ? 2 : (item.unit === 'pages' ? 4 : 1);
+    item.current = Math.min(item.target, Number((item.current + step).toFixed(1)));
+    if (item.current >= item.target) item.done = true;
+    saveGoalsState();
+    renderGoalsModule();
+    showGoalsUndo(`Updated "${item.title}"`);
+  }
+
+  function deleteGoalItem(id) {
+    lastGoalsSnapshot = JSON.stringify(goalsData);
+    goalsData[currentGoalsScope] = goalsData[currentGoalsScope].filter(g => g.id !== id);
+    saveGoalsState();
+    renderGoalsModule();
+    showGoalsUndo('Goal removed');
+  }
+
+  function bumpMilestonePct(id, delta) {
+    lastGoalsSnapshot = JSON.stringify(goalsData);
+    const m = goalsData.milestones.find(x => x.id === id);
+    if (!m) return;
+    m.pct = Math.max(0, Math.min(100, m.pct + delta));
+    saveGoalsState();
+    renderGoalsModule();
+  }
+
+  function removeMilestone(id) {
+    lastGoalsSnapshot = JSON.stringify(goalsData);
+    const m = goalsData.milestones.find(x => x.id === id);
+    goalsData.milestones = goalsData.milestones.filter(x => x.id !== id);
+    saveGoalsState();
+    renderGoalsModule();
+    showGoalsUndo(`Removed "${m ? m.title : 'milestone'}"`);
+  }
+
+  function openAddGoalModal(isMilestone = false) {
+    const title = prompt(isMilestone ? 'New milestone title:' : 'New goal title:');
+    if (!title || !title.trim()) return;
+    const areaInput = prompt('Area (Work, Health, Mind, Learning, Home):', 'Work') || 'Work';
+    const area = Object.keys(AREA_COLORS).find(a => a.toLowerCase() === areaInput.trim().toLowerCase()) || 'Work';
+
+    lastGoalsSnapshot = JSON.stringify(goalsData);
+    if (isMilestone) {
+      goalsData.milestones.unshift({
+        id: Date.now(),
+        title: title.trim(),
+        subtitle: 'Custom milestone target',
+        area,
+        pct: 10,
+        due: 'Due in 90 days',
+        pace: '5 points a week'
+      });
+    } else {
+      const target = parseInt(prompt('Number of steps/units (enter 1 for single task):', '1'), 10) || 1;
+      goalsData[currentGoalsScope].unshift({
+        id: Date.now(),
+        title: title.trim(),
+        area,
+        current: 0,
+        target,
+        unit: target === 1 ? 'One step' : 'steps',
+        done: false
+      });
+    }
+    saveGoalsState();
+    renderGoalsModule();
+  }
+
+  function renderGoalsModule() {
+    // Update top subtab counts
+    document.getElementById('badge-scope-today').textContent = goalsData.today.filter(g => !g.done).length;
+    document.getElementById('badge-scope-week').textContent = goalsData.week.filter(g => !g.done).length;
+    document.getElementById('badge-scope-milestones').textContent = goalsData.milestones.length;
+
+    if (currentGoalsScope === 'milestones') {
+      const grid = document.getElementById('milestonesGridContainer');
+      const items = currentMilestonesArea === 'All'
+        ? goalsData.milestones
+        : goalsData.milestones.filter(m => m.area === currentMilestonesArea);
+
+      grid.innerHTML = items.map(m => `
+        <div class="milestone-card">
+          <div>
+            <div style="font-size:0.78rem; margin-bottom:6px;">
+              <span class="area-dot" style="background:${AREA_COLORS[m.area] || '#34d37d'};"></span>${m.area}
+            </div>
+            <div style="font-weight:700; font-size:1.05rem; margin-bottom:4px;">${m.title}</div>
+            <div style="font-size:0.82rem; color:var(--text-secondary, #9aa59f);">${m.subtitle}</div>
+          </div>
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:5px;">
+              <span>Progress</span>
+              <strong>${m.pct}%</strong>
+            </div>
+            <div class="area-track"><div class="area-fill" style="width:${m.pct}%; background:${AREA_COLORS[m.area] || '#34d37d'};"></div></div>
+            <div style="display:flex; justify-content:space-between; font-size:0.74rem; color:var(--text-secondary, #9aa59f); margin-top:8px;">
+              <span>${m.due}</span>
+              <span>${m.pace}</span>
+            </div>
+            <div class="milestone-actions">
+              <button class="goal-area-chip" onclick="bumpMilestonePct(${m.id}, 5)">+ 5%</button>
+              <button class="goal-area-chip" onclick="removeMilestone(${m.id})">🗑 Remove</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      return;
+    }
+
+    // Today or This Week view
+    const list = goalsData[currentGoalsScope];
+    const doneCount = list.filter(g => g.done).length;
+    const totalCount = list.length;
+    const avgPct = totalCount === 0 ? 0 : Math.round(
+      list.reduce((acc, g) => acc + (g.done ? 1 : (g.current / g.target)), 0) / totalCount * 100
+    );
+
+        document.getElementById('goalsRingPct').textContent = avgPct + '%';
+    document.getElementById('goalsFractionText').textContent = `${doneCount} of ${totalCount}`;
+    const openCount = totalCount - doneCount;
+    document.getElementById('goalsOpenSubtext').textContent = openCount === 0
+      ? 'Everything done. Take the rest of the day'
+      : `${openCount} goals still open ${currentGoalsScope === 'today' ? 'today' : 'this week'}`;
+
+    const ring = document.getElementById('goalsProgressRing');
+    if (ring) {
+      const circ = 251.2;
+      ring.style.strokeDashoffset = circ - (avgPct / 100) * circ;
+    }
+
+    // By Area breakdown
+    const areasInList = [...new Set(list.map(g => g.area))];
+    document.getElementById('goalsByAreaList').innerHTML = areasInList.map(area => {
+      const subset = list.filter(g => g.area === area);
+      const areaPct = Math.round(subset.reduce((acc, g) => acc + (g.done ? 1 : (g.current / g.target)), 0) / subset.length * 100);
+      return `
+        <div class="area-bar-row">
+          <div class="area-bar-top">
+            <span><span class="area-dot" style="background:${AREA_COLORS[area] || '#34d37d'};"></span>${area}</span>
+            <strong>${areaPct}%</strong>
+          </div>
+          <div class="area-track"><div class="area-fill" style="width:${areaPct}%; background:${AREA_COLORS[area] || '#34d37d'};"></div></div>
+        </div>
+      `;
+    }).join('');
+
+    // Right checklist
+    document.getElementById('goalsListHeading').textContent = currentGoalsScope === 'today' ? "TODAY'S GOALS" : "THIS WEEK'S GOALS";
+    const visibleGoals = currentGoalsArea === 'All' ? list : list.filter(g => g.area === currentGoalsArea);
+
+    document.getElementById('goalsTaskContainer').innerHTML = visibleGoals.map(g => {
+      const statusLabel = g.done ? 'Done' : (g.target > 1 ? `${g.current} / ${g.target} ${g.unit}` : g.unit);
+      return `
+        <div class="goal-task-row">
+          <div class="goal-task-left">
+            <button class="goal-check-btn ${g.done ? 'checked' : ''}" onclick="toggleGoalDone(${g.id})">${g.done ? '✓' : ''}</button>
+            <div>
+              <div class="goal-task-title ${g.done ? 'done' : ''}">${g.title}</div>
+              <div class="goal-task-meta">
+                <span class="area-dot" style="background:${AREA_COLORS[g.area] || '#34d37d'};"></span>${g.area}
+              </div>
+            </div>
+          </div>
+          <div class="goal-task-right">
+            <span>${statusLabel}</span>
+            ${g.target > 1 && !g.done ? `<button class="goal-step-btn" onclick="incrementGoalStep(${g.id})" title="Add progress">+</button>` : ''}
+            <button class="goal-step-btn" onclick="deleteGoalItem(${g.id})" title="Delete">🗑</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  window.addEventListener('load', renderGoalsModule);
 </script>
 </body>
 </html>
