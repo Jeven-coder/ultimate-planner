@@ -7751,5 +7751,25 @@ function submitAddGoalModal() {
   }
 })();
 </script>
+<script>
+  (function applyNatureWallpaper() {
+    const darkPhoto = "bg-dark.jpg";
+    const lightPhoto = "bg-light.jpg";
+
+    function updateNatureBg() {
+      const isLight =
+        document.body.classList.contains("light-mode") ||
+        document.body.classList.contains("theme-light") ||
+        document.documentElement.getAttribute("data-theme") === "light" ||
+        document.body.getAttribute("data-theme") === "light";
+
+      document.documentElement.style.setProperty("--bg-wallpaper", `url("${isLight ? lightPhoto : darkPhoto}")`);
+    }
+
+    updateNatureBg();
+    new MutationObserver(updateNatureBg).observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme"] });
+    new MutationObserver(updateNatureBg).observe(document.body, { attributes: true, attributeFilter: ["class", "data-theme"] });
+  })();
+</script>
 </body>
 </html>
