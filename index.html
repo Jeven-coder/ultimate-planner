@@ -27,14 +27,14 @@
   <div id="root"></div>
 
   <script type="text/babel">
-    const { useState, useEffect } = React;
+    const { useState, useEffect, useRef } = React;
 
     /* =====================================================================
        1. EASY CONFIG & DATA SECTION (Edit your defaults, text, & goals here!)
        Note: Increment STORAGE_VERSION if you edit defaults and want browsers
        to load your new config instead of old saved data.
        ===================================================================== */
-    const STORAGE_VERSION = "crestly_dashboard_v1";
+    const STORAGE_VERSION = "crestly_dashboard_v5";
 
     const DASHBOARD_CONFIG = {
       user: {
@@ -45,12 +45,23 @@
         weather: "4°C Clear",
       },
       clock: {
-        time: "07:28 AM",
-        date: "Monday, 7 December 2026",
+        useLiveClock: true, // Set to false to freeze on fallbackTime/fallbackDate
+        fallbackTime: "07:28 AM",
+        fallbackDate: "Monday, 7 December 2026",
         quote: "“What you do every day matters more than what you do once in a while.” — Gretchen Rubin",
       },
       reminder: {
-        text: "Drink a glass of water every 45 minutes while you're awake. Next reminder in 2 min.",
+        tips: [
+          "Drink a glass of water every 45 minutes while you're awake. Next reminder in 2 min.",
+          "Look 20 feet away for 20 seconds every 20 minutes to rest your eyes.",
+          "Roll your shoulders back and unclench your jaw before starting your next focus block.",
+          "Pick just one high-leverage milestone task to finish before noon.",
+        ],
+      },
+      pomodoroDurations: {
+        "Pomodoro 25m": 25 * 60,
+        "Short Break 5m": 5 * 60,
+        "Long Break 15m": 15 * 60,
       },
       wellness: {
         initialGlasses: 6,
@@ -84,6 +95,30 @@
           subtitle: "Daily vocabulary + speaking practice",
         },
       ],
+      habits: [
+        { id: "h1", name: "Morning hydration", days: [true, true, true, false, true, true, true] },
+        { id: "h2", name: "30m German study", days: [true, true, false, true, true, true, false] },
+        { id: "h3", name: "Evening screen-off", days: [true, false, true, true, true, true, true] },
+      ],
+      schedule: [
+        { id: "s1", time: "08:00", title: "Deep Work: Portfolio Layout", tag: "Work" },
+        { id: "s2", time: "10:30", title: "German Speaking Practice", tag: "Learning" },
+        { id: "s3", time: "16:00", title: "Trail Walk & Mobility", tag: "Health" },
+      ],
+      journalEntries: [
+        {
+          id: "j1",
+          date: "Today • 07:15 AM",
+          tag: "Three Good Things",
+          text: "1. Quiet snowy view over the Nordkette peaks. 2. Fresh pour-over coffee by the window. 3. Finished the portfolio wireframe ahead of schedule.",
+        },
+        {
+          id: "j2",
+          date: "Yesterday • 22:10 PM",
+          tag: "Evening Reflection",
+          text: "Practiced German conversation for 25 minutes without switching to English. Feeling much more confident for next week's talk.",
+        },
+      ],
       insights: [
         { label: "Focus Time", value: "5h 25m", delta: "+19% vs previous 7 days" },
         { label: "Habits Kept", value: "86%", delta: "+15% vs previous 7 days" },
@@ -93,7 +128,235 @@
     };
 
     /* =====================================================================
-       2. LOCALSTORAGE PERSISTENCE HOOK
+       2. WEB AUDIO SYNTH ENGINE (Gentle Chime + Procedural Soundscapes)
+       ===================================================================== */
+    function playGentleChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+
+        const playNote = (freq, startTime, duration) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, startTime);
+
+          gain.gain.setValueAtTime(0.001, startTime);
+          gain.gain.exponentialRampToValueAtTime(0.25, startTime + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.start(startTime);
+          osc.stop(startTime + duration);
+        };
+
+        const now = ctx.currentTime;
+        playNote(523.25, now, 1.2);        // C5
+        playNote(659.25, now + 0.22, 1.4); // E5
+        playNote(783.99, now + 0.44, 1.8); // G5
+      } catch (err) {
+        console.warn("Audio playback blocked or unavailable:", err);
+      }
+    }
+
+    class AmbientSoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.nodes = [];
+        this.intervals = [];
+      }
+
+      stop() {
+        this.intervals.forEach((id) => clearInterval(id));
+        this.intervals = [];
+        this.nodes.forEach((node) => {
+          try {
+            if (node.stop) node.stop();
+            if (node.disconnect) node.disconnect();
+          } catch (_) {}
+        });
+        this.nodes = [];
+        if (this.ctx) {
+          try {
+            this.ctx.close();
+          } catch (_) {}
+          this.ctx = null;
+        }
+      }
+
+      createNoiseBuffer(ctx, type = "pink") {
+        const bufferSize = ctx.sampleRate * 3;
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const output = buffer.getChannelData(0);
+
+        if (type === "white") {
+          for (let i = 0; i < bufferSize; i++) {
+            output[i] = Math.random() * 2 - 1;
+          }
+        } else if (type === "brown") {
+          let lastOut = 0.0;
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            output[i] = (lastOut + 0.02 * white) / 1.02;
+            lastOut = output[i];
+            output[i] *= 3.5;
+          }
+        } else {
+          // Pink noise
+          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.99886 * b0 + white * 0.0555179;
+            b1 = 0.99332 * b1 + white * 0.0750759;
+            b2 = 0.96900 * b2 + white * 0.1538520;
+            b3 = 0.86650 * b3 + white * 0.3104856;
+            b4 = 0.55000 * b4 + white * 0.5329522;
+            b5 = -0.7616 * b5 - white * 0.0168980;
+            output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.05;
+            b6 = white * 0.115926;
+          }
+        }
+        return buffer;
+      }
+
+      start(soundLabel, volume = 0.35) {
+        this.stop();
+        if (!soundLabel) return;
+
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+
+        const ctx = new AudioCtx();
+        this.ctx = ctx;
+
+        const master = ctx.createGain();
+        master.gain.setValueAtTime(volume, ctx.currentTime);
+        master.connect(ctx.destination);
+        this.masterGain = master;
+        this.nodes.push(master);
+
+        if (soundLabel.includes("Soft Rain")) {
+          const src = ctx.createBufferSource();
+          src.buffer = this.createNoiseBuffer(ctx, "pink");
+          src.loop = true;
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(1100, ctx.currentTime);
+
+          src.connect(filter);
+          filter.connect(master);
+          src.start();
+          this.nodes.push(src, filter);
+        } else if (soundLabel.includes("Pine Forest")) {
+          const src = ctx.createBufferSource();
+          src.buffer = this.createNoiseBuffer(ctx, "pink");
+          src.loop = true;
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.setValueAtTime(380, ctx.currentTime);
+          filter.Q.setValueAtTime(1.8, ctx.currentTime);
+
+          const lfo = ctx.createOscillator();
+          const lfoGain = ctx.createGain();
+          lfo.frequency.setValueAtTime(0.12, ctx.currentTime);
+          lfoGain.gain.setValueAtTime(140, ctx.currentTime);
+          lfo.connect(lfoGain);
+          lfoGain.connect(filter.frequency);
+
+          src.connect(filter);
+          filter.connect(master);
+          src.start();
+          lfo.start();
+          this.nodes.push(src, filter, lfo, lfoGain);
+
+          const chirpId = setInterval(() => {
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(2200, now);
+            osc.frequency.exponentialRampToValueAtTime(2900, now + 0.08);
+            osc.frequency.exponentialRampToValueAtTime(2400, now + 0.16);
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.exponentialRampToValueAtTime(0.04, now + 0.03);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+            osc.connect(g);
+            g.connect(master);
+            osc.start(now);
+            osc.stop(now + 0.2);
+          }, 4200);
+          this.intervals.push(chirpId);
+        } else if (soundLabel.includes("Alpine Stream")) {
+          const src = ctx.createBufferSource();
+          src.buffer = this.createNoiseBuffer(ctx, "brown");
+          src.loop = true;
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.setValueAtTime(650, ctx.currentTime);
+          filter.Q.setValueAtTime(0.9, ctx.currentTime);
+
+          const lfo = ctx.createOscillator();
+          const lfoGain = ctx.createGain();
+          lfo.frequency.setValueAtTime(0.35, ctx.currentTime);
+          lfoGain.gain.setValueAtTime(220, ctx.currentTime);
+          lfo.connect(lfoGain);
+          lfoGain.connect(filter.frequency);
+
+          src.connect(filter);
+          filter.connect(master);
+          src.start();
+          lfo.start();
+          this.nodes.push(src, filter, lfo, lfoGain);
+        } else if (soundLabel.includes("Cabin Fire")) {
+          const src = ctx.createBufferSource();
+          src.buffer = this.createNoiseBuffer(ctx, "brown");
+          src.loop = true;
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(240, ctx.currentTime);
+
+          src.connect(filter);
+          filter.connect(master);
+          src.start();
+          this.nodes.push(src, filter);
+
+          const crackleId = setInterval(() => {
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+            const popOsc = this.ctx.createOscillator();
+            const popGain = this.ctx.createGain();
+            popOsc.type = "triangle";
+            popOsc.frequency.setValueAtTime(900 + Math.random() * 1400, now);
+            popGain.gain.setValueAtTime(0.0001, now);
+            popGain.gain.exponentialRampToValueAtTime(0.07, now + 0.005);
+            popGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
+            popOsc.connect(popGain);
+            popGain.connect(master);
+            popOsc.start(now);
+            popOsc.stop(now + 0.04);
+          }, 550);
+          this.intervals.push(crackleId);
+        }
+      }
+
+      setVolume(vol) {
+        if (this.masterGain && this.ctx) {
+          this.masterGain.gain.setTargetAtTime(vol, this.ctx.currentTime, 0.05);
+        }
+      }
+    }
+
+    /* =====================================================================
+       3. LOCALSTORAGE PERSISTENCE HOOK & HELPERS
        ===================================================================== */
     function usePersistedState(key, defaultValue) {
       const storageKey = `${STORAGE_VERSION}_${key}`;
@@ -103,7 +366,6 @@
           const saved = localStorage.getItem(storageKey);
           return saved !== null ? JSON.parse(saved) : defaultValue;
         } catch (err) {
-          console.warn("Unable to read from localStorage:", err);
           return defaultValue;
         }
       });
@@ -111,16 +373,20 @@
       useEffect(() => {
         try {
           localStorage.setItem(storageKey, JSON.stringify(state));
-        } catch (err) {
-          console.warn("Unable to save to localStorage:", err);
-        }
+        } catch (err) {}
       }, [storageKey, state]);
 
       return [state, setState];
     }
 
+    function formatTime(totalSeconds) {
+      const mins = Math.floor(totalSeconds / 60);
+      const secs = totalSeconds % 60;
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
     /* =====================================================================
-       3. ICON HELPER (Renders Lucide icons cleanly in standalone HTML)
+       4. ICON HELPER & REUSABLE GLASS CARD
        ===================================================================== */
     const Icon = ({ name, className = "w-4 h-4" }) => {
       useEffect(() => {
@@ -129,11 +395,9 @@
       return <i data-lucide={name} className={`inline-block ${className}`}></i>;
     };
 
-    /* =====================================================================
-       4. REUSABLE GLASSMORPHIC CARD
-       ===================================================================== */
-    const GlassCard = ({ children, className = "" }) => (
+    const GlassCard = ({ id, children, className = "" }) => (
       <div
+        id={id}
         className={`rounded-2xl border shadow-sm transition-all duration-200 bg-white/60 dark:bg-slate-900/50 backdrop-blur-xl border-white/40 dark:border-slate-700/50 ${className}`}
       >
         {children}
@@ -143,19 +407,23 @@
     /* =====================================================================
        5. SIDEBAR COMPONENT
        ===================================================================== */
-    const Sidebar = ({ user }) => {
+    const Sidebar = ({ user, timeLeft, isRunning, onToggleTimer, activeSection, onSelectSection, journalCount }) => {
       const navItems = [
-        { id: "today", label: "Today", icon: "sun", active: true },
+        { id: "today", label: "Today", icon: "sun" },
         { id: "focus", label: "Focus", icon: "sparkles" },
-        { id: "goals", label: "Goals", icon: "target", badge: 4 },
+        { id: "goals", label: "Goals", icon: "target", badge: 3 },
         { id: "habits", label: "Habits", icon: "check-circle-2" },
         { id: "planner", label: "Planner", icon: "calendar" },
-        { id: "reflect", label: "Reflect", icon: "book-open" },
+        { id: "reflect", label: "Reflect", icon: "book-open", badge: journalCount },
         { id: "wellness", label: "Wellness", icon: "heart" },
-        { id: "journal", label: "Journal", icon: "notebook-pen" },
         { id: "insights", label: "Insights", icon: "bar-chart-3" },
-        { id: "settings", label: "Settings", icon: "settings" },
       ];
+
+      const handleNavClick = (id) => {
+        onSelectSection(id);
+        const el = document.getElementById(`section-${id}`);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      };
 
       return (
         <aside className="w-64 shrink-0 hidden md:flex flex-col justify-between p-4 border-r border-white/30 dark:border-slate-800 bg-white/40 dark:bg-slate-950/40 backdrop-blur-xl">
@@ -181,8 +449,9 @@
               {navItems.map((item) => (
                 <button
                   key={item.id}
+                  onClick={() => handleNavClick(item.id)}
                   className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition ${
-                    item.active
+                    activeSection === item.id
                       ? "bg-emerald-600/15 text-emerald-700 dark:text-emerald-300"
                       : "text-slate-600 dark:text-slate-300 hover:bg-white/50 dark:hover:bg-slate-800/50"
                   }`}
@@ -191,7 +460,7 @@
                     <Icon name={item.icon} className="w-4 h-4" />
                     {item.label}
                   </span>
-                  {item.badge && (
+                  {item.badge > 0 && (
                     <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-600/20 text-emerald-800 dark:text-emerald-200">
                       {item.badge}
                     </span>
@@ -204,13 +473,19 @@
           <div className="space-y-3 pt-4">
             <div className="p-3 rounded-xl bg-white/60 dark:bg-slate-900/60 border border-white/40 dark:border-slate-800 flex items-center justify-between">
               <div>
-                <p className="text-xs text-slate-500">Ready to focus</p>
+                <p className="text-xs text-slate-500">
+                  {isRunning ? "Focusing now..." : "Ready to focus"}
+                </p>
                 <p className="text-lg font-mono font-bold text-slate-800 dark:text-white">
-                  25:00
+                  {formatTime(timeLeft)}
                 </p>
               </div>
-              <button className="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center hover:bg-emerald-700">
-                <Icon name="play" className="w-4 h-4" />
+              <button
+                onClick={onToggleTimer}
+                className="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center hover:bg-emerald-700 transition"
+                title={isRunning ? "Pause timer" : "Start timer"}
+              >
+                <Icon name={isRunning ? "pause" : "play"} className="w-4 h-4" />
               </button>
             </div>
 
@@ -235,32 +510,65 @@
     /* =====================================================================
        6. DASHBOARD WIDGETS
        ===================================================================== */
-    const ClockWeatherCard = ({ clock, user }) => (
-      <GlassCard className="p-5 flex flex-col justify-between">
-        <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-          <span>Live Clock & Weather</span>
-          <span className="font-medium text-slate-700 dark:text-slate-200">
-            {user.weather} • {user.location}
-          </span>
-        </div>
-        <div className="my-4">
-          <div className="text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
-            {clock.time}
-          </div>
-          <div className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            {clock.date}
-          </div>
-        </div>
-        <blockquote className="text-xs italic text-slate-600 dark:text-slate-300 border-l-2 border-emerald-500 pl-3">
-          {clock.quote}
-        </blockquote>
-      </GlassCard>
-    );
+    const ClockWeatherCard = ({ clock, user }) => {
+      const [now, setNow] = useState(new Date());
 
-    const PomodoroWidget = () => {
-      const [mode, setMode] = usePersistedState("pomodoroMode", "Pomodoro 25m");
-      const [activeSound, setActiveSound] = usePersistedState("activeSound", null);
-      const modes = ["Pomodoro 25m", "Short Break 5m", "Long Break 15m"];
+      useEffect(() => {
+        if (!clock.useLiveClock) return;
+        const timer = setInterval(() => setNow(new Date()), 1000);
+        return () => clearInterval(timer);
+      }, [clock.useLiveClock]);
+
+      const displayTime = clock.useLiveClock
+        ? now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        : clock.fallbackTime;
+
+      const displayDate = clock.useLiveClock
+        ? now.toLocaleDateString([], {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+          })
+        : clock.fallbackDate;
+
+      return (
+        <GlassCard className="p-5 flex flex-col justify-between">
+          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <span>Live Clock & Weather</span>
+            <span className="font-medium text-slate-700 dark:text-slate-200">
+              {user.weather} • {user.location}
+            </span>
+          </div>
+          <div className="my-4">
+            <div className="text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
+              {displayTime}
+            </div>
+            <div className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+              {displayDate}
+            </div>
+          </div>
+          <blockquote className="text-xs italic text-slate-600 dark:text-slate-300 border-l-2 border-emerald-500 pl-3">
+            {clock.quote}
+          </blockquote>
+        </GlassCard>
+      );
+    };
+
+    const PomodoroWidget = ({
+      mode,
+      timeLeft,
+      isRunning,
+      completedSessions,
+      onSelectMode,
+      onToggleTimer,
+      onResetTimer,
+      activeSound,
+      onToggleSound,
+      soundVolume,
+      onChangeVolume,
+    }) => {
+      const modes = Object.keys(DASHBOARD_CONFIG.pomodoroDurations);
       const sounds = ["🌧 Soft Rain", "🌲 Pine Forest", "🏞 Alpine Stream", "🔥 Cabin Fire"];
 
       return (
@@ -270,7 +578,7 @@
               Pomodoro Focus Timer
             </h3>
             <span className="text-xs px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
-              Focus Session
+              {completedSessions} {completedSessions === 1 ? "Round" : "Rounds"} Done
             </span>
           </div>
 
@@ -278,7 +586,7 @@
             {modes.map((m) => (
               <button
                 key={m}
-                onClick={() => setMode(m)}
+                onClick={() => onSelectMode(m)}
                 className={`flex-1 py-1.5 text-xs font-medium rounded-lg transition ${
                   mode === m
                     ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm"
@@ -292,42 +600,86 @@
 
           <div className="text-center my-6">
             <div className="text-5xl font-mono font-bold text-slate-900 dark:text-white">
-              {mode.includes("25") ? "25:00" : mode.includes("5") ? "05:00" : "15:00"}
+              {formatTime(timeLeft)}
             </div>
-            <p className="text-xs text-slate-500 mt-1">Ready to start</p>
+            <p className="text-xs text-slate-500 mt-1">
+              {timeLeft === 0
+                ? "Session complete! Chime played."
+                : isRunning
+                ? "Timer running — stay in flow"
+                : "Ready to start"}
+            </p>
           </div>
 
           <div className="flex gap-2">
-            <button className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium flex items-center justify-center gap-2">
-              <Icon name="play" className="w-4 h-4" /> Start Focus
+            <button
+              onClick={onToggleTimer}
+              className={`flex-1 py-2.5 rounded-xl text-white text-sm font-medium flex items-center justify-center gap-2 transition ${
+                isRunning
+                  ? "bg-amber-600 hover:bg-amber-700"
+                  : "bg-emerald-600 hover:bg-emerald-700"
+              }`}
+            >
+              <Icon name={isRunning ? "pause" : "play"} className="w-4 h-4" />
+              {isRunning ? "Pause" : timeLeft === 0 ? "Restart" : "Start Focus"}
             </button>
-            <button className="px-4 py-2.5 rounded-xl bg-white/70 dark:bg-slate-800 hover:bg-white text-slate-700 dark:text-slate-200 text-sm font-medium flex items-center gap-1.5">
+            <button
+              onClick={onResetTimer}
+              className="px-4 py-2.5 rounded-xl bg-white/70 dark:bg-slate-800 hover:bg-white text-slate-700 dark:text-slate-200 text-sm font-medium flex items-center gap-1.5 transition"
+            >
               <Icon name="rotate-ccw" className="w-4 h-4" /> Reset
+            </button>
+            <button
+              onClick={playGentleChime}
+              title="Preview end-of-round audio chime"
+              className="px-3 py-2.5 rounded-xl bg-white/70 dark:bg-slate-800 hover:bg-white text-slate-700 dark:text-slate-200 text-sm font-medium flex items-center justify-center transition"
+            >
+              <Icon name="volume-2" className="w-4 h-4" />
             </button>
           </div>
 
+          {/* Web Audio Ambient Soundscapes */}
           <div className="mt-5 pt-4 border-t border-slate-200/50 dark:border-slate-700/50">
-            <div className="flex justify-between text-xs mb-2">
+            <div className="flex items-center justify-between text-xs mb-2">
               <span className="font-medium text-slate-700 dark:text-slate-300">
-                Ambient Soundscapes
+                Ambient Soundscapes (Synth)
               </span>
-              <span className="text-slate-400">{activeSound ? "On" : "Off"}</span>
+              <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+                {activeSound ? "Playing" : "Off"}
+              </span>
             </div>
             <div className="grid grid-cols-2 gap-2 text-xs">
               {sounds.map((sound) => (
                 <button
                   key={sound}
-                  onClick={() => setActiveSound(activeSound === sound ? null : sound)}
-                  className={`py-1.5 px-2.5 rounded-lg text-left transition ${
+                  onClick={() => onToggleSound(sound)}
+                  className={`py-1.5 px-2.5 rounded-lg text-left transition flex items-center justify-between ${
                     activeSound === sound
-                      ? "bg-emerald-600/15 text-emerald-800 dark:text-emerald-200 font-medium"
-                      : "bg-white/50 dark:bg-slate-800/50 hover:bg-white text-slate-700 dark:text-slate-300"
+                      ? "bg-emerald-600/15 text-emerald-800 dark:text-emerald-200 font-medium border border-emerald-500/30"
+                      : "bg-white/50 dark:bg-slate-800/50 hover:bg-white text-slate-700 dark:text-slate-300 border border-transparent"
                   }`}
                 >
-                  {sound}
+                  <span>{sound}</span>
+                  {activeSound === sound && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  )}
                 </button>
               ))}
             </div>
+            {activeSound && (
+              <div className="mt-3 flex items-center gap-2 text-xs text-slate-500">
+                <Icon name="volume-1" className="w-3.5 h-3.5" />
+                <input
+                  type="range"
+                  min="0.05"
+                  max="0.8"
+                  step="0.05"
+                  value={soundVolume}
+                  onChange={(e) => onChangeVolume(parseFloat(e.target.value))}
+                  className="w-full accent-emerald-600 cursor-pointer"
+                />
+              </div>
+            )}
           </div>
         </GlassCard>
       );
@@ -428,11 +780,247 @@
       </GlassCard>
     );
 
+    const HabitAndPlannerRow = ({ habits, onToggleHabit, schedule, onAddBlock }) => {
+      const [newBlockTitle, setNewBlockTitle] = useState("");
+      const [newBlockTime, setNewBlockTime] = useState("14:00");
+      const dayLabels = ["M", "T", "W", "T", "F", "S", "S"];
+
+      const handleCreateBlock = (e) => {
+        e.preventDefault();
+        if (!newBlockTitle.trim()) return;
+        onAddBlock({
+          id: `s-${Date.now()}`,
+          time: newBlockTime,
+          title: newBlockTitle.trim(),
+          tag: "Focus",
+        });
+        setNewBlockTitle("");
+      };
+
+      return (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Habit Tracker */}
+          <GlassCard id="section-habits" className="p-5">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-semibold text-slate-800 dark:text-white">
+                Habit Tracker (Last 7 Days)
+              </h3>
+              <span className="text-xs text-slate-500">Click circles to toggle</span>
+            </div>
+            <div className="space-y-3">
+              {habits.map((habit) => (
+                <div
+                  key={habit.id}
+                  className="flex items-center justify-between py-1.5 border-b border-slate-200/40 dark:border-slate-800 last:border-0"
+                >
+                  <span className="text-sm font-medium text-slate-700 dark:text-slate-200">
+                    {habit.name}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    {habit.days.map((done, idx) => (
+                      <button
+                        key={idx}
+                        onClick={() => onToggleHabit(habit.id, idx)}
+                        title={dayLabels[idx]}
+                        className={`w-6 h-6 rounded-full text-[10px] font-semibold flex items-center justify-center transition ${
+                          done
+                            ? "bg-emerald-600 text-white shadow-sm"
+                            : "bg-white/60 dark:bg-slate-800 text-slate-400 hover:bg-white"
+                        }`}
+                      >
+                        {dayLabels[idx]}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </GlassCard>
+
+          {/* Time-Blocked Schedule */}
+          <GlassCard id="section-planner" className="p-5">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-semibold text-slate-800 dark:text-white">
+                Today's Time-Blocked Plan
+              </h3>
+              <span className="text-xs text-slate-500">{schedule.length} blocks</span>
+            </div>
+            <div className="space-y-2 mb-4">
+              {schedule.map((item) => (
+                <div
+                  key={item.id}
+                  className="flex items-center justify-between px-3 py-2 rounded-xl bg-white/50 dark:bg-slate-800/50 text-sm"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                      {item.time}
+                    </span>
+                    <span className="text-slate-800 dark:text-slate-100">{item.title}</span>
+                  </div>
+                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-200/70 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+                    {item.tag}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <form onSubmit={handleCreateBlock} className="flex gap-2">
+              <input
+                type="time"
+                value={newBlockTime}
+                onChange={(e) => setNewBlockTime(e.target.value)}
+                className="px-2.5 py-1.5 rounded-xl bg-white/70 dark:bg-slate-800 border border-white/40 text-xs"
+              />
+              <input
+                type="text"
+                placeholder="Add a time block..."
+                value={newBlockTitle}
+                onChange={(e) => setNewBlockTitle(e.target.value)}
+                className="flex-1 px-3 py-1.5 rounded-xl bg-white/70 dark:bg-slate-800 border border-white/40 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+              <button
+                type="submit"
+                className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium"
+              >
+                + Plan
+              </button>
+            </form>
+          </GlassCard>
+        </div>
+      );
+    };
+
     /* =====================================================================
-       7. MAIN APP SHELL
+       7. QUICK REFLECTION & GRATITUDE JOURNAL CARD
+       ===================================================================== */
+    const ReflectionJournalRow = ({ entries, onAddEntry, onDeleteEntry }) => {
+      const [noteText, setNoteText] = useState("");
+      const [selectedTag, setSelectedTag] = useState("Three Good Things");
+      const prompts = ["Three Good Things", "Morning Intention", "Evening Reflection", "Brain Dump"];
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        if (!noteText.trim()) return;
+        const now = new Date();
+        const formattedTime = now.toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+
+        onAddEntry({
+          id: `j-${Date.now()}`,
+          date: `Today • ${formattedTime}`,
+          tag: selectedTag,
+          text: noteText.trim(),
+        });
+        setNoteText("");
+      };
+
+      return (
+        <section id="section-reflect" className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Left: Quick Reflection Entry Form */}
+          <GlassCard className="p-5 lg:col-span-5 flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="font-semibold text-slate-800 dark:text-white flex items-center gap-2">
+                  <Icon name="book-open" className="w-4 h-4 text-emerald-600" />
+                  Quick Reflection Entry
+                </h3>
+              </div>
+
+              {/* Prompt Selector Pills */}
+              <div className="flex flex-wrap gap-1.5 mb-3">
+                {prompts.map((prompt) => (
+                  <button
+                    key={prompt}
+                    type="button"
+                    onClick={() => setSelectedTag(prompt)}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-medium transition ${
+                      selectedTag === prompt
+                        ? "bg-emerald-600 text-white shadow-sm"
+                        : "bg-white/60 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 hover:bg-white"
+                    }`}
+                  >
+                    {prompt}
+                  </button>
+                ))}
+              </div>
+
+              <form onSubmit={handleSubmit} className="space-y-3">
+                <textarea
+                  rows="4"
+                  value={noteText}
+                  onChange={(e) => setNoteText(e.target.value)}
+                  placeholder="Write three things you're grateful for, a quick win, or what's on your mind..."
+                  className="w-full p-3 rounded-xl bg-white/70 dark:bg-slate-800/70 border border-white/50 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none"
+                />
+                <button
+                  type="submit"
+                  className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition"
+                >
+                  <Icon name="sparkles" className="w-3.5 h-3.5" /> Save Entry
+                </button>
+              </form>
+            </div>
+          </GlassCard>
+
+          {/* Right: Recent Journal & Gratitude Notes Feed */}
+          <GlassCard className="p-5 lg:col-span-7 flex flex-col">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="font-semibold text-slate-800 dark:text-white">
+                Recent Journal & Gratitude Notes
+              </h3>
+              <span className="text-xs text-slate-500">
+                {entries.length} {entries.length === 1 ? "entry" : "entries"} saved
+              </span>
+            </div>
+
+            {entries.length === 0 ? (
+              <div className="flex-1 flex flex-col items-center justify-center text-center py-8 text-slate-400">
+                <Icon name="feather" className="w-6 h-6 mb-2 opacity-60" />
+                <p className="text-sm">No journal entries yet today.</p>
+                <p className="text-xs mt-0.5">Write a quick reflection on the left to start your log.</p>
+              </div>
+            ) : (
+              <div className="space-y-3 max-h-64 overflow-y-auto pr-1">
+                {entries.map((entry) => (
+                  <div
+                    key={entry.id}
+                    className="p-3.5 rounded-xl bg-white/60 dark:bg-slate-800/60 border border-white/40 dark:border-slate-700/50 group"
+                  >
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                          {entry.tag}
+                        </span>
+                        <span className="text-xs text-slate-500">{entry.date}</span>
+                      </div>
+                      <button
+                        onClick={() => onDeleteEntry(entry.id)}
+                        title="Delete note"
+                        className="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-rose-500 transition p-1"
+                      >
+                        <Icon name="trash-2" className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                    <p className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line">
+                      {entry.text}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </GlassCard>
+        </section>
+      );
+    };
+
+    /* =====================================================================
+       8. MAIN APP SHELL
        ===================================================================== */
     function App() {
+      const [activeSection, setActiveSection] = useState("today");
       const [darkMode, setDarkMode] = usePersistedState("darkMode", false);
+      const [tipIndex, setTipIndex] = usePersistedState("tipIndex", 0);
       const [glasses, setGlasses] = usePersistedState(
         "waterGlasses",
         DASHBOARD_CONFIG.wellness.initialGlasses
@@ -445,6 +1033,111 @@
         "milestones",
         DASHBOARD_CONFIG.milestones
       );
+      const [habits, setHabits] = usePersistedState(
+        "habits",
+        DASHBOARD_CONFIG.habits
+      );
+      const [schedule, setSchedule] = usePersistedState(
+        "schedule",
+        DASHBOARD_CONFIG.schedule
+      );
+      const [journalEntries, setJournalEntries] = usePersistedState(
+        "journalEntries",
+        DASHBOARD_CONFIG.journalEntries
+      );
+
+      // Pomodoro Timer State
+      const [pomodoroMode, setPomodoroMode] = usePersistedState(
+        "pomodoroMode",
+        "Pomodoro 25m"
+      );
+      const [timeLeft, setTimeLeft] = useState(
+        DASHBOARD_CONFIG.pomodoroDurations[pomodoroMode] || 25 * 60
+      );
+      const [isRunning, setIsRunning] = useState(false);
+      const [completedSessions, setCompletedSessions] = usePersistedState(
+        "completedSessions",
+        0
+      );
+
+      // Ambient Soundscape State & Engine
+      const [activeSound, setActiveSound] = useState(null);
+      const [soundVolume, setSoundVolume] = usePersistedState("soundVolume", 0.35);
+      const soundEngineRef = useRef(null);
+
+      useEffect(() => {
+        soundEngineRef.current = new AmbientSoundEngine();
+        return () => {
+          if (soundEngineRef.current) soundEngineRef.current.stop();
+        };
+      }, []);
+
+      const handleToggleSound = (sound) => {
+        if (!soundEngineRef.current) return;
+        if (activeSound === sound) {
+          soundEngineRef.current.stop();
+          setActiveSound(null);
+        } else {
+          soundEngineRef.current.start(sound, soundVolume);
+          setActiveSound(sound);
+        }
+      };
+
+      const handleChangeVolume = (newVol) => {
+        setSoundVolume(newVol);
+        if (soundEngineRef.current) {
+          soundEngineRef.current.setVolume(newVol);
+        }
+      };
+
+      // Countdown Effect + End Chime
+      useEffect(() => {
+        if (!isRunning) return;
+
+        const interval = setInterval(() => {
+          setTimeLeft((prev) => {
+            if (prev <= 1) {
+              clearInterval(interval);
+              setIsRunning(false);
+              playGentleChime();
+              if (pomodoroMode === "Pomodoro 25m") {
+                setCompletedSessions((c) => c + 1);
+              }
+              return 0;
+            }
+            return prev - 1;
+          });
+        }, 1000);
+
+        return () => clearInterval(interval);
+      }, [isRunning, pomodoroMode]);
+
+      // Update browser tab title when timer is running
+      useEffect(() => {
+        if (isRunning) {
+          document.title = `(${formatTime(timeLeft)}) Crestly — Focus`;
+        } else {
+          document.title = "Crestly — Daily Planner & Glassmorphic Productivity Dashboard";
+        }
+      }, [isRunning, timeLeft]);
+
+      const handleSelectMode = (newMode) => {
+        setIsRunning(false);
+        setPomodoroMode(newMode);
+        setTimeLeft(DASHBOARD_CONFIG.pomodoroDurations[newMode]);
+      };
+
+      const handleToggleTimer = () => {
+        if (timeLeft === 0) {
+          setTimeLeft(DASHBOARD_CONFIG.pomodoroDurations[pomodoroMode]);
+        }
+        setIsRunning((prev) => !prev);
+      };
+
+      const handleResetTimer = () => {
+        setIsRunning(false);
+        setTimeLeft(DASHBOARD_CONFIG.pomodoroDurations[pomodoroMode]);
+      };
 
       const handleAddGlass = () => setGlasses((prev) => Math.min(prev + 1, 12));
 
@@ -456,18 +1149,61 @@
         );
       };
 
+      const handleToggleHabit = (habitId, dayIndex) => {
+        setHabits((prev) =>
+          prev.map((h) =>
+            h.id === habitId
+              ? { ...h, days: h.days.map((d, idx) => (idx === dayIndex ? !d : d)) }
+              : h
+          )
+        );
+      };
+
+      const handleAddScheduleBlock = (newBlock) => {
+        setSchedule((prev) =>
+          [...prev, newBlock].sort((a, b) => a.time.localeCompare(b.time))
+        );
+      };
+
+      const handleAddJournalEntry = (newEntry) => {
+        setJournalEntries((prev) => [newEntry, ...prev]);
+      };
+
+      const handleDeleteJournalEntry = (entryId) => {
+        setJournalEntries((prev) => prev.filter((item) => item.id !== entryId));
+      };
+
+      const handleNextTip = () => {
+        setTipIndex((prev) => (prev + 1) % DASHBOARD_CONFIG.reminder.tips.length);
+      };
+
       const handleResetSavedData = () => {
         setGlasses(DASHBOARD_CONFIG.wellness.initialGlasses);
         setSelectedMood(DASHBOARD_CONFIG.wellness.defaultMood);
         setMilestones(DASHBOARD_CONFIG.milestones);
+        setHabits(DASHBOARD_CONFIG.habits);
+        setSchedule(DASHBOARD_CONFIG.schedule);
+        setJournalEntries(DASHBOARD_CONFIG.journalEntries);
+        setCompletedSessions(0);
+        handleResetTimer();
+        if (soundEngineRef.current) soundEngineRef.current.stop();
+        setActiveSound(null);
       };
 
       return (
         <div className={darkMode ? "dark" : ""}>
           <div className="min-h-screen flex bg-gradient-to-br from-emerald-50 via-teal-50 to-slate-100 dark:from-slate-950 dark:via-emerald-950/30 dark:to-slate-900 text-slate-800 dark:text-slate-100">
-            <Sidebar user={DASHBOARD_CONFIG.user} />
+            <Sidebar
+              user={DASHBOARD_CONFIG.user}
+              timeLeft={timeLeft}
+              isRunning={isRunning}
+              onToggleTimer={handleToggleTimer}
+              activeSection={activeSection}
+              onSelectSection={setActiveSection}
+              journalCount={journalEntries.length}
+            />
 
-            <main className="flex-1 p-6 lg:p-8 overflow-y-auto space-y-6">
+            <main id="section-today" className="flex-1 p-6 lg:p-8 overflow-y-auto space-y-6">
               {/* Top Header */}
               <header className="flex flex-wrap items-center justify-between gap-4">
                 <div>
@@ -492,12 +1228,15 @@
                   </button>
                   <button
                     onClick={handleResetSavedData}
-                    title="Reset saved water, mood, and milestone progress to defaults"
+                    title="Reset saved water, mood, sessions, habits, journal, and milestone progress to defaults"
                     className="px-3 py-2 rounded-xl bg-white/70 dark:bg-slate-800/70 backdrop-blur border border-white/40 text-xs font-medium flex items-center gap-1.5 hover:bg-white dark:hover:bg-slate-800"
                   >
                     <Icon name="rotate-ccw" className="w-4 h-4" /> Reset Day
                   </button>
-                  <button className="px-3 py-2 rounded-xl bg-white/70 dark:bg-slate-800/70 backdrop-blur border border-white/40 text-xs font-medium flex items-center gap-1.5">
+                  <button
+                    onClick={playGentleChime}
+                    className="px-3 py-2 rounded-xl bg-white/70 dark:bg-slate-800/70 backdrop-blur border border-white/40 text-xs font-medium flex items-center gap-1.5"
+                  >
                     <Icon name="bell" className="w-4 h-4" /> Test Reminder
                   </button>
                 </div>
@@ -507,7 +1246,7 @@
               <GlassCard className="p-4 flex flex-wrap items-center justify-between gap-4 bg-emerald-500/10 border-emerald-500/20">
                 <p className="text-sm text-slate-700 dark:text-slate-200">
                   <strong className="font-semibold">💡 Helpful Reminder:</strong>{" "}
-                  {DASHBOARD_CONFIG.reminder.text}
+                  {DASHBOARD_CONFIG.reminder.tips[tipIndex]}
                 </p>
                 <div className="flex items-center gap-2">
                   <button
@@ -516,30 +1255,62 @@
                   >
                     + Log Water ({glasses}/{DASHBOARD_CONFIG.wellness.targetGlasses})
                   </button>
-                  <button className="px-3 py-1.5 rounded-lg bg-white/60 dark:bg-slate-800 text-xs font-medium">
+                  <button
+                    onClick={handleNextTip}
+                    className="px-3 py-1.5 rounded-lg bg-white/60 dark:bg-slate-800 hover:bg-white text-xs font-medium transition"
+                  >
                     Next Tip
                   </button>
                 </div>
               </GlassCard>
 
               {/* Top Bento Grid */}
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div id="section-focus" className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <ClockWeatherCard
                   clock={DASHBOARD_CONFIG.clock}
                   user={DASHBOARD_CONFIG.user}
                 />
-                <PomodoroWidget />
-                <WellnessCard
-                  wellness={DASHBOARD_CONFIG.wellness}
-                  glasses={glasses}
-                  onAddGlass={handleAddGlass}
-                  selectedMood={selectedMood}
-                  onSelectMood={setSelectedMood}
+                <PomodoroWidget
+                  mode={pomodoroMode}
+                  timeLeft={timeLeft}
+                  isRunning={isRunning}
+                  completedSessions={completedSessions}
+                  onSelectMode={handleSelectMode}
+                  onToggleTimer={handleToggleTimer}
+                  onResetTimer={handleResetTimer}
+                  activeSound={activeSound}
+                  onToggleSound={handleToggleSound}
+                  soundVolume={soundVolume}
+                  onChangeVolume={handleChangeVolume}
                 />
+                <div id="section-wellness">
+                  <WellnessCard
+                    wellness={DASHBOARD_CONFIG.wellness}
+                    glasses={glasses}
+                    onAddGlass={handleAddGlass}
+                    selectedMood={selectedMood}
+                    onSelectMood={setSelectedMood}
+                  />
+                </div>
               </div>
 
+              {/* Habits & Time-Blocked Schedule Row */}
+              <HabitAndPlannerRow
+                habits={habits}
+                onToggleHabit={handleToggleHabit}
+                schedule={schedule}
+                onAddBlock={handleAddScheduleBlock}
+              />
+
+              {/* Quick Reflection & Gratitude Journal Row */}
+              <ReflectionJournalRow
+                entries={journalEntries}
+                onAddEntry={handleAddJournalEntry}
+                onDeleteEntry={handleDeleteJournalEntry}
+              />
+
               {/* Milestones Row */}
-              <section>
+              <section id="section-goals">
                 <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-500 mb-3">
                   Active Milestones
                 </h3>
@@ -555,7 +1326,7 @@
               </section>
 
               {/* Insights Stats Strip */}
-              <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <section id="section-insights" className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 {DASHBOARD_CONFIG.insights.map((stat) => (
                   <GlassCard key={stat.label} className="p-4">
                     <p className="text-xs text-slate-500 dark:text-slate-400">
