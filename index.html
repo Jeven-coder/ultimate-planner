@@ -2785,7 +2785,7 @@ renderAll();
     const searchInput = document.querySelector('input[placeholder*="Search anything"]');
     if (!searchInput) return;
 
-    // Find the exact compact header row (height under 140px, not the whole page wrapper)
+    // Find the exact compact header row (height under 140px)
     let topBar = searchInput.parentElement;
     while (topBar && topBar.parentElement && topBar.parentElement.offsetHeight < 140) {
       topBar = topBar.parentElement;
@@ -2797,14 +2797,15 @@ renderAll();
 
     function pinTopBar() {
       const isMobile = window.innerWidth < 768;
+      const rect = mainContainer.getBoundingClientRect();
 
-            if (isMobile) {
-        // Keep inside the mobile layout, stack search on row 2, and follow on scroll
+      if (isMobile) {
+        // Pin inside exact container bounds so it always follows on scroll without overflowing
         Object.assign(topBar.style, {
-          position: 'sticky',
+          position: 'fixed',
           top: '12px',
-          left: 'auto',
-          width: '100%',
+          left: rect.left + 'px',
+          width: rect.width + 'px',
           zIndex: '999',
           background: 'rgba(20, 26, 23, 0.85)',
           backdropFilter: 'blur(16px)',
@@ -2819,7 +2820,7 @@ renderAll();
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: '10px',
-          marginBottom: '16px'
+          marginBottom: ''
         });
 
         Object.assign(searchWrapper.style, {
@@ -2831,10 +2832,9 @@ renderAll();
 
         searchInput.style.width = '100%';
         searchInput.style.boxSizing = 'border-box';
-        mainContainer.style.paddingTop = '';
+        mainContainer.style.paddingTop = (topBar.offsetHeight + 24) + 'px';
       } else {
         // Desktop: Pin cleanly at the top matching mainContainer width
-        const rect = mainContainer.getBoundingClientRect();
         Object.assign(topBar.style, {
           position: 'fixed',
           top: '14px',
@@ -2865,6 +2865,7 @@ renderAll();
 
     pinTopBar();
     window.addEventListener('resize', pinTopBar);
+    window.addEventListener('scroll', pinTopBar, { passive: true });
   });
 </script>
 </body>
