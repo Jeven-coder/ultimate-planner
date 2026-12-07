@@ -1205,5 +1205,94 @@ renderCalendar();
 syncTimerDisplays();
 renderAll();
 </script>
+<script>
+  function syncBottomProgressBar() {
+    const fillBar = document.getElementById('dailyStepsProgress');
+    if (!fillBar) return;
+
+    // 1. Check if your Daily Goals card already has a percentage text (e.g. "40%")
+    const goalPctEl = document.querySelector('#daily-goals .progress-pct, .goals-card .progress-text, [data-goals-pct]');
+    
+    // 2. Count checked checkboxes & active habit dots across the Today dashboard
+    const todaySection = document.getElementById('today') || document.body;
+    const taskBoxes = todaySection.querySelectorAll('input[type="checkbox"]');
+    const doneItems = todaySection.querySelectorAll('.completed, .done, .checked');
+
+    let total = taskBoxes.length;
+    let completed = Array.from(taskBoxes).filter(cb => cb.checked).length;
+
+    // Fallback to completed classes if custom checkboxes/divs are used instead of <input type="checkbox">
+    if (total === 0) {
+      const allTrackables = todaySection.querySelectorAll('.goal-item, .task-item, .habit-today');
+      total = allTrackables.length;
+      completed = doneItems.length;
+    }
+
+    let percent = 0;
+    if (goalPctEl && goalPctEl.textContent.includes('%')) {
+      percent = parseInt(goalPctEl.textContent, 10) || 0;
+    } else if (total > 0) {
+      percent = Math.round((completed / total) * 100);
+    }
+
+    percent = Math.max(0, Math.min(100, percent));
+    fillBar.style.width = percent + '%';
+  }
+
+  // Update immediately on page load and whenever anything is clicked or changed
+  window.addEventListener('load', syncBottomProgressBar);
+  document.addEventListener('click', () => setTimeout(syncBottomProgressBar, 60));
+  document.addEventListener('change', () => setTimeout(syncBottomProgressBar, 60));
+</script>
+<script>
+  (function enableSettingsSubTabs() {
+    function wireSettingsTabs() {
+      const settingsSection = document.getElementById('settings') || document.querySelector('[data-tab-panel="settings"], .settings-view') || document.body;
+      
+      // Find the sub-tab buttons (Profile, Appearance, Reminders, Data)
+      const tabButtons = Array.from(settingsSection.querySelectorAll('button, .tab-btn, .settings-tab, [data-settings-tab]')).filter(el => {
+        const txt = el.textContent.trim().toLowerCase();
+        return ['profile', 'appearance', 'reminders', 'data'].includes(txt);
+      });
+
+      if (tabButtons.length === 0) return;
+
+      // Ensure the tab bar sits above any overlay and shows pointer cursor
+      tabButtons.forEach(btn => {
+        btn.style.cursor = 'pointer';
+        btn.style.position = 'relative';
+        btn.style.zIndex = '20';
+
+        btn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+
+          const targetName = this.textContent.trim().toLowerCase(); // 'profile' | 'appearance' | 'reminders' | 'data'
+
+          // 1. Update active button highlight
+          tabButtons.forEach(b => {
+            b.classList.remove('active');
+            b.style.background = 'transparent';
+            b.style.color = '';
+          });
+          this.classList.add('active');
+          this.style.background = 'rgba(255, 255, 255, 0.1)';
+          this.style.color = '#ffffff';
+
+          // 2. Show matching panel (#settings-profile, #settings-appearance, #settings-reminders, #settings-data)
+          ['profile', 'appearance', 'reminders', 'data'].forEach(name => {
+            const panel = document.getElementById('settings-' + name) ||
+                          settingsSection.querySelector(`[data-settings-panel="${name}"], [data-subtab="${name}"]`);
+            if (panel) {
+              panel.style.display = (name === targetName) ? '' : 'none';
+            }
+          });
+        });
+      });
+    }
+
+    window.addEventListener('load', wireSettingsTabs);
+  })();
+</script>
 </body>
 </html>
