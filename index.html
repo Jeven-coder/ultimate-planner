@@ -5,20 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Jovan Daily Planner</title>
 <style>
-      /* Scenic Wallpaper Background (Auto Dark & Light Mode) */
+  /* Scenic Wallpaper Background (Auto Dark & Light Mode) */
   :root {
     --bg-wallpaper: url("bg-dark.jpg");
     --bg-overlay: linear-gradient(180deg, rgba(10, 15, 22, 0.55) 0%, rgba(10, 14, 20, 0.78) 100%);
   }
 
-  body.light,
-  html.light,
-  body.light-mode,
-  body.theme-light,
-  html[data-theme="light"],
-  body[data-theme="light"] {
-    --bg-wallpaper: url("bg-light.jpg") !important;
-    --bg-overlay: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(244, 247, 250, 0.26) 100%) !important;
+  html::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-image: var(--bg-overlay), var(--bg-wallpaper);
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    pointer-events: none;
+    transition: background-image 0.35s ease;
   }
 
   html,
@@ -27,13 +30,10 @@
   body.light,
   body.theme-light,
   body.light-mode,
+  html[data-theme="light"],
   body[data-theme="light"] {
+    background: transparent !important;
     background-color: transparent !important;
-    background-image: var(--bg-overlay), var(--bg-wallpaper) !important;
-    background-position: center !important;
-    background-size: cover !important;
-    background-attachment: fixed !important;
-    background-repeat: no-repeat !important;
   }
 
   .sidebar,
@@ -7943,29 +7943,65 @@ function submitAddGoalModal() {
   }
 })();
 </script>
+
 <script>
   (function applyNatureWallpaper() {
     const darkPhoto = "bg-dark.jpg";
     const lightPhoto = "bg-light.jpg";
 
-        function updateNatureBg() {
-      const savedTheme = (localStorage.getItem("crestly-theme") || localStorage.getItem("theme") || "").toLowerCase();
-      const isLight =
-        document.body.classList.contains("light") ||
-        document.documentElement.classList.contains("light") ||
-        document.body.classList.contains("light-mode") ||
-        document.body.classList.contains("theme-light") ||
-        document.documentElement.getAttribute("data-theme") === "light" ||
-        document.body.getAttribute("data-theme") === "light" ||
-        savedTheme === "light" ||
-        (savedTheme === "system" && window.matchMedia("(prefers-color-scheme: light)").matches);
+    function detectLightMode() {
+      const html = document.documentElement;
+      const body = document.body;
+      const allAttrs = [
+        html.className,
+        body.className,
+        html.getAttribute("data-theme") || "",
+        body.getAttribute("data-theme") || "",
+        html.getAttribute("data-mode") || "",
+        body.getAttribute("data-mode") || ""
+      ].join(" ").toLowerCase();
 
-      document.documentElement.style.setProperty("--bg-wallpaper", `url("${isLight ? lightPhoto : darkPhoto}")`);
+      if (/\blight\b|theme-light|light-mode/.test(allAttrs)) return true;
+      if (/\bdark\b|theme-dark|dark-mode/.test(allAttrs)) return false;
+
+      // Check which button is active in Settings -> Appearance -> Theme
+      const themeButtons = document.querySelectorAll('#settings button, #setViewAppearance button');
+      for (const btn of themeButtons) {
+        const txt = btn.textContent.trim().toLowerCase();
+        if ((txt === "light" || txt === "dark" || txt === "system") &&
+            (btn.classList.contains("active") || btn.getAttribute("aria-pressed") === "true" ||
+             getComputedStyle(btn).backgroundColor !== "rgba(0, 0, 0, 0)")) {
+          if (txt === "light") return true;
+          if (txt === "dark") return false;
+          if (txt === "system") return window.matchMedia("(prefers-color-scheme: light)").matches;
+        }
+      }
+
+      const saved = (localStorage.getItem("crestly-theme") || localStorage.getItem("theme") || "").toLowerCase();
+      if (saved === "light") return true;
+      if (saved === "system") return window.matchMedia("(prefers-color-scheme: light)").matches;
+
+      return false;
+    }
+
+    function updateNatureBg() {
+      const isLight = detectLightMode();
+      const chosen = isLight ? lightPhoto : darkPhoto;
+      const overlay = isLight
+        ? "linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(244, 247, 250, 0.26) 100%)"
+        : "linear-gradient(180deg, rgba(10, 15, 22, 0.55) 0%, rgba(10, 14, 20, 0.78) 100%)";
+
+      document.documentElement.style.setProperty("--bg-wallpaper", `url("${chosen}")`);
+      document.documentElement.style.setProperty("--bg-overlay", overlay);
     }
 
     updateNatureBg();
-    new MutationObserver(updateNatureBg).observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme"] });
-    new MutationObserver(updateNatureBg).observe(document.body, { attributes: true, attributeFilter: ["class", "data-theme"] });
+    setTimeout(updateNatureBg, 100);
+    setTimeout(updateNatureBg, 400);
+
+    new MutationObserver(updateNatureBg).observe(document.documentElement, { attributes: true });
+    new MutationObserver(updateNatureBg).observe(document.body, { attributes: true });
+    document.addEventListener("click", () => setTimeout(updateNatureBg, 40));
   })();
 </script>
 
