@@ -2078,6 +2078,57 @@ body.glass-mode .card { background: rgba(22, 32, 28, 0.72); backdrop-filter: blu
     <div class="milestones-grid" id="milestonesGridContainer"></div>
   </div>
 
+  <!-- Custom New Goal Modal -->
+<div class="goal-modal-backdrop" id="customGoalModal">
+  <div class="goal-modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <h3 style="margin:0; font-size:18px;" id="customGoalModalHeading">New goal</h3>
+      <button type="button" onclick="closeAddGoalModal()" style="background:none; border:none; color:#9ba8a0; font-size:18px; cursor:pointer;">✕</button>
+    </div>
+
+    <div class="goal-field">
+      <label>Goal</label>
+      <input type="text" id="cgTitleInput" class="goal-input" placeholder="e.g. Read 20 pages">
+    </div>
+
+    <div class="goal-field">
+      <label>When</label>
+      <div class="area-pills" id="cgWhenPills">
+        <button type="button" class="area-pill active" data-when="today" onclick="selectCgWhen('today', this)">Today</button>
+        <button type="button" class="area-pill" data-when="week" onclick="selectCgWhen('week', this)">This week</button>
+        <button type="button" class="area-pill" data-when="milestones" onclick="selectCgWhen('milestones', this)">Milestone</button>
+      </div>
+    </div>
+
+    <div class="goal-field">
+      <label>Area</label>
+      <div class="area-pills" id="cgAreaPills">
+        <button type="button" class="area-pill active" data-area="Work" onclick="selectCgArea('Work', this)"><span class="area-dot" style="background:#34d399; margin-right:0;"></span>Work</button>
+        <button type="button" class="area-pill" data-area="Health" onclick="selectCgArea('Health', this)"><span class="area-dot" style="background:#f59e0b; margin-right:0;"></span>Health</button>
+        <button type="button" class="area-pill" data-area="Mind" onclick="selectCgArea('Mind', this)"><span class="area-dot" style="background:#a78bfa; margin-right:0;"></span>Mind</button>
+        <button type="button" class="area-pill" data-area="Learning" onclick="selectCgArea('Learning', this)"><span class="area-dot" style="background:#38bdf8; margin-right:0;"></span>Learning</button>
+        <button type="button" class="area-pill" data-area="Home" onclick="selectCgArea('Home', this)"><span class="area-dot" style="background:#f472b6; margin-right:0;"></span>Home</button>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;" class="goal-field" id="cgTargetRow">
+      <div>
+        <label>Target (optional)</label>
+        <input type="number" id="cgTargetInput" class="goal-input" placeholder="e.g. 20" min="1">
+      </div>
+      <div>
+        <label>Unit</label>
+        <input type="text" id="cgUnitInput" class="goal-input" placeholder="pages / sessions">
+      </div>
+    </div>
+
+    <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:18px;">
+      <button type="button" onclick="closeAddGoalModal()" class="milestone-btn">Cancel</button>
+      <button type="button" onclick="submitAddGoalModal()" class="goals-btn-primary" id="cgSubmitBtn">Add goal</button>
+    </div>
+  </div>
+</div>
+
   <!-- Undo Toast -->
   <div class="goals-undo-toast" id="goalsUndoToast">
     <span id="goalsUndoText">Goal updated</span>
@@ -3035,38 +3086,87 @@ renderAll();
     showGoalsUndo(`Removed "${m ? m.title : 'milestone'}"`);
   }
 
-  function openAddGoalModal(isMilestone = false) {
-    const title = prompt(isMilestone ? 'New milestone title:' : 'New goal title:');
-    if (!title || !title.trim()) return;
-    const areaInput = prompt('Area (Work, Health, Mind, Learning, Home):', 'Work') || 'Work';
-    const area = Object.keys(AREA_COLORS).find(a => a.toLowerCase() === areaInput.trim().toLowerCase()) || 'Work';
+  let cgSelectedWhen = 'today';
+let cgSelectedArea = 'Work';
 
-    lastGoalsSnapshot = JSON.stringify(goalsData);
-    if (isMilestone) {
-      goalsData.milestones.unshift({
-        id: Date.now(),
-        title: title.trim(),
-        subtitle: 'Custom milestone target',
-        area,
-        pct: 10,
-        due: 'Due in 90 days',
-        pace: '5 points a week'
-      });
-    } else {
-      const target = parseInt(prompt('Number of steps/units (enter 1 for single task):', '1'), 10) || 1;
-      goalsData[currentGoalsScope].unshift({
-        id: Date.now(),
-        title: title.trim(),
-        area,
-        current: 0,
-        target,
-        unit: target === 1 ? 'One step' : 'steps',
-        done: false
-      });
-    }
-    saveGoalsState();
-    renderGoalsModule();
+function openAddGoalModal(isMilestone = false) {
+  cgSelectedWhen = isMilestone ? 'milestones' : (currentGoalsScope || 'today');
+  cgSelectedArea = 'Work';
+
+  document.getElementById('cgTitleInput').value = '';
+  document.getElementById('cgTargetInput').value = '';
+  document.getElementById('cgUnitInput').value = '';
+
+  const whenBtn = document.querySelector(`#cgWhenPills .area-pill[data-when="${cgSelectedWhen}"]`);
+  selectCgWhen(cgSelectedWhen, whenBtn);
+
+  const areaBtn = document.querySelector('#cgAreaPills .area-pill[data-area="Work"]');
+  selectCgArea('Work', areaBtn);
+
+  document.getElementById('customGoalModal').classList.add('open');
+  setTimeout(() => document.getElementById('cgTitleInput').focus(), 50);
+}
+
+function closeAddGoalModal() {
+  document.getElementById('customGoalModal').classList.remove('open');
+}
+
+function selectCgWhen(when, btn) {
+  cgSelectedWhen = when;
+  document.querySelectorAll('#cgWhenPills .area-pill').forEach(p => p.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const isMs = when === 'milestones';
+  document.getElementById('customGoalModalHeading').textContent = isMs ? 'New milestone' : 'New goal';
+  document.getElementById('cgSubmitBtn').textContent = isMs ? 'Add milestone' : 'Add goal';
+  document.getElementById('cgTargetRow').style.display = isMs ? 'none' : 'grid';
+}
+
+function selectCgArea(area, btn) {
+  cgSelectedArea = area;
+  document.querySelectorAll('#cgAreaPills .area-pill').forEach(p => p.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+}
+
+function submitAddGoalModal() {
+  const title = document.getElementById('cgTitleInput').value.trim();
+  if (!title) {
+    document.getElementById('cgTitleInput').focus();
+    return;
   }
+
+  lastGoalsSnapshot = JSON.stringify(goalsData);
+
+  if (cgSelectedWhen === 'milestones') {
+    goalsData.milestones.unshift({
+      id: Date.now(),
+      title,
+      subtitle: 'Custom milestone target',
+      area: cgSelectedArea,
+      pct: 10,
+      due: 'Due in 90 days',
+      pace: '5 points a week'
+    });
+  } else {
+    const target = parseInt(document.getElementById('cgTargetInput').value, 10) || 1;
+    const rawUnit = document.getElementById('cgUnitInput').value.trim();
+    const unit = rawUnit || (target === 1 ? 'One step' : 'steps');
+    goalsData[cgSelectedWhen].unshift({
+      id: Date.now(),
+      title,
+      area: cgSelectedArea,
+      current: 0,
+      target,
+      unit,
+      done: false
+    });
+  }
+
+  saveGoalsState();
+  closeAddGoalModal();
+
+  const scopeTabBtn = document.querySelector(`.goals-subtab-btn[onclick*="'${cgSelectedWhen}'"]`);
+  switchGoalsScope(cgSelectedWhen, scopeTabBtn);
+}
 
   function renderGoalsModule() {
     // Update top subtab counts
