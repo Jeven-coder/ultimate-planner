@@ -2976,7 +2976,7 @@ body.motion-calm * {
     #today .t-glass.filled { border-color: var(--t-secondary); background: color-mix(in srgb, var(--t-secondary) 25%, transparent); }
     #today .t-glass.filled::after { content: ""; position: absolute; bottom: 0; left: 0; right: 0; height: 75%; background: var(--t-secondary); }
 
-    .t-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); backdrop-filter: blur(4px); z-index: 950; display: none; align-items: center; justify-content: center; }
+    .t-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); backdrop-filter: blur(4px); z-index: 10000; display: none; align-items: center; justify-content: center; }
     .t-overlay.open { display: flex; }
     .t-modal { width: 420px; max-width: 92vw; background: #1c221f; border: 1px solid rgba(255,255,255,0.12); border-radius: 18px; padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); color: #fff; }
     .t-input { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05); color: #fff; font-size: 13px; margin-top: 6px; outline: none; }
@@ -2985,7 +2985,7 @@ body.motion-calm * {
     .t-chip { padding: 6px 11px; border-radius: 99px; font-size: 12px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color: inherit; cursor: pointer; }
     .t-chip.active { background: var(--crestly-primary, var(--accent, #22c55e)); color: #fff; font-weight: 600; border-color: transparent; }
 
-    .t-drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 900; display: none; justify-content: flex-end; }
+    .t-drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 9999; display: none; justify-content: flex-end; }
     .t-drawer-backdrop.open { display: flex; }
     .t-drawer { width: 340px; max-width: 90vw; height: 100%; background: #191f1c; border-left: 1px solid rgba(255,255,255,0.12); padding: 24px; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; color: #fff; }
 
