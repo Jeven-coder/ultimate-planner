@@ -1,1354 +1,1208 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Crestly — Daily Planner & Glassmorphic Productivity Dashboard</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crestly Daily Planner</title>
+<style>
+  /* Hero Landscape Background & Glass Mode */
+body.has-wallpaper {
+  background: linear-gradient(rgba(11, 17, 14, 0.55), rgba(11, 17, 14, 0.85)),
+              url('https://unsplash.com') center/cover fixed;
+}
+body.has-wallpaper .sidebar { background: rgba(11, 17, 14, 0.82); backdrop-filter: blur(12px); }
 
-  <!-- Tailwind CSS (Play CDN for instant zero-build styling) -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-    };
-  </script>
+/* Hero Clock & Weather */
+.hero-clock { font-size: 46px; font-weight: 700; letter-spacing: -1px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.hero-date { font-size: 13px; color: var(--text-secondary); margin-bottom: 20px; }
+.weather-pill { display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.25); padding: 10px 14px; border-radius: 10px; font-size: 12px; margin-top: 16px; }
 
-  <!-- React & ReactDOM (UMD) -->
-  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
-  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+/* Monthly Calendar Grid */
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; font-size: 12px; margin-top: 10px; }
+.cal-head { color: var(--text-secondary); font-size: 10px; font-weight: 700; padding-bottom: 4px; }
+.cal-day { padding: 6px 0; border-radius: 50%; cursor: pointer; color: var(--text-primary); }
+.cal-day.muted { color: var(--text-secondary); opacity: 0.4; }
+.cal-day.today { background: var(--accent); color: #08120c; font-weight: 700; }
 
-  <!-- Babel Standalone (Compiles JSX directly in the browser) -->
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+/* Goals & Habit Matrix */
+.goal-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; font-size: 13px; }
+.habit-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.habit-table th { font-size: 10px; color: var(--text-secondary); font-weight: 600; padding-bottom: 8px; text-align: center; }
+.habit-table th:first-child { text-align: left; }
+.habit-table td { padding: 7px 0; border-top: 1px solid var(--border); text-align: center; }
+.habit-table td:first-child { text-align: left; }
+.habit-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--bg-input); border: 1px solid var(--border); display: inline-block; cursor: pointer; }
+.habit-dot.done { background: var(--accent); border-color: var(--accent); }
 
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+/* Pomodoro Ring & Timeline */
+.pomo-ring { width: 130px; height: 130px; border-radius: 50%; border: 4px solid var(--border); border-top-color: var(--accent); display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 14px auto; }
+.plan-item { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 8px; background: var(--bg-input); margin-bottom: 8px; font-size: 13px; }
+.plan-item.active { border: 1px solid var(--accent); background: var(--accent-soft); }
+.plan-time { color: var(--text-secondary); font-size: 12px; font-variant-numeric: tabular-nums; width: 42px; }
+.water-segments { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin: 12px 0; }
+.water-seg { height: 8px; border-radius: 99px; background: var(--bg-input); }
+.water-seg.filled { background: var(--accent); }
+
+  /* Additional Grids & Controls for Video 2 Views */
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.tabs { display: flex; gap: 8px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+.tab-btn { background: transparent; border: 1px solid transparent; color: var(--text-secondary); padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500; }
+.tab-btn.active { background: var(--bg-card-hover); color: var(--text-primary); border-color: var(--border); }
+
+/* Form Inputs & Switches */
+.form-group { margin-bottom: 14px; }
+.form-label { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; }
+.form-input { width: 100%; background: var(--bg-input); border: 1px solid var(--border); color: var(--text-primary); padding: 10px 12px; border-radius: 8px; font-size: 14px; }
+.btn-primary { background: var(--accent); color: #08120c; font-weight: 600; border: none; padding: 10px 18px; border-radius: 8px; cursor: pointer; }
+.btn-outline { background: var(--bg-input); color: var(--text-primary); border: 1px solid var(--border); padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+
+/* Progress Bars & Charts */
+.progress-track { height: 8px; background: var(--bg-input); border-radius: 99px; overflow: hidden; margin-top: 6px; }
+.progress-fill { height: 100%; background: var(--accent); border-radius: 99px; }
+.bar-chart { display: flex; align-items: flex-end; justify-content: space-between; height: 150px; padding-top: 20px; gap: 12px; }
+.bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; height: 100%; justify-content: flex-end; }
+.bar-stick { width: 100%; max-width: 36px; background: var(--accent); border-radius: 6px 6px 0 0; transition: height 0.3s ease; }
+
+/* Toggle Switch */
+.switch-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.pill-group { display: inline-flex; background: var(--bg-input); padding: 3px; border-radius: 8px; border: 1px solid var(--border); }
+.pill-option { padding: 5px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; color: var(--text-secondary); border: none; background: transparent; }
+.pill-option.active { background: var(--accent); color: #08120c; font-weight: 600; }
+
+/* Glassmorphism Mode (from Appearance Settings) */
+body.glass-mode .card { background: rgba(22, 32, 28, 0.72); backdrop-filter: blur(12px); }
+  :root {
+    --bg-main: #0f1613;
+    --bg-sidebar: #0b110e;
+    --bg-card: #16201c;
+    --bg-card-hover: #1c2924;
+    --bg-input: #101815;
+    --accent: #2ecc71;
+    --accent-dark: #25a25a;
+    --accent-soft: rgba(46, 204, 113, 0.15);
+    --text-primary: #eef5f1;
+    --text-secondary: #8fa399;
+    --border: #23332c;
+    --danger: #e74c3c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg-main); color: var(--text-primary); display: flex; min-height: 100vh; }
+  
+  /* Sidebar */
+  .sidebar { width: 240px; background: var(--bg-sidebar); border-right: 1px solid var(--border); padding: 20px 14px; display: flex; flex-direction: column; justify-content: space-between; flex-shrink: 0; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 20px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+  .brand-logo { width: 32px; height: 32px; border-radius: 8px; background: var(--accent); color: #08120c; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .brand-text h1 { font-size: 16px; font-weight: 700; }
+  .brand-text p { font-size: 11px; color: var(--text-secondary); }
+  .nav-group-label { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: var(--text-secondary); padding: 12px 10px 6px; text-transform: uppercase; }
+  .nav-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 8px; color: var(--text-secondary); cursor: pointer; font-size: 14px; font-weight: 500; margin-bottom: 4px; transition: 0.15s; }
+  .nav-item:hover { background: var(--bg-card); color: var(--text-primary); }
+  .nav-item.active { background: var(--accent); color: #08120c; font-weight: 600; }
+  .badge { background: rgba(255,255,255,0.12); padding: 2px 7px; border-radius: 10px; font-size: 11px; }
+  .nav-item.active .badge { background: rgba(0,0,0,0.2); color: #08120c; }
+  .sidebar-footer { border-top: 1px solid var(--border); padding-top: 14px; }
+  .mini-timer { background: var(--bg-card); padding: 12px; border-radius: 10px; border: 1px solid var(--border); }
+  .mini-timer span { font-size: 11px; color: var(--text-secondary); display: block; }
+  .mini-timer strong { font-size: 20px; color: var(--accent); font-variant-numeric: tabular-nums; }
+
+  /* Main Area */
+  .main { flex: 1; padding: 24px 32px; overflow-y: auto; max-width: 1280px; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+  .breadcrumb { font-size: 13px; color: var(--text-secondary); }
+  .breadcrumb strong { color: var(--text-primary); }
+  .page-header { margin-bottom: 20px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; }
+  .page-header h2 { font-size: 28px; font-weight: 700; margin-bottom: 4px; }
+  .page-header p { font-size: 13px; color: var(--text-secondary); }
+
+  /* Grid & Cards */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .grid-today { display: grid; grid-template-columns: 320px 1fr; gap: 18px; }
+  .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+  .card-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .stat-big { font-size: 32px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat-sub { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+
+  /* Buttons & Inputs */
+  .btn { background: var(--accent); color: #08120c; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer; transition: 0.15s; }
+  .btn:hover { background: var(--accent-dark); }
+  .btn-secondary { background: var(--bg-input); color: var(--text-primary); border: 1px solid var(--border); }
+  .btn-secondary:hover { background: var(--bg-card-hover); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  input, select, textarea { background: var(--bg-input); border: 1px solid var(--border); color: var(--text-primary); padding: 8px 12px; border-radius: 8px; font-size: 13px; outline: none; }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+
+  /* Tabs */
+  .section { display: none; }
+  .section.active { display: block; }
+  .sub-tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+  .sub-tab { padding: 6px 14px; border-radius: 8px; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-secondary); cursor: pointer; font-size: 13px; }
+  .sub-tab.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 600; }
+
+  /* Today Calendar */
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; margin-top: 10px; }
+  .cal-head { font-size: 11px; color: var(--text-secondary); font-weight: 600; padding-bottom: 6px; }
+  .cal-day { padding: 8px 4px; border-radius: 8px; font-size: 13px; color: var(--text-secondary); }
+  .cal-day.today { background: var(--accent); color: #08120c; font-weight: 700; }
+
+  /* Pomodoro */
+  .timer-circle { width: 220px; height: 220px; border-radius: 50%; border: 6px solid var(--accent); display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 16px auto; background: var(--bg-input); }
+  .timer-display { font-size: 46px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .interval-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .interval-row:last-child { border-bottom: none; }
+
+  /* Goals & Habits */
+  .list-item { display: flex; align-items: center; justify-content: space-between; padding: 12px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; }
+  .list-item.done span { text-decoration: line-through; color: var(--text-secondary); }
+  .area-pill { font-size: 11px; padding: 3px 8px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); margin-left: 8px; }
+  .habit-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  .habit-table th, .habit-table td { padding: 10px 6px; text-align: center; border-bottom: 1px solid var(--border); font-size: 12px; }
+  .habit-table th:first-child, .habit-table td:first-child { text-align: left; font-weight: 600; }
+  .habit-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border); display: inline-block; cursor: pointer; }
+  .habit-dot.checked { background: var(--accent); border-color: var(--accent); }
+
+  /* Planner */
+  .block-item { padding: 12px 14px; border-left: 4px solid var(--accent); background: var(--bg-input); border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+
+  /* Wellness */
+  .glasses-grid { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0; }
+  .glass { width: 38px; height: 52px; border: 2px solid var(--border); border-radius: 4px 4px 10px 10px; cursor: pointer; transition: 0.2s; }
+  .glass.filled { background: #3498db; border-color: #5dade2; }
+  .mood-btn { font-size: 22px; padding: 10px 16px; border-radius: 10px; background: var(--bg-input); border: 1px solid var(--border); cursor: pointer; }
+  .mood-btn.selected { border-color: var(--accent); background: var(--accent-soft); }
+
+  /* Journal */
+  .journal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 14px; }
+  .journal-card { background: var(--bg-input); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .journal-card h4 { margin: 6px 0; font-size: 15px; }
+  .journal-card p { font-size: 13px; color: var(--text-secondary); line-height: 1.45; }
+
+  @media (max-width: 860px) {
+    body { flex-direction: column; }
+    .sidebar { width: 100%; }
+    .grid-2, .grid-3, .grid-today { grid-template-columns: 1fr; }
+  }
+</style>
 </head>
-<body class="antialiased selection:bg-emerald-500 selection:text-white">
-  <div id="root"></div>
+<body class="glass-mode has-wallpaper">
 
-  <script type="text/babel">
-    const { useState, useEffect, useRef } = React;
-
-    /* =====================================================================
-       1. EASY CONFIG & DATA SECTION (Edit your defaults, text, & goals here!)
-       Note: Increment STORAGE_VERSION if you edit defaults and want browsers
-       to load your new config instead of old saved data.
-       ===================================================================== */
-    const STORAGE_VERSION = "crestly_dashboard_v5";
-
-    const DASHBOARD_CONFIG = {
-      user: {
-        name: "Elif",
-        fullName: "Elif Demir",
-        initials: "ED",
-        location: "Innsbruck",
-        weather: "4°C Clear",
-      },
-      clock: {
-        useLiveClock: true, // Set to false to freeze on fallbackTime/fallbackDate
-        fallbackTime: "07:28 AM",
-        fallbackDate: "Monday, 7 December 2026",
-        quote: "“What you do every day matters more than what you do once in a while.” — Gretchen Rubin",
-      },
-      reminder: {
-        tips: [
-          "Drink a glass of water every 45 minutes while you're awake. Next reminder in 2 min.",
-          "Look 20 feet away for 20 seconds every 20 minutes to rest your eyes.",
-          "Roll your shoulders back and unclench your jaw before starting your next focus block.",
-          "Pick just one high-leverage milestone task to finish before noon.",
-        ],
-      },
-      pomodoroDurations: {
-        "Pomodoro 25m": 25 * 60,
-        "Short Break 5m": 5 * 60,
-        "Long Break 15m": 15 * 60,
-      },
-      wellness: {
-        initialGlasses: 6,
-        targetGlasses: 8,
-        sleepDuration: "7 h 24 min",
-        sleepAvg: "7.4 h",
-        sleepWindow: "23:05 PM → 06:29 AM • Rested: Good",
-        moodAvg: "3.4 / 5",
-        defaultMood: "😊 Good",
-      },
-      milestones: [
-        {
-          id: 1,
-          category: "Health Milestone",
-          progress: 35,
-          title: "Hike the Stubai high trail",
-          subtitle: "Training: three long walks a month.",
-        },
-        {
-          id: 2,
-          category: "Work Milestone",
-          progress: 60,
-          title: "Launch the portfolio site",
-          subtitle: "68 days left • 4 points a week",
-        },
-        {
-          id: 3,
-          category: "Learning Milestone",
-          progress: 45,
-          title: "Hold a 10-minute talk in German",
-          subtitle: "Daily vocabulary + speaking practice",
-        },
-      ],
-      habits: [
-        { id: "h1", name: "Morning hydration", days: [true, true, true, false, true, true, true] },
-        { id: "h2", name: "30m German study", days: [true, true, false, true, true, true, false] },
-        { id: "h3", name: "Evening screen-off", days: [true, false, true, true, true, true, true] },
-      ],
-      schedule: [
-        { id: "s1", time: "08:00", title: "Deep Work: Portfolio Layout", tag: "Work" },
-        { id: "s2", time: "10:30", title: "German Speaking Practice", tag: "Learning" },
-        { id: "s3", time: "16:00", title: "Trail Walk & Mobility", tag: "Health" },
-      ],
-      journalEntries: [
-        {
-          id: "j1",
-          date: "Today • 07:15 AM",
-          tag: "Three Good Things",
-          text: "1. Quiet snowy view over the Nordkette peaks. 2. Fresh pour-over coffee by the window. 3. Finished the portfolio wireframe ahead of schedule.",
-        },
-        {
-          id: "j2",
-          date: "Yesterday • 22:10 PM",
-          tag: "Evening Reflection",
-          text: "Practiced German conversation for 25 minutes without switching to English. Feeling much more confident for next week's talk.",
-        },
-      ],
-      insights: [
-        { label: "Focus Time", value: "5h 25m", delta: "+19% vs previous 7 days" },
-        { label: "Habits Kept", value: "86%", delta: "+15% vs previous 7 days" },
-        { label: "Weekly Goals", value: "4 of 5", delta: "On track for Sunday review" },
-        { label: "Average Sleep", value: "7.4 h", delta: "+2.0 h right on target" },
-      ],
-    };
-
-    /* =====================================================================
-       2. WEB AUDIO SYNTH ENGINE (Gentle Chime + Procedural Soundscapes)
-       ===================================================================== */
-    function playGentleChime() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-
-        const playNote = (freq, startTime, duration) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(freq, startTime);
-
-          gain.gain.setValueAtTime(0.001, startTime);
-          gain.gain.exponentialRampToValueAtTime(0.25, startTime + 0.04);
-          gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
-
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-
-          osc.start(startTime);
-          osc.stop(startTime + duration);
-        };
-
-        const now = ctx.currentTime;
-        playNote(523.25, now, 1.2);        // C5
-        playNote(659.25, now + 0.22, 1.4); // E5
-        playNote(783.99, now + 0.44, 1.8); // G5
-      } catch (err) {
-        console.warn("Audio playback blocked or unavailable:", err);
-      }
-    }
-
-    class AmbientSoundEngine {
-      constructor() {
-        this.ctx = null;
-        this.masterGain = null;
-        this.nodes = [];
-        this.intervals = [];
-      }
-
-      stop() {
-        this.intervals.forEach((id) => clearInterval(id));
-        this.intervals = [];
-        this.nodes.forEach((node) => {
-          try {
-            if (node.stop) node.stop();
-            if (node.disconnect) node.disconnect();
-          } catch (_) {}
-        });
-        this.nodes = [];
-        if (this.ctx) {
-          try {
-            this.ctx.close();
-          } catch (_) {}
-          this.ctx = null;
-        }
-      }
-
-      createNoiseBuffer(ctx, type = "pink") {
-        const bufferSize = ctx.sampleRate * 3;
-        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-        const output = buffer.getChannelData(0);
-
-        if (type === "white") {
-          for (let i = 0; i < bufferSize; i++) {
-            output[i] = Math.random() * 2 - 1;
-          }
-        } else if (type === "brown") {
-          let lastOut = 0.0;
-          for (let i = 0; i < bufferSize; i++) {
-            const white = Math.random() * 2 - 1;
-            output[i] = (lastOut + 0.02 * white) / 1.02;
-            lastOut = output[i];
-            output[i] *= 3.5;
-          }
-        } else {
-          // Pink noise
-          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-          for (let i = 0; i < bufferSize; i++) {
-            const white = Math.random() * 2 - 1;
-            b0 = 0.99886 * b0 + white * 0.0555179;
-            b1 = 0.99332 * b1 + white * 0.0750759;
-            b2 = 0.96900 * b2 + white * 0.1538520;
-            b3 = 0.86650 * b3 + white * 0.3104856;
-            b4 = 0.55000 * b4 + white * 0.5329522;
-            b5 = -0.7616 * b5 - white * 0.0168980;
-            output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.05;
-            b6 = white * 0.115926;
-          }
-        }
-        return buffer;
-      }
-
-      start(soundLabel, volume = 0.35) {
-        this.stop();
-        if (!soundLabel) return;
-
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-
-        const ctx = new AudioCtx();
-        this.ctx = ctx;
-
-        const master = ctx.createGain();
-        master.gain.setValueAtTime(volume, ctx.currentTime);
-        master.connect(ctx.destination);
-        this.masterGain = master;
-        this.nodes.push(master);
-
-        if (soundLabel.includes("Soft Rain")) {
-          const src = ctx.createBufferSource();
-          src.buffer = this.createNoiseBuffer(ctx, "pink");
-          src.loop = true;
-
-          const filter = ctx.createBiquadFilter();
-          filter.type = "lowpass";
-          filter.frequency.setValueAtTime(1100, ctx.currentTime);
-
-          src.connect(filter);
-          filter.connect(master);
-          src.start();
-          this.nodes.push(src, filter);
-        } else if (soundLabel.includes("Pine Forest")) {
-          const src = ctx.createBufferSource();
-          src.buffer = this.createNoiseBuffer(ctx, "pink");
-          src.loop = true;
-
-          const filter = ctx.createBiquadFilter();
-          filter.type = "bandpass";
-          filter.frequency.setValueAtTime(380, ctx.currentTime);
-          filter.Q.setValueAtTime(1.8, ctx.currentTime);
-
-          const lfo = ctx.createOscillator();
-          const lfoGain = ctx.createGain();
-          lfo.frequency.setValueAtTime(0.12, ctx.currentTime);
-          lfoGain.gain.setValueAtTime(140, ctx.currentTime);
-          lfo.connect(lfoGain);
-          lfoGain.connect(filter.frequency);
-
-          src.connect(filter);
-          filter.connect(master);
-          src.start();
-          lfo.start();
-          this.nodes.push(src, filter, lfo, lfoGain);
-
-          const chirpId = setInterval(() => {
-            if (!this.ctx) return;
-            const now = this.ctx.currentTime;
-            const osc = this.ctx.createOscillator();
-            const g = this.ctx.createGain();
-            osc.type = "sine";
-            osc.frequency.setValueAtTime(2200, now);
-            osc.frequency.exponentialRampToValueAtTime(2900, now + 0.08);
-            osc.frequency.exponentialRampToValueAtTime(2400, now + 0.16);
-            g.gain.setValueAtTime(0.0001, now);
-            g.gain.exponentialRampToValueAtTime(0.04, now + 0.03);
-            g.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
-            osc.connect(g);
-            g.connect(master);
-            osc.start(now);
-            osc.stop(now + 0.2);
-          }, 4200);
-          this.intervals.push(chirpId);
-        } else if (soundLabel.includes("Alpine Stream")) {
-          const src = ctx.createBufferSource();
-          src.buffer = this.createNoiseBuffer(ctx, "brown");
-          src.loop = true;
-
-          const filter = ctx.createBiquadFilter();
-          filter.type = "bandpass";
-          filter.frequency.setValueAtTime(650, ctx.currentTime);
-          filter.Q.setValueAtTime(0.9, ctx.currentTime);
-
-          const lfo = ctx.createOscillator();
-          const lfoGain = ctx.createGain();
-          lfo.frequency.setValueAtTime(0.35, ctx.currentTime);
-          lfoGain.gain.setValueAtTime(220, ctx.currentTime);
-          lfo.connect(lfoGain);
-          lfoGain.connect(filter.frequency);
-
-          src.connect(filter);
-          filter.connect(master);
-          src.start();
-          lfo.start();
-          this.nodes.push(src, filter, lfo, lfoGain);
-        } else if (soundLabel.includes("Cabin Fire")) {
-          const src = ctx.createBufferSource();
-          src.buffer = this.createNoiseBuffer(ctx, "brown");
-          src.loop = true;
-
-          const filter = ctx.createBiquadFilter();
-          filter.type = "lowpass";
-          filter.frequency.setValueAtTime(240, ctx.currentTime);
-
-          src.connect(filter);
-          filter.connect(master);
-          src.start();
-          this.nodes.push(src, filter);
-
-          const crackleId = setInterval(() => {
-            if (!this.ctx) return;
-            const now = this.ctx.currentTime;
-            const popOsc = this.ctx.createOscillator();
-            const popGain = this.ctx.createGain();
-            popOsc.type = "triangle";
-            popOsc.frequency.setValueAtTime(900 + Math.random() * 1400, now);
-            popGain.gain.setValueAtTime(0.0001, now);
-            popGain.gain.exponentialRampToValueAtTime(0.07, now + 0.005);
-            popGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
-            popOsc.connect(popGain);
-            popGain.connect(master);
-            popOsc.start(now);
-            popOsc.stop(now + 0.04);
-          }, 550);
-          this.intervals.push(crackleId);
-        }
-      }
-
-      setVolume(vol) {
-        if (this.masterGain && this.ctx) {
-          this.masterGain.gain.setTargetAtTime(vol, this.ctx.currentTime, 0.05);
-        }
-      }
-    }
-
-    /* =====================================================================
-       3. LOCALSTORAGE PERSISTENCE HOOK & HELPERS
-       ===================================================================== */
-    function usePersistedState(key, defaultValue) {
-      const storageKey = `${STORAGE_VERSION}_${key}`;
-
-      const [state, setState] = useState(() => {
-        try {
-          const saved = localStorage.getItem(storageKey);
-          return saved !== null ? JSON.parse(saved) : defaultValue;
-        } catch (err) {
-          return defaultValue;
-        }
-      });
-
-      useEffect(() => {
-        try {
-          localStorage.setItem(storageKey, JSON.stringify(state));
-        } catch (err) {}
-      }, [storageKey, state]);
-
-      return [state, setState];
-    }
-
-    function formatTime(totalSeconds) {
-      const mins = Math.floor(totalSeconds / 60);
-      const secs = totalSeconds % 60;
-      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-    }
-
-    /* =====================================================================
-       4. ICON HELPER & REUSABLE GLASS CARD
-       ===================================================================== */
-    const Icon = ({ name, className = "w-4 h-4" }) => {
-      useEffect(() => {
-        if (window.lucide) window.lucide.createIcons();
-      });
-      return <i data-lucide={name} className={`inline-block ${className}`}></i>;
-    };
-
-    const GlassCard = ({ id, children, className = "" }) => (
-      <div
-        id={id}
-        className={`rounded-2xl border shadow-sm transition-all duration-200 bg-white/60 dark:bg-slate-900/50 backdrop-blur-xl border-white/40 dark:border-slate-700/50 ${className}`}
-      >
-        {children}
+<aside class="sidebar">
+  <div>
+    <div class="brand">
+      <div class="brand-logo">C</div>
+      <div class="brand-text">
+        <h1>Crestly</h1>
+        <p>Daily planner</p>
       </div>
-    );
+    </div>
+    <div class="nav-group-label">Your Day</div>
+    <div class="nav-item active" data-tab="today"><span>Today</span></div>
+    <div class="nav-item" data-tab="focus"><span>Focus</span></div>
+    <div class="nav-item" data-tab="goals"><span>Goals</span><span class="badge" id="nav-goal-count">0</span></div>
+    <div class="nav-item" data-tab="habits"><span>Habits</span></div>
+    <div class="nav-item" data-tab="planner"><span>Planner</span></div>
+    <div class="nav-group-label">Reflect</div>
+    <div class="nav-item" data-tab="wellness"><span>Wellness</span></div>
+    <div class="nav-item" data-tab="journal"><span>Journal</span></div>
+  </div>
+  <div class="sidebar-footer">
+    <div class="mini-timer">
+      <span>Ready to focus</span>
+      <strong id="sidebar-timer">25:00</strong>
+    </div>
+  </div>
+</aside>
 
-    /* =====================================================================
-       5. SIDEBAR COMPONENT
-       ===================================================================== */
-    const Sidebar = ({ user, timeLeft, isRunning, onToggleTimer, activeSection, onSelectSection, journalCount }) => {
-      const navItems = [
-        { id: "today", label: "Today", icon: "sun" },
-        { id: "focus", label: "Focus", icon: "sparkles" },
-        { id: "goals", label: "Goals", icon: "target", badge: 3 },
-        { id: "habits", label: "Habits", icon: "check-circle-2" },
-        { id: "planner", label: "Planner", icon: "calendar" },
-        { id: "reflect", label: "Reflect", icon: "book-open", badge: journalCount },
-        { id: "wellness", label: "Wellness", icon: "heart" },
-        { id: "insights", label: "Insights", icon: "bar-chart-3" },
-      ];
+<main class="main">
+  <!-- ================= TODAY (HOME) VIEW ================= -->
+<section id="today" class="section active">
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="breadcrumb">Good morning, Elif · <strong>Today</strong></div>
+    <div style="display: flex; gap: 10px; align-items: center;">
+      <input type="text" placeholder="Search anything... (⌘K)" style="width: 240px;">
+      <button class="btn">+ New</button>
+    </div>
+  </div>
 
-      const handleNavClick = (id) => {
-        onSelectSection(id);
-        const el = document.getElementById(`section-${id}`);
-        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-      };
+  <!-- Row 1: Hero Clock & Monthly Calendar -->
+  <div class="grid-today" style="margin-bottom: 18px;">
+    <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+      <div>
+        <div class="hero-clock" id="liveClock">07:13 <span style="font-size: 18px; color: var(--text-secondary);">AM</span></div>
+        <div class="hero-date">Tuesday, 24 November 2026</div>
+        <h3 style="font-size: 20px; margin-bottom: 4px;">Good morning</h3>
+        <p style="font-size: 13px; color: var(--text-secondary);">Make today count, Elif.</p>
+      </div>
+      <div class="weather-pill">
+        <span>☁️ <strong>4°C</strong> · Clear · Innsbruck</span>
+        <span style="color: var(--text-secondary);">Sunrise in 18 min</span>
+      </div>
+    </div>
 
-      return (
-        <aside className="w-64 shrink-0 hidden md:flex flex-col justify-between p-4 border-r border-white/30 dark:border-slate-800 bg-white/40 dark:bg-slate-950/40 backdrop-blur-xl">
-          <div>
-            <div className="flex items-center gap-3 px-2 mb-6">
-              <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center shadow-sm">
-                C
-              </div>
-              <div>
-                <h1 className="font-semibold text-slate-900 dark:text-white leading-tight">
-                  Crestly
-                </h1>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Daily planner
-                </p>
-              </div>
-            </div>
+    <div class="card">
+      <div class="card-title">
+        <span>◀ NOVEMBER 2026 ▶</span>
+        <span style="color: var(--accent); cursor: pointer;">Today</span>
+      </div>
+      <div class="cal-grid">
+        <div class="cal-head">MON</div><div class="cal-head">TUE</div><div class="cal-head">WED</div>
+        <div class="cal-head">THU</div><div class="cal-head">FRI</div><div class="cal-head">SAT</div><div class="cal-head">SUN</div>
+        <div class="cal-day muted">26</div><div class="cal-day muted">27</div><div class="cal-day muted">28</div>
+        <div class="cal-day muted">29</div><div class="cal-day muted">30</div><div class="cal-day muted">31</div><div class="cal-day">1</div>
+        <div class="cal-day">2</div><div class="cal-day">3</div><div class="cal-day">4</div>
+        <div class="cal-day">5</div><div class="cal-day">6</div><div class="cal-day">7</div><div class="cal-day">8</div>
+        <div class="cal-day">9</div><div class="cal-day">10</div><div class="cal-day">11</div>
+        <div class="cal-day">12</div><div class="cal-day">13</div><div class="cal-day">14</div><div class="cal-day">15</div>
+        <div class="cal-day">16</div><div class="cal-day">17</div><div class="cal-day">18</div>
+        <div class="cal-day">19</div><div class="cal-day">20</div><div class="cal-day">21</div><div class="cal-day">22</div>
+        <div class="cal-day">23</div><div class="cal-day today">24</div><div class="cal-day">25</div>
+        <div class="cal-day">26</div><div class="cal-day">27</div><div class="cal-day">28</div><div class="cal-day">29</div>
+      </div>
+      <div style="text-align: right; margin-top: 12px; font-size: 12px;">
+        <a href="#planner" style="color: var(--accent); text-decoration: none;">Open the planner →</a>
+      </div>
+    </div>
+  </div>
 
-            <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
-              Your Day
-            </p>
-            <nav className="space-y-1">
-              {navItems.map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => handleNavClick(item.id)}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition ${
-                    activeSection === item.id
-                      ? "bg-emerald-600/15 text-emerald-700 dark:text-emerald-300"
-                      : "text-slate-600 dark:text-slate-300 hover:bg-white/50 dark:hover:bg-slate-800/50"
-                  }`}
-                >
-                  <span className="flex items-center gap-2.5">
-                    <Icon name={item.icon} className="w-4 h-4" />
-                    {item.label}
-                  </span>
-                  {item.badge > 0 && (
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-600/20 text-emerald-800 dark:text-emerald-200">
-                      {item.badge}
-                    </span>
-                  )}
-                </button>
-              ))}
-            </nav>
-          </div>
+  <!-- Row 2: Daily Quote -->
+  <div class="card" style="margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; gap: 16px;">
+    <div>
+      <p style="font-size: 15px; font-weight: 500; margin-bottom: 4px;">“What you do every day matters more than what you do once in a while.”</p>
+      <span style="font-size: 12px; color: var(--text-secondary);">— Gretchen Rubin</span>
+    </div>
+    <button class="btn-outline btn-sm">↻ Another one</button>
+  </div>
 
-          <div className="space-y-3 pt-4">
-            <div className="p-3 rounded-xl bg-white/60 dark:bg-slate-900/60 border border-white/40 dark:border-slate-800 flex items-center justify-between">
-              <div>
-                <p className="text-xs text-slate-500">
-                  {isRunning ? "Focusing now..." : "Ready to focus"}
-                </p>
-                <p className="text-lg font-mono font-bold text-slate-800 dark:text-white">
-                  {formatTime(timeLeft)}
-                </p>
-              </div>
-              <button
-                onClick={onToggleTimer}
-                className="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center hover:bg-emerald-700 transition"
-                title={isRunning ? "Pause timer" : "Start timer"}
-              >
-                <Icon name={isRunning ? "pause" : "play"} className="w-4 h-4" />
-              </button>
-            </div>
+  <!-- Row 3: Daily Goals & Habit Tracker -->
+  <div class="grid-today" style="margin-bottom: 18px;">
+    <div class="card">
+      <div class="card-title"><span>DAILY GOALS</span><span class="badge">2 / 5</span></div>
+      <div class="goal-row"><span>✅ Plan my day</span></div>
+      <div class="goal-row"><span>⬜ Deep work sessions</span><span style="color: var(--text-secondary); font-size: 12px;">0 / 2</span></div>
+      <div class="goal-row"><span>⬜ Workout</span></div>
+      <div class="goal-row"><span>⬜ Read 20 pages</span><span style="color: var(--text-secondary); font-size: 12px;">8 / 20</span></div>
+      <div class="goal-row"><span>✅ Learn something new</span></div>
+      <div style="margin-top: 14px;">
+        <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary);">
+          <span>Progress</span><strong>40%</strong>
+        </div>
+        <div class="progress-track"><div class="progress-fill" style="width: 40%;"></div></div>
+      </div>
+    </div>
 
-            <div className="flex items-center gap-3 px-2 py-1.5">
-              <div className="w-8 h-8 rounded-full bg-slate-800 text-white text-xs font-semibold flex items-center justify-center">
-                {user.initials}
-              </div>
-              <div className="truncate">
-                <p className="text-sm font-medium text-slate-800 dark:text-white">
-                  {user.fullName}
-                </p>
-                <p className="text-xs text-slate-500">
-                  {user.location} • Glass Mode
-                </p>
-              </div>
-            </div>
-          </div>
-        </aside>
-      );
-    };
+    <div class="card">
+      <div class="card-title"><span>HABIT TRACKER</span><span class="badge">2 of 6 today</span></div>
+      <table class="habit-table">
+        <thead>
+          <tr><th>HABIT</th><th>MON</th><th>TUE</th><th>WED</th><th>THU</th><th>FRI</th><th>SAT</th><th>SUN</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Meditation</td>
+            <td><span class="habit-dot done"></span></td><td><span class="habit-dot done"></span></td><td><span class="habit-dot"></span></td>
+            <td><span class="habit-dot done"></span></td><td><span class="habit-dot"></span></td><td><span class="habit-dot done"></span></td><td><span class="habit-dot"></span></td>
+          </tr>
+          <tr>
+            <td>Exercise</td>
+            <td><span class="habit-dot done"></span></td><td><span class="habit-dot"></span></td><td><span class="habit-dot done"></span></td>
+            <td><span class="habit-dot"></span></td><td><span class="habit-dot done"></span></td><td><span class="habit-dot"></span></td><td><span class="habit-dot done"></span></td>
+          </tr>
+          <tr>
+            <td>Reading</td>
+            <td><span class="habit-dot done"></span></td><td><span class="habit-dot done"></span></td><td><span class="habit-dot done"></span></td>
+            <td><span class="habit-dot"></span></td><td><span class="habit-dot done"></span></td><td><span class="habit-dot done"></span></td><td><span class="habit-dot"></span></td>
+          </tr>
+          <tr>
+            <td>No phone before...</td>
+            <td><span class="habit-dot"></span></td><td><span class="habit-dot"></span></td><td><span class="habit-dot done"></span></td>
+            <td><span class="habit-dot done"></span></td><td><span class="habit-dot"></span></td><td><span class="habit-dot"></span></td><td><span class="habit-dot done"></span></td>
+          </tr>
+          <tr>
+            <td>Wake up early</td>
+            <td><span class="habit-dot done"></span></td><td><span class="habit-dot"></span></td><td><span class="habit-dot done"></span></td>
+            <td><span class="habit-dot done"></span></td><td><span class="habit-dot done"></span></td><td><span class="habit-dot"></span></td><td><span class="habit-dot"></span></td>
+          </tr>
+          <tr>
+            <td>Water intake</td>
+            <td><span class="habit-dot done"></span></td><td><span class="habit-dot"></span></td><td><span class="habit-dot"></span></td>
+            <td><span class="habit-dot done"></span></td><td><span class="habit-dot done"></span></td><td><span class="habit-dot done"></span></td><td><span class="habit-dot done"></span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
 
-    /* =====================================================================
-       6. DASHBOARD WIDGETS
-       ===================================================================== */
-    const ClockWeatherCard = ({ clock, user }) => {
-      const [now, setNow] = useState(new Date());
+  <!-- Row 4: Focus Session & Today's Plan -->
+  <div class="grid-today" style="margin-bottom: 18px;">
+    <div class="card" style="text-align: center;">
+      <div class="card-title"><span>FOCUS SESSION</span></div>
+      <div class="pomo-ring">
+        <strong style="font-size: 26px; font-variant-numeric: tabular-nums;">25:00</strong>
+        <span style="font-size: 11px; color: var(--text-secondary);">Focus time</span>
+      </div>
+      <button class="btn" style="width: 100%; margin-bottom: 12px;">▶ Start</button>
+      <div class="pill-group" style="width: 100%; justify-content: space-between;">
+        <button class="pill-option active" style="flex:1;">Pomodoro</button>
+        <button class="pill-option" style="flex:1;">Short break</button>
+        <button class="pill-option" style="flex:1;">Long break</button>
+      </div>
+    </div>
 
-      useEffect(() => {
-        if (!clock.useLiveClock) return;
-        const timer = setInterval(() => setNow(new Date()), 1000);
-        return () => clearInterval(timer);
-      }, [clock.useLiveClock]);
+    <div class="card">
+      <div class="card-title"><span>TODAY'S PLAN</span><span style="color: var(--accent); cursor: pointer;">+ Add</span></div>
+      <div class="plan-item"><span class="plan-time">06:00</span><span>🟢 Morning routine</span></div>
+      <div class="plan-item"><span class="plan-time">06:45</span><span>🔵 Planning & review</span></div>
+      <div class="plan-item active">
+        <span class="plan-time">07:00</span>
+        <span style="flex: 1;">🟢 <strong>Deep work: onboarding</strong></span>
+        <span class="badge" style="background: var(--accent); color: #08120c; font-weight: 700;">Now</span>
+      </div>
+      <div class="plan-item"><span class="plan-time">12:00</span><span>🟡 Lunch walk</span></div>
+      <div class="plan-item"><span class="plan-time">13:00</span><span>🔵 Project work</span></div>
+      <div class="plan-item"><span class="plan-time">17:00</span><span>🟠 Exercise legs</span></div>
+    </div>
+  </div>
 
-      const displayTime = clock.useLiveClock
-        ? now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-        : clock.fallbackTime;
-
-      const displayDate = clock.useLiveClock
-        ? now.toLocaleDateString([], {
-            weekday: "long",
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-          })
-        : clock.fallbackDate;
-
-      return (
-        <GlassCard className="p-5 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-            <span>Live Clock & Weather</span>
-            <span className="font-medium text-slate-700 dark:text-slate-200">
-              {user.weather} • {user.location}
-            </span>
-          </div>
-          <div className="my-4">
-            <div className="text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
-              {displayTime}
-            </div>
-            <div className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-              {displayDate}
-            </div>
-          </div>
-          <blockquote className="text-xs italic text-slate-600 dark:text-slate-300 border-l-2 border-emerald-500 pl-3">
-            {clock.quote}
-          </blockquote>
-        </GlassCard>
-      );
-    };
-
-    const PomodoroWidget = ({
-      mode,
-      timeLeft,
-      isRunning,
-      completedSessions,
-      onSelectMode,
-      onToggleTimer,
-      onResetTimer,
-      activeSound,
-      onToggleSound,
-      soundVolume,
-      onChangeVolume,
-    }) => {
-      const modes = Object.keys(DASHBOARD_CONFIG.pomodoroDurations);
-      const sounds = ["🌧 Soft Rain", "🌲 Pine Forest", "🏞 Alpine Stream", "🔥 Cabin Fire"];
-
-      return (
-        <GlassCard className="p-5">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold text-slate-800 dark:text-white">
-              Pomodoro Focus Timer
-            </h3>
-            <span className="text-xs px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
-              {completedSessions} {completedSessions === 1 ? "Round" : "Rounds"} Done
-            </span>
-          </div>
-
-          <div className="flex gap-1.5 bg-slate-200/50 dark:bg-slate-800/50 p-1 rounded-xl mb-5">
-            {modes.map((m) => (
-              <button
-                key={m}
-                onClick={() => onSelectMode(m)}
-                className={`flex-1 py-1.5 text-xs font-medium rounded-lg transition ${
-                  mode === m
-                    ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm"
-                    : "text-slate-600 dark:text-slate-400"
-                }`}
-              >
-                {m}
-              </button>
-            ))}
-          </div>
-
-          <div className="text-center my-6">
-            <div className="text-5xl font-mono font-bold text-slate-900 dark:text-white">
-              {formatTime(timeLeft)}
-            </div>
-            <p className="text-xs text-slate-500 mt-1">
-              {timeLeft === 0
-                ? "Session complete! Chime played."
-                : isRunning
-                ? "Timer running — stay in flow"
-                : "Ready to start"}
-            </p>
-          </div>
-
-          <div className="flex gap-2">
-            <button
-              onClick={onToggleTimer}
-              className={`flex-1 py-2.5 rounded-xl text-white text-sm font-medium flex items-center justify-center gap-2 transition ${
-                isRunning
-                  ? "bg-amber-600 hover:bg-amber-700"
-                  : "bg-emerald-600 hover:bg-emerald-700"
-              }`}
-            >
-              <Icon name={isRunning ? "pause" : "play"} className="w-4 h-4" />
-              {isRunning ? "Pause" : timeLeft === 0 ? "Restart" : "Start Focus"}
-            </button>
-            <button
-              onClick={onResetTimer}
-              className="px-4 py-2.5 rounded-xl bg-white/70 dark:bg-slate-800 hover:bg-white text-slate-700 dark:text-slate-200 text-sm font-medium flex items-center gap-1.5 transition"
-            >
-              <Icon name="rotate-ccw" className="w-4 h-4" /> Reset
-            </button>
-            <button
-              onClick={playGentleChime}
-              title="Preview end-of-round audio chime"
-              className="px-3 py-2.5 rounded-xl bg-white/70 dark:bg-slate-800 hover:bg-white text-slate-700 dark:text-slate-200 text-sm font-medium flex items-center justify-center transition"
-            >
-              <Icon name="volume-2" className="w-4 h-4" />
-            </button>
-          </div>
-
-          {/* Web Audio Ambient Soundscapes */}
-          <div className="mt-5 pt-4 border-t border-slate-200/50 dark:border-slate-700/50">
-            <div className="flex items-center justify-between text-xs mb-2">
-              <span className="font-medium text-slate-700 dark:text-slate-300">
-                Ambient Soundscapes (Synth)
-              </span>
-              <span className="text-emerald-600 dark:text-emerald-400 font-medium">
-                {activeSound ? "Playing" : "Off"}
-              </span>
-            </div>
-            <div className="grid grid-cols-2 gap-2 text-xs">
-              {sounds.map((sound) => (
-                <button
-                  key={sound}
-                  onClick={() => onToggleSound(sound)}
-                  className={`py-1.5 px-2.5 rounded-lg text-left transition flex items-center justify-between ${
-                    activeSound === sound
-                      ? "bg-emerald-600/15 text-emerald-800 dark:text-emerald-200 font-medium border border-emerald-500/30"
-                      : "bg-white/50 dark:bg-slate-800/50 hover:bg-white text-slate-700 dark:text-slate-300 border border-transparent"
-                  }`}
-                >
-                  <span>{sound}</span>
-                  {activeSound === sound && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  )}
-                </button>
-              ))}
-            </div>
-            {activeSound && (
-              <div className="mt-3 flex items-center gap-2 text-xs text-slate-500">
-                <Icon name="volume-1" className="w-3.5 h-3.5" />
-                <input
-                  type="range"
-                  min="0.05"
-                  max="0.8"
-                  step="0.05"
-                  value={soundVolume}
-                  onChange={(e) => onChangeVolume(parseFloat(e.target.value))}
-                  className="w-full accent-emerald-600 cursor-pointer"
-                />
-              </div>
-            )}
-          </div>
-        </GlassCard>
-      );
-    };
-
-    const WellnessCard = ({ wellness, glasses, onAddGlass, selectedMood, onSelectMood }) => {
-      const moods = ["😔 Low", "😐 Meh", "🙂 Okay", "😊 Good", "🤩 Great"];
-
-      return (
-        <GlassCard className="p-5 space-y-5">
-          <div>
-            <div className="flex items-center justify-between text-sm font-medium mb-2">
-              <span className="flex items-center gap-1.5 text-slate-800 dark:text-white">
-                <Icon name="droplets" className="w-4 h-4 text-sky-500" /> Water Intake
-              </span>
-              <span className="text-slate-600 dark:text-slate-300">
-                {glasses} / {wellness.targetGlasses} glasses
-              </span>
-            </div>
-            <button
-              onClick={onAddGlass}
-              className="w-full py-2 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-700 dark:text-sky-300 text-xs font-medium flex items-center justify-center gap-1 transition"
-            >
-              <Icon name="plus" className="w-3.5 h-3.5" /> Add a glass (250 ml)
-            </button>
-          </div>
-
-          <div className="pt-4 border-t border-slate-200/50 dark:border-slate-700/50">
-            <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
-              <span className="flex items-center gap-1.5 font-medium text-slate-800 dark:text-white text-sm">
-                <Icon name="moon" className="w-4 h-4 text-indigo-500" /> Sleep Log
-              </span>
-              <span>7-night avg: {wellness.sleepAvg}</span>
-            </div>
-            <p className="text-xl font-bold text-slate-900 dark:text-white">
-              {wellness.sleepDuration}
-            </p>
-            <p className="text-xs text-slate-500 mt-0.5">{wellness.sleepWindow}</p>
-          </div>
-
-          <div className="pt-4 border-t border-slate-200/50 dark:border-slate-700/50">
-            <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
-              <span className="flex items-center gap-1.5 font-medium text-slate-800 dark:text-white text-sm">
-                <Icon name="smile" className="w-4 h-4 text-amber-500" /> Mood Check-In
-              </span>
-              <span>30-day avg: {wellness.moodAvg}</span>
-            </div>
-            <div className="flex justify-between gap-1">
-              {moods.map((mood) => (
-                <button
-                  key={mood}
-                  onClick={() => onSelectMood(mood)}
-                  className={`px-2 py-1.5 rounded-lg text-xs border transition ${
-                    selectedMood === mood
-                      ? "bg-emerald-500/15 border-emerald-500/40 font-medium text-emerald-800 dark:text-emerald-200"
-                      : "bg-white/40 dark:bg-slate-800/40 border-transparent text-slate-600 dark:text-slate-400"
-                  }`}
-                >
-                  {mood}
-                </button>
-              ))}
-            </div>
-          </div>
-        </GlassCard>
-      );
-    };
-
-    const MilestoneCard = ({ milestone, onIncrement }) => (
-      <GlassCard className="p-5 flex flex-col justify-between">
+  <!-- Row 5: Health Reminder & Visual Inspiration Banner -->
+  <div class="grid-today">
+    <div class="card">
+      <div class="card-title"><span>HEALTH REMINDER</span></div>
+      <div style="display: flex; justify-content: space-between; align-items: center;">
         <div>
-          <div className="flex items-center justify-between text-xs font-medium mb-2">
-            <span className="text-emerald-700 dark:text-emerald-400">
-              {milestone.category}
-            </span>
-            <span className="text-slate-600 dark:text-slate-300">
-              {milestone.progress}%
-            </span>
-          </div>
-          <div className="w-full h-1.5 bg-slate-200/70 dark:bg-slate-700 rounded-full overflow-hidden mb-3">
-            <div
-              className="h-full bg-emerald-600 rounded-full transition-all duration-300"
-              style={{ width: `${milestone.progress}%` }}
-            />
-          </div>
-          <h4 className="font-semibold text-slate-900 dark:text-white">
-            {milestone.title}
-          </h4>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            {milestone.subtitle}
-          </p>
+          <strong>💧 Water intake</strong>
+          <p style="font-size: 12px; color: var(--text-secondary);">6 / 8 glasses</p>
         </div>
-        <button
-          onClick={onIncrement}
-          className="mt-4 w-full py-1.5 rounded-lg bg-white/60 dark:bg-slate-800/60 hover:bg-white text-xs font-medium text-slate-700 dark:text-slate-200 transition"
-        >
-          +5% Progress
-        </button>
-      </GlassCard>
-    );
+        <button class="btn-outline btn-sm">+ 1 glass</button>
+      </div>
+      <div class="water-segments">
+        <div class="water-seg filled"></div><div class="water-seg filled"></div><div class="water-seg filled"></div><div class="water-seg filled"></div>
+        <div class="water-seg filled"></div><div class="water-seg filled"></div><div class="water-seg"></div><div class="water-seg"></div>
+      </div>
+      <div style="font-size: 11px; color: var(--text-secondary);">Next reminder in 17 min</div>
+    </div>
 
-    const HabitAndPlannerRow = ({ habits, onToggleHabit, schedule, onAddBlock }) => {
-      const [newBlockTitle, setNewBlockTitle] = useState("");
-      const [newBlockTime, setNewBlockTime] = useState("14:00");
-      const dayLabels = ["M", "T", "W", "T", "F", "S", "S"];
+    <div class="card" style="background: linear-gradient(to top, rgba(8,18,12,0.85), rgba(8,18,12,0.15)), url('https://unsplash.com') center/cover; display: flex; align-items: flex-end; min-height: 140px;">
+      <p style="font-size: 16px; font-weight: 600;">Every morning is a fresh start.</p>
+    </div>
+  </div>
+</section>
 
-      const handleCreateBlock = (e) => {
-        e.preventDefault();
-        if (!newBlockTitle.trim()) return;
-        onAddBlock({
-          id: `s-${Date.now()}`,
-          time: newBlockTime,
-          title: newBlockTitle.trim(),
-          tag: "Focus",
-        });
-        setNewBlockTitle("");
-      };
 
-      return (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Habit Tracker */}
-          <GlassCard id="section-habits" className="p-5">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-semibold text-slate-800 dark:text-white">
-                Habit Tracker (Last 7 Days)
-              </h3>
-              <span className="text-xs text-slate-500">Click circles to toggle</span>
-            </div>
-            <div className="space-y-3">
-              {habits.map((habit) => (
-                <div
-                  key={habit.id}
-                  className="flex items-center justify-between py-1.5 border-b border-slate-200/40 dark:border-slate-800 last:border-0"
-                >
-                  <span className="text-sm font-medium text-slate-700 dark:text-slate-200">
-                    {habit.name}
-                  </span>
-                  <div className="flex items-center gap-1.5">
-                    {habit.days.map((done, idx) => (
-                      <button
-                        key={idx}
-                        onClick={() => onToggleHabit(habit.id, idx)}
-                        title={dayLabels[idx]}
-                        className={`w-6 h-6 rounded-full text-[10px] font-semibold flex items-center justify-center transition ${
-                          done
-                            ? "bg-emerald-600 text-white shadow-sm"
-                            : "bg-white/60 dark:bg-slate-800 text-slate-400 hover:bg-white"
-                        }`}
-                      >
-                        {dayLabels[idx]}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </GlassCard>
+ <!-- ==================== INSIGHTS VIEW ==================== -->
+<section id="insights" class="section">
+  <div class="page-header">
+    <div>
+      <h2>Insights</h2>
+      <p>How the days added up - so next week can be a little better.</p>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <div class="pill-group">
+        <button class="pill-option active">7 days</button>
+        <button class="pill-option">14 days</button>
+        <button class="pill-option">28 days</button>
+      </div>
+      <button class="btn-outline" onclick="exportData('csv')">Export</button>
+    </div>
+  </div>
 
-          {/* Time-Blocked Schedule */}
-          <GlassCard id="section-planner" className="p-5">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-semibold text-slate-800 dark:text-white">
-                Today's Time-Blocked Plan
-              </h3>
-              <span className="text-xs text-slate-500">{schedule.length} blocks</span>
-            </div>
-            <div className="space-y-2 mb-4">
-              {schedule.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex items-center justify-between px-3 py-2 rounded-xl bg-white/50 dark:bg-slate-800/50 text-sm"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                      {item.time}
-                    </span>
-                    <span className="text-slate-800 dark:text-slate-100">{item.title}</span>
-                  </div>
-                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-200/70 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
-                    {item.tag}
-                  </span>
-                </div>
-              ))}
-            </div>
-            <form onSubmit={handleCreateBlock} className="flex gap-2">
-              <input
-                type="time"
-                value={newBlockTime}
-                onChange={(e) => setNewBlockTime(e.target.value)}
-                className="px-2.5 py-1.5 rounded-xl bg-white/70 dark:bg-slate-800 border border-white/40 text-xs"
-              />
-              <input
-                type="text"
-                placeholder="Add a time block..."
-                value={newBlockTitle}
-                onChange={(e) => setNewBlockTitle(e.target.value)}
-                className="flex-1 px-3 py-1.5 rounded-xl bg-white/70 dark:bg-slate-800 border border-white/40 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
-              />
-              <button
-                type="submit"
-                className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium"
-              >
-                + Plan
-              </button>
-            </form>
-          </GlassCard>
+  <!-- 4 KPI Cards -->
+  <div class="grid-4" style="margin-bottom:18px;">
+    <div class="card">
+      <span style="font-size:12px; color:var(--text-secondary);">Focus</span>
+      <h3 style="font-size:24px; margin:6px 0;">5h 25m</h3>
+      <span style="font-size:12px; color:var(--accent);">&uarr; 19% vs the 7 days before</span>
+    </div>
+    <div class="card">
+      <span style="font-size:12px; color:var(--text-secondary);">Habits kept</span>
+      <h3 style="font-size:24px; margin:6px 0;">86%</h3>
+      <span style="font-size:12px; color:var(--accent);">&uarr; 13% vs before</span>
+    </div>
+    <div class="card">
+      <span style="font-size:12px; color:var(--text-secondary);">Weekly goals</span>
+      <h3 style="font-size:24px; margin:6px 0;">1 of 5</h3>
+      <span style="font-size:12px; color:var(--text-secondary);">2 of 4 done today</span>
+    </div>
+    <div class="card">
+      <span style="font-size:12px; color:var(--text-secondary);">Sleep</span>
+      <h3 style="font-size:24px; margin:6px 0;">7.4 h</h3>
+      <span style="font-size:12px; color:var(--accent);">&uarr; 0.2 h a night on average</span>
+    </div>
+  </div>
+
+  <!-- Weekly Narrative Card -->
+  <div class="card" style="margin-bottom:18px;">
+    <p style="font-size:14px; line-height:1.5;">
+      In the last 7 days you focused for <strong>5h 25m</strong>, mostly on work; your best day was <strong>Thu 19 Nov</strong> with 1h 40m. You kept <strong>86%</strong> of your habits and slept <strong>7.4 h</strong> a night.
+    </p>
+  </div>
+
+  <!-- Focus Charts -->
+  <div class="grid-2" style="margin-bottom:18px;">
+    <div class="card">
+      <h4 style="font-size:12px; text-transform:uppercase; color:var(--text-secondary);">Focus Per Day</h4>
+      <div class="bar-chart">
+        <div class="bar-col"><div class="bar-stick" style="height:25%;"></div><span style="font-size:11px;">We</span></div>
+        <div class="bar-col"><div class="bar-stick" style="height:85%;"></div><span style="font-size:11px;">Th</span></div>
+        <div class="bar-col"><div class="bar-stick" style="height:50%;"></div><span style="font-size:11px;">Fr</span></div>
+        <div class="bar-col"><div class="bar-stick" style="height:20%;"></div><span style="font-size:11px;">Sa</span></div>
+        <div class="bar-col"><div class="bar-stick" style="height:30%;"></div><span style="font-size:11px;">Su</span></div>
+        <div class="bar-col"><div class="bar-stick" style="height:75%;"></div><span style="font-size:11px;">Mo</span></div>
+        <div class="bar-col"><div class="bar-stick" style="height:40%;"></div><span style="font-size:11px;">Tu</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h4 style="font-size:12px; text-transform:uppercase; color:var(--text-secondary); margin-bottom:12px;">Focus By Area</h4>
+      <div class="form-group">
+        <div style="display:flex; justify-content:space-between; font-size:13px;"><span>Work</span><span>2h 55m</span></div>
+        <div class="progress-track"><div class="progress-fill" style="width:65%;"></div></div>
+      </div>
+      <div class="form-group">
+        <div style="display:flex; justify-content:space-between; font-size:13px;"><span>Learning</span><span>1h 15m</span></div>
+        <div class="progress-track"><div class="progress-fill" style="width:30%;"></div></div>
+      </div>
+      <div class="form-group">
+        <div style="display:flex; justify-content:space-between; font-size:13px;"><span>Home</span><span>1h 15m</span></div>
+        <div class="progress-track"><div class="progress-fill" style="width:30%;"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SETTINGS VIEW ==================== -->
+<section id="settings" class="section">
+  <div class="page-header">
+    <div>
+      <h2>Settings</h2>
+      <p>Make Crestly yours - your times, your colours, your reminders.</p>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchSettingsTab('profile', this)">Profile</button>
+    <button class="tab-btn" onclick="switchSettingsTab('appearance', this)">Appearance</button>
+    <button class="tab-btn" onclick="switchSettingsTab('reminders', this)">Reminders</button>
+    <button class="tab-btn" onclick="switchSettingsTab('data', this)">Data</button>
+  </div>
+
+  <!-- Tab 1: Profile -->
+  <div id="settings-profile" class="settings-pane grid-2">
+    <div class="card">
+      <div class="grid-2">
+        <div class="form-group"><label class="form-label">Name</label><input class="form-input" value="Elif Demir"></div>
+        <div class="form-group"><label class="form-label">Email</label><input class="form-input" value="elif@crestly.app"></div>
+      </div>
+      <div class="form-group"><label class="form-label">City (for the weather)</label><input class="form-input" value="Innsbruck"></div>
+      <div class="grid-2">
+        <div class="form-group"><label class="form-label">You wake at</label><input type="time" class="form-input" value="06:30"></div>
+        <div class="form-group"><label class="form-label">You go to bed at</label><input type="time" class="form-input" value="23:00"></div>
+      </div>
+      <div class="form-group"><label class="form-label">About you</label><textarea class="form-input" rows="2">Product designer. Morning person in training.</textarea></div>
+      <button class="btn-primary">Save profile</button>
+    </div>
+    <div class="card">
+      <h4 style="font-size:12px; text-transform:uppercase; color:var(--text-secondary); margin-bottom:10px;">Why the times matter</h4>
+      <p style="font-size:13px; color:var(--text-secondary); line-height:1.6;">
+        Your wake and bed times draw the line along the foot of Today - how much of your waking day has passed - and decide when the evening reflection reminder comes.
+      </p>
+    </div>
+  </div>
+
+  <!-- Tab 2: Appearance -->
+  <div id="settings-appearance" class="settings-pane grid-2" style="display:none;">
+    <div class="card">
+      <div class="switch-row">
+        <div><strong>Palette</strong><div style="font-size:12px; color:var(--text-secondary);">Accent colour theme</div></div>
+        <div class="pill-group">
+          <button class="pill-option active" onclick="setAccent('#2ecc71')">Pine</button>
+          <button class="pill-option" onclick="setAccent('#38bdf8')">Fjord</button>
+          <button class="pill-option" onclick="setAccent('#fb923c')">Alpenglow</button>
+          <button class="pill-option" onclick="setAccent('#a78bfa')">Glacier</button>
         </div>
-      );
-    };
+      </div>
+      <div class="switch-row">
+        <div><strong>Style</strong><div style="font-size:12px; color:var(--text-secondary);">Glass shows the photo through the cards</div></div>
+        <div class="pill-group">
+          <button class="pill-option active" onclick="document.body.classList.add('glass-mode')">Glass</button>
+          <button class="pill-option" onclick="document.body.classList.remove('glass-mode')">Solid</button>
+        </div>
+      </div>
+      <div class="switch-row" style="border:none;">
+        <div><strong>Roundness</strong><div style="font-size:12px; color:var(--text-secondary);">Cards, buttons, inputs, menus</div></div>
+        <span style="font-size:13px; color:var(--accent);">16px</span>
+      </div>
+    </div>
+    <div class="card">
+      <h4 style="font-size:12px; text-transform:uppercase; color:var(--text-secondary); margin-bottom:12px;">Preview</h4>
+      <h3>Deep work</h3>
+      <p style="font-size:13px; color:var(--text-secondary); margin:4px 0 14px;">25 minutes on the onboarding screens.</p>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-primary">Pomodoro</button>
+        <button class="btn-outline">Short break</button>
+      </div>
+    </div>
+  </div>
 
-    /* =====================================================================
-       7. QUICK REFLECTION & GRATITUDE JOURNAL CARD
-       ===================================================================== */
-    const ReflectionJournalRow = ({ entries, onAddEntry, onDeleteEntry }) => {
-      const [noteText, setNoteText] = useState("");
-      const [selectedTag, setSelectedTag] = useState("Three Good Things");
-      const prompts = ["Three Good Things", "Morning Intention", "Evening Reflection", "Brain Dump"];
+  <!-- Tab 3: Reminders -->
+  <div id="settings-reminders" class="settings-pane grid-2" style="display:none;">
+    <div class="card">
+      <div class="switch-row">
+        <div><strong>Drink water</strong><div style="font-size:12px; color:var(--text-secondary);">Every 45 minutes while you're awake</div></div>
+        <input type="checkbox" checked>
+      </div>
+      <div class="switch-row">
+        <div><strong>Focus timer finished</strong><div style="font-size:12px; color:var(--text-secondary);">A notice when the timer ends</div></div>
+        <input type="checkbox" checked>
+      </div>
+      <div class="switch-row">
+        <div><strong>Evening reflection</strong><div style="font-size:12px; color:var(--text-secondary);">30 minutes before bed (22:30)</div></div>
+        <input type="checkbox" checked>
+      </div>
+      <div class="switch-row" style="border:none;">
+        <div><strong>Weekly review</strong><div style="font-size:12px; color:var(--text-secondary);">Sunday at 10:00, with your insights</div></div>
+        <input type="checkbox" checked>
+      </div>
+    </div>
+    <div class="card">
+      <h4 style="font-size:12px; text-transform:uppercase; color:var(--text-secondary); margin-bottom:10px;">Quiet hours</h4>
+      <p style="font-size:13px; color:var(--text-secondary);">No reminders between 23:00 and 06:30. Change your times in Profile.</p>
+    </div>
+  </div>
 
-      const handleSubmit = (e) => {
-        e.preventDefault();
-        if (!noteText.trim()) return;
-        const now = new Date();
-        const formattedTime = now.toLocaleTimeString([], {
-          hour: "2-digit",
-          minute: "2-digit",
-        });
+  <!-- Tab 4: Data -->
+<div id="settings-data" class="settings-pane grid-2" style="display:none;">
+  <div class="card">
+    <h4 style="font-size:12px; text-transform:uppercase; color:var(--text-secondary); margin-bottom:10px;">
+      Backup &amp; Export
+    </h4>
+    <p style="font-size:13px; color:var(--text-secondary); line-height:1.6; margin-bottom:16px;">
+      Download a JSON backup of all your saved journal notes, habits, and milestones.
+    </p>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn-primary" onclick="exportCrestlyBackup()">Export / Backup JSON</button>
+      <button class="btn btn-secondary btn-sm" onclick="resetAllData()">Reset Demo Data</button>
+    </div>
+  </div>
+</div>
+</section>
 
-        onAddEntry({
-          id: `j-${Date.now()}`,
-          date: `Today • ${formattedTime}`,
-          tag: selectedTag,
-          text: noteText.trim(),
-        });
-        setNoteText("");
-      };
+  <!-- TODAY -->
+  <section id="today" class="section active">
+    <div class="grid-today">
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <div class="card">
+          <div class="stat-big" id="live-clock">07:26</div>
+          <div class="stat-sub" id="live-date">Today</div>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:4px;">Good morning</h3>
+          <p class="stat-sub">Make today count.</p>
+          <div style="margin-top:14px; font-size:13px; color:var(--accent);">Clear &bull; Ready for deep work</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Focus Today</div>
+          <div class="stat-big" id="today-focus-mins">0 min</div>
+          <div class="stat-sub" id="today-focus-rounds">0 rounds finished</div>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <div class="card">
+          <div class="card-title"><span id="cal-month-label">Current Month</span><span>Overview</span></div>
+          <div class="cal-grid" id="calendar-grid"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Daily Quote</div>
+          <p style="font-size:15px; line-height:1.5;">"What you do every day matters more than what you do once in a while."</p>
+          <div class="stat-sub">&mdash; Gretchen Rubin</div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-      return (
-        <section id="section-reflect" className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Left: Quick Reflection Entry Form */}
-          <GlassCard className="p-5 lg:col-span-5 flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="font-semibold text-slate-800 dark:text-white flex items-center gap-2">
-                  <Icon name="book-open" className="w-4 h-4 text-emerald-600" />
-                  Quick Reflection Entry
-                </h3>
-              </div>
-
-              {/* Prompt Selector Pills */}
-              <div className="flex flex-wrap gap-1.5 mb-3">
-                {prompts.map((prompt) => (
-                  <button
-                    key={prompt}
-                    type="button"
-                    onClick={() => setSelectedTag(prompt)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-medium transition ${
-                      selectedTag === prompt
-                        ? "bg-emerald-600 text-white shadow-sm"
-                        : "bg-white/60 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 hover:bg-white"
-                    }`}
-                  >
-                    {prompt}
-                  </button>
-                ))}
-              </div>
-
-              <form onSubmit={handleSubmit} className="space-y-3">
-                <textarea
-                  rows="4"
-                  value={noteText}
-                  onChange={(e) => setNoteText(e.target.value)}
-                  placeholder="Write three things you're grateful for, a quick win, or what's on your mind..."
-                  className="w-full p-3 rounded-xl bg-white/70 dark:bg-slate-800/70 border border-white/50 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none"
-                />
-                <button
-                  type="submit"
-                  className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition"
-                >
-                  <Icon name="sparkles" className="w-3.5 h-3.5" /> Save Entry
-                </button>
-              </form>
-            </div>
-          </GlassCard>
-
-          {/* Right: Recent Journal & Gratitude Notes Feed */}
-          <GlassCard className="p-5 lg:col-span-7 flex flex-col">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="font-semibold text-slate-800 dark:text-white">
-                Recent Journal & Gratitude Notes
-              </h3>
-              <span className="text-xs text-slate-500">
-                {entries.length} {entries.length === 1 ? "entry" : "entries"} saved
-              </span>
-            </div>
-
-            {entries.length === 0 ? (
-              <div className="flex-1 flex flex-col items-center justify-center text-center py-8 text-slate-400">
-                <Icon name="feather" className="w-6 h-6 mb-2 opacity-60" />
-                <p className="text-sm">No journal entries yet today.</p>
-                <p className="text-xs mt-0.5">Write a quick reflection on the left to start your log.</p>
-              </div>
-            ) : (
-              <div className="space-y-3 max-h-64 overflow-y-auto pr-1">
-                {entries.map((entry) => (
-                  <div
-                    key={entry.id}
-                    className="p-3.5 rounded-xl bg-white/60 dark:bg-slate-800/60 border border-white/40 dark:border-slate-700/50 group"
-                  >
-                    <div className="flex items-center justify-between gap-2 mb-1.5">
-                      <div className="flex items-center gap-2">
-                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
-                          {entry.tag}
-                        </span>
-                        <span className="text-xs text-slate-500">{entry.date}</span>
-                      </div>
-                      <button
-                        onClick={() => onDeleteEntry(entry.id)}
-                        title="Delete note"
-                        className="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-rose-500 transition p-1"
-                      >
-                        <Icon name="trash-2" className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                    <p className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line">
-                      {entry.text}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </GlassCard>
-        </section>
-      );
-    };
-
-    /* =====================================================================
-       8. MAIN APP SHELL
-       ===================================================================== */
-    function App() {
-      const [activeSection, setActiveSection] = useState("today");
-      const [darkMode, setDarkMode] = usePersistedState("darkMode", false);
-      const [tipIndex, setTipIndex] = usePersistedState("tipIndex", 0);
-      const [glasses, setGlasses] = usePersistedState(
-        "waterGlasses",
-        DASHBOARD_CONFIG.wellness.initialGlasses
-      );
-      const [selectedMood, setSelectedMood] = usePersistedState(
-        "selectedMood",
-        DASHBOARD_CONFIG.wellness.defaultMood
-      );
-      const [milestones, setMilestones] = usePersistedState(
-        "milestones",
-        DASHBOARD_CONFIG.milestones
-      );
-      const [habits, setHabits] = usePersistedState(
-        "habits",
-        DASHBOARD_CONFIG.habits
-      );
-      const [schedule, setSchedule] = usePersistedState(
-        "schedule",
-        DASHBOARD_CONFIG.schedule
-      );
-      const [journalEntries, setJournalEntries] = usePersistedState(
-        "journalEntries",
-        DASHBOARD_CONFIG.journalEntries
-      );
-
-      // Pomodoro Timer State
-      const [pomodoroMode, setPomodoroMode] = usePersistedState(
-        "pomodoroMode",
-        "Pomodoro 25m"
-      );
-      const [timeLeft, setTimeLeft] = useState(
-        DASHBOARD_CONFIG.pomodoroDurations[pomodoroMode] || 25 * 60
-      );
-      const [isRunning, setIsRunning] = useState(false);
-      const [completedSessions, setCompletedSessions] = usePersistedState(
-        "completedSessions",
-        0
-      );
-
-      // Ambient Soundscape State & Engine
-      const [activeSound, setActiveSound] = useState(null);
-      const [soundVolume, setSoundVolume] = usePersistedState("soundVolume", 0.35);
-      const soundEngineRef = useRef(null);
-
-      useEffect(() => {
-        soundEngineRef.current = new AmbientSoundEngine();
-        return () => {
-          if (soundEngineRef.current) soundEngineRef.current.stop();
-        };
-      }, []);
-
-      const handleToggleSound = (sound) => {
-        if (!soundEngineRef.current) return;
-        if (activeSound === sound) {
-          soundEngineRef.current.stop();
-          setActiveSound(null);
-        } else {
-          soundEngineRef.current.start(sound, soundVolume);
-          setActiveSound(sound);
-        }
-      };
-
-      const handleChangeVolume = (newVol) => {
-        setSoundVolume(newVol);
-        if (soundEngineRef.current) {
-          soundEngineRef.current.setVolume(newVol);
-        }
-      };
-
-      // Countdown Effect + End Chime
-      useEffect(() => {
-        if (!isRunning) return;
-
-        const interval = setInterval(() => {
-          setTimeLeft((prev) => {
-            if (prev <= 1) {
-              clearInterval(interval);
-              setIsRunning(false);
-              playGentleChime();
-              if (pomodoroMode === "Pomodoro 25m") {
-                setCompletedSessions((c) => c + 1);
-              }
-              return 0;
-            }
-            return prev - 1;
-          });
-        }, 1000);
-
-        return () => clearInterval(interval);
-      }, [isRunning, pomodoroMode]);
-
-      // Update browser tab title when timer is running
-      useEffect(() => {
-        if (isRunning) {
-          document.title = `(${formatTime(timeLeft)}) Crestly — Focus`;
-        } else {
-          document.title = "Crestly — Daily Planner & Glassmorphic Productivity Dashboard";
-        }
-      }, [isRunning, timeLeft]);
-
-      const handleSelectMode = (newMode) => {
-        setIsRunning(false);
-        setPomodoroMode(newMode);
-        setTimeLeft(DASHBOARD_CONFIG.pomodoroDurations[newMode]);
-      };
-
-      const handleToggleTimer = () => {
-        if (timeLeft === 0) {
-          setTimeLeft(DASHBOARD_CONFIG.pomodoroDurations[pomodoroMode]);
-        }
-        setIsRunning((prev) => !prev);
-      };
-
-      const handleResetTimer = () => {
-        setIsRunning(false);
-        setTimeLeft(DASHBOARD_CONFIG.pomodoroDurations[pomodoroMode]);
-      };
-
-      const handleAddGlass = () => setGlasses((prev) => Math.min(prev + 1, 12));
-
-      const handleIncrementMilestone = (id) => {
-        setMilestones((prev) =>
-          prev.map((m) =>
-            m.id === id ? { ...m, progress: Math.min(m.progress + 5, 100) } : m
-          )
-        );
-      };
-
-      const handleToggleHabit = (habitId, dayIndex) => {
-        setHabits((prev) =>
-          prev.map((h) =>
-            h.id === habitId
-              ? { ...h, days: h.days.map((d, idx) => (idx === dayIndex ? !d : d)) }
-              : h
-          )
-        );
-      };
-
-      const handleAddScheduleBlock = (newBlock) => {
-        setSchedule((prev) =>
-          [...prev, newBlock].sort((a, b) => a.time.localeCompare(b.time))
-        );
-      };
-
-      const handleAddJournalEntry = (newEntry) => {
-        setJournalEntries((prev) => [newEntry, ...prev]);
-      };
-
-      const handleDeleteJournalEntry = (entryId) => {
-        setJournalEntries((prev) => prev.filter((item) => item.id !== entryId));
-      };
-
-      const handleNextTip = () => {
-        setTipIndex((prev) => (prev + 1) % DASHBOARD_CONFIG.reminder.tips.length);
-      };
-
-      const handleResetSavedData = () => {
-        setGlasses(DASHBOARD_CONFIG.wellness.initialGlasses);
-        setSelectedMood(DASHBOARD_CONFIG.wellness.defaultMood);
-        setMilestones(DASHBOARD_CONFIG.milestones);
-        setHabits(DASHBOARD_CONFIG.habits);
-        setSchedule(DASHBOARD_CONFIG.schedule);
-        setJournalEntries(DASHBOARD_CONFIG.journalEntries);
-        setCompletedSessions(0);
-        handleResetTimer();
-        if (soundEngineRef.current) soundEngineRef.current.stop();
-        setActiveSound(null);
-      };
-
-      return (
-        <div className={darkMode ? "dark" : ""}>
-          <div className="min-h-screen flex bg-gradient-to-br from-emerald-50 via-teal-50 to-slate-100 dark:from-slate-950 dark:via-emerald-950/30 dark:to-slate-900 text-slate-800 dark:text-slate-100">
-            <Sidebar
-              user={DASHBOARD_CONFIG.user}
-              timeLeft={timeLeft}
-              isRunning={isRunning}
-              onToggleTimer={handleToggleTimer}
-              activeSection={activeSection}
-              onSelectSection={setActiveSection}
-              journalCount={journalEntries.length}
-            />
-
-            <main id="section-today" className="flex-1 p-6 lg:p-8 overflow-y-auto space-y-6">
-              {/* Top Header */}
-              <header className="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
-                    Good morning,{" "}
-                    <span className="text-emerald-600 dark:text-emerald-400">
-                      {DASHBOARD_CONFIG.user.name}
-                    </span>
-                  </h2>
-                  <p className="text-sm text-slate-500 dark:text-slate-400">
-                    • Today • Auto-saved locally
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => setDarkMode(!darkMode)}
-                    className="px-3 py-2 rounded-xl bg-white/70 dark:bg-slate-800/70 backdrop-blur border border-white/40 text-xs font-medium flex items-center gap-1.5"
-                  >
-                    <Icon name={darkMode ? "sun" : "moon"} className="w-4 h-4" />
-                    Mode
-                  </button>
-                  <button
-                    onClick={handleResetSavedData}
-                    title="Reset saved water, mood, sessions, habits, journal, and milestone progress to defaults"
-                    className="px-3 py-2 rounded-xl bg-white/70 dark:bg-slate-800/70 backdrop-blur border border-white/40 text-xs font-medium flex items-center gap-1.5 hover:bg-white dark:hover:bg-slate-800"
-                  >
-                    <Icon name="rotate-ccw" className="w-4 h-4" /> Reset Day
-                  </button>
-                  <button
-                    onClick={playGentleChime}
-                    className="px-3 py-2 rounded-xl bg-white/70 dark:bg-slate-800/70 backdrop-blur border border-white/40 text-xs font-medium flex items-center gap-1.5"
-                  >
-                    <Icon name="bell" className="w-4 h-4" /> Test Reminder
-                  </button>
-                </div>
-              </header>
-
-              {/* Helpful Reminder Banner */}
-              <GlassCard className="p-4 flex flex-wrap items-center justify-between gap-4 bg-emerald-500/10 border-emerald-500/20">
-                <p className="text-sm text-slate-700 dark:text-slate-200">
-                  <strong className="font-semibold">💡 Helpful Reminder:</strong>{" "}
-                  {DASHBOARD_CONFIG.reminder.tips[tipIndex]}
-                </p>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={handleAddGlass}
-                    className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-700"
-                  >
-                    + Log Water ({glasses}/{DASHBOARD_CONFIG.wellness.targetGlasses})
-                  </button>
-                  <button
-                    onClick={handleNextTip}
-                    className="px-3 py-1.5 rounded-lg bg-white/60 dark:bg-slate-800 hover:bg-white text-xs font-medium transition"
-                  >
-                    Next Tip
-                  </button>
-                </div>
-              </GlassCard>
-
-              {/* Top Bento Grid */}
-              <div id="section-focus" className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <ClockWeatherCard
-                  clock={DASHBOARD_CONFIG.clock}
-                  user={DASHBOARD_CONFIG.user}
-                />
-                <PomodoroWidget
-                  mode={pomodoroMode}
-                  timeLeft={timeLeft}
-                  isRunning={isRunning}
-                  completedSessions={completedSessions}
-                  onSelectMode={handleSelectMode}
-                  onToggleTimer={handleToggleTimer}
-                  onResetTimer={handleResetTimer}
-                  activeSound={activeSound}
-                  onToggleSound={handleToggleSound}
-                  soundVolume={soundVolume}
-                  onChangeVolume={handleChangeVolume}
-                />
-                <div id="section-wellness">
-                  <WellnessCard
-                    wellness={DASHBOARD_CONFIG.wellness}
-                    glasses={glasses}
-                    onAddGlass={handleAddGlass}
-                    selectedMood={selectedMood}
-                    onSelectMood={setSelectedMood}
-                  />
-                </div>
-              </div>
-
-              {/* Habits & Time-Blocked Schedule Row */}
-              <HabitAndPlannerRow
-                habits={habits}
-                onToggleHabit={handleToggleHabit}
-                schedule={schedule}
-                onAddBlock={handleAddScheduleBlock}
-              />
-
-              {/* Quick Reflection & Gratitude Journal Row */}
-              <ReflectionJournalRow
-                entries={journalEntries}
-                onAddEntry={handleAddJournalEntry}
-                onDeleteEntry={handleDeleteJournalEntry}
-              />
-
-              {/* Milestones Row */}
-              <section id="section-goals">
-                <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-500 mb-3">
-                  Active Milestones
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  {milestones.map((m) => (
-                    <MilestoneCard
-                      key={m.id}
-                      milestone={m}
-                      onIncrement={() => handleIncrementMilestone(m.id)}
-                    />
-                  ))}
-                </div>
-              </section>
-
-              {/* Insights Stats Strip */}
-              <section id="section-insights" className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                {DASHBOARD_CONFIG.insights.map((stat) => (
-                  <GlassCard key={stat.label} className="p-4">
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      {stat.label}
-                    </p>
-                    <p className="text-2xl font-bold text-slate-900 dark:text-white my-1">
-                      {stat.value}
-                    </p>
-                    <p className="text-xs text-emerald-600 dark:text-emerald-400">
-                      {stat.delta}
-                    </p>
-                  </GlassCard>
-                ))}
-              </section>
-            </main>
+  <!-- FOCUS -->
+  <section id="focus" class="section">
+    <div class="page-header">
+      <div>
+        <h2>Focus</h2>
+        <p>One task, one timer. Breaks are part of the work.</p>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card" style="text-align:center;">
+        <div class="card-title"><span>Pomodoro</span><span id="timer-mode-label">Focus Time</span></div>
+        <div class="timer-circle">
+          <div class="timer-display" id="timer-display">25:00</div>
+          <div class="stat-sub" id="timer-status">Paused</div>
+        </div>
+        <div style="display:flex; gap:8px; justify-content:center; margin-bottom:14px;">
+          <button class="btn" id="timer-toggle-btn" onclick="toggleTimer()">Start</button>
+          <button class="btn btn-secondary" onclick="resetTimer()">Reset</button>
+        </div>
+        <div style="display:flex; gap:8px; justify-content:center;">
+          <button class="btn btn-secondary btn-sm" onclick="setMode('focus')">Pomodoro</button>
+          <button class="btn btn-secondary btn-sm" onclick="setMode('short')">Short Break</button>
+          <button class="btn btn-secondary btn-sm" onclick="setMode('long')">Long Break</button>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <div class="card">
+          <div class="card-title">Adjustable Intervals (Minutes)</div>
+          <div class="interval-row">
+            <span>Focus Duration</span>
+            <input type="number" id="cfg-focus" min="1" max="120" value="25" style="width:80px;" onchange="updateIntervals()">
+          </div>
+          <div class="interval-row">
+            <span>Short Break</span>
+            <input type="number" id="cfg-short" min="1" max="60" value="5" style="width:80px;" onchange="updateIntervals()">
+          </div>
+          <div class="interval-row">
+            <span>Long Break</span>
+            <input type="number" id="cfg-long" min="1" max="60" value="15" style="width:80px;" onchange="updateIntervals()">
           </div>
         </div>
-      );
-    }
+        <div class="card">
+          <div class="card-title">Session Progress</div>
+          <div class="stat-big" id="focus-stats-mins">0 min</div>
+          <div class="stat-sub" id="focus-stats-rounds">Round 1 of 4</div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-    const root = ReactDOM.createRoot(document.getElementById("root"));
-    root.render(<App />);
-  </script>
+  <!-- GOALS -->
+  <section id="goals" class="section">
+    <div class="page-header">
+      <div>
+        <h2>Goals</h2>
+        <p>Small daily steps, weekly targets, and the milestones they build.</p>
+      </div>
+    </div>
+    <div class="grid-3" style="margin-bottom:18px;">
+      <div class="card">
+        <div class="card-title">Completion</div>
+        <div class="stat-big" id="goal-pct">0%</div>
+        <div class="stat-sub" id="goal-summary">0 of 0 completed</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Add Custom Life Area</div>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="new-area-input" placeholder="e.g. Finance, Creative" style="flex:1;">
+          <button class="btn" onclick="addLifeArea()">Add</button>
+        </div>
+        <div id="area-tags" style="margin-top:10px; display:flex; flex-wrap:wrap; gap:6px;"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">New Goal</div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <input type="text" id="new-goal-title" placeholder="Goal title...">
+          <div style="display:flex; gap:8px;">
+            <select id="new-goal-area" style="flex:1;"></select>
+            <button class="btn" onclick="addGoal()">Add Goal</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Today's Goals</div>
+      <div id="goals-list"></div>
+    </div>
+  </section>
+
+  <!-- HABITS -->
+  <section id="habits" class="section">
+    <div class="page-header">
+      <div>
+        <h2>Habits</h2>
+        <p>Tiny things, done often. Miss a day? Never miss two.</p>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="new-habit-input" placeholder="New habit name...">
+        <button class="btn" onclick="addHabit()">+ New Habit</button>
+      </div>
+    </div>
+    <div class="card" style="overflow-x:auto;">
+      <div class="card-title">Last Two Weeks (14-Day Tracker)</div>
+      <table class="habit-table" id="habit-table"></table>
+    </div>
+  </section>
+
+  <!-- PLANNER -->
+  <section id="planner" class="section">
+    <div class="page-header">
+      <div>
+        <h2>Planner</h2>
+        <p>Give each hour a job &mdash; and leave a few empty on purpose.</p>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:18px;">
+      <div class="card-title">Plan a Time Block</div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <input type="time" id="block-start" value="09:00">
+        <input type="time" id="block-end" value="10:30">
+        <input type="text" id="block-title" placeholder="Block title (e.g. Deep work)" style="flex:1; min-width:180px;">
+        <select id="block-area"></select>
+        <button class="btn" onclick="addBlock()">+ Plan Block</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Today's Schedule</div>
+      <div id="planner-blocks"></div>
+    </div>
+  </section>
+
+  <!-- WELLNESS -->
+  <section id="wellness" class="section">
+    <div class="page-header">
+      <div>
+        <h2>Wellness</h2>
+        <p>Water, sleep and mood &mdash; the quiet things that decide how the day goes.</p>
+      </div>
+    </div>
+    <div class="sub-tabs">
+      <div class="sub-tab active" onclick="switchWellnessTab('water', this)">Water</div>
+      <div class="sub-tab" onclick="switchWellnessTab('sleep', this)">Sleep</div>
+      <div class="sub-tab" onclick="switchWellnessTab('mood', this)">Mood</div>
+    </div>
+
+    <div id="wellness-water" class="card">
+      <div class="card-title">Daily Water Intake (250 ml per glass)</div>
+      <div class="stat-big" id="water-ml">0 ml</div>
+      <div class="stat-sub" id="water-glasses-label">0 / 8 glasses</div>
+      <div class="glasses-grid" id="glasses-grid"></div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" onclick="changeWater(1)">+ Add a glass</button>
+        <button class="btn btn-secondary" onclick="changeWater(-1)">Undo</button>
+      </div>
+    </div>
+
+    <div id="wellness-sleep" class="card" style="display:none;">
+      <div class="card-title">Nightly Sleep Log</div>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:14px;">
+        <input type="number" id="sleep-hours" step="0.5" min="0" max="24" value="7.5" style="width:100px;">
+        <span>hours slept last night</span>
+        <button class="btn" onclick="logSleep()">Log Sleep</button>
+      </div>
+      <div id="sleep-history" class="stat-sub"></div>
+    </div>
+
+    <div id="wellness-mood" class="card" style="display:none;">
+      <div class="card-title">Daily Mood Check-In</div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+        <button class="mood-btn" onclick="selectMood('Great', this)">Great</button>
+        <button class="mood-btn" onclick="selectMood('Good', this)">Good</button>
+        <button class="mood-btn" onclick="selectMood('Calm', this)">Calm</button>
+        <button class="mood-btn" onclick="selectMood('Tired', this)">Tired</button>
+        <button class="mood-btn" onclick="selectMood('Stressed', this)">Stressed</button>
+      </div>
+      <div id="mood-status" class="stat-sub">No mood logged yet today.</div>
+    </div>
+  </section>
+
+  <!-- JOURNAL -->
+  <section id="journal" class="section">
+    <div class="page-header">
+      <div>
+        <h2>Journal</h2>
+        <p>Today's page is empty. What would make today feel well spent?</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Write Entry</div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <input type="text" id="journal-title" placeholder="Entry headline..." style="flex:1;">
+          <select id="journal-mood">
+            <option value="Great">Mood: Great</option>
+            <option value="Good">Mood: Good</option>
+            <option value="Calm">Mood: Calm</option>
+            <option value="Tired">Mood: Tired</option>
+          </select>
+          <input type="text" id="journal-tag" placeholder="#tag (e.g. #work)" style="width:150px;">
+        </div>
+        <textarea id="journal-body" rows="3" placeholder="Write your reflection..."></textarea>
+        <div><button class="btn" onclick="addJournal()">Save Entry</button></div>
+      </div>
+    </div>
+    <div class="journal-grid" id="journal-list"></div>
+  </section>
+</main>
+
+<script>
+const DEFAULT_DATA = {
+  areas: ["Work", "Health", "Mind", "Learning", "Home"],
+  goals: [
+    { id: 1, title: "Plan my day", area: "Mind", done: true },
+    { id: 2, title: "Deep work session", area: "Work", done: false },
+    { id: 3, title: "Workout 30 mins", area: "Health", done: false },
+    { id: 4, title: "Read 20 pages", area: "Learning", done: false }
+  ],
+  habits: [
+    { id: 1, name: "Meditation", days: [1,1,1,0,1,1,1,1,0,1,1,1,1,0] },
+    { id: 2, name: "Exercise", days: [1,0,1,1,0,1,0,1,1,0,1,1,0,0] },
+    { id: 3, name: "Reading", days: [1,1,0,1,1,1,1,0,1,1,1,0,1,0] },
+    { id: 4, name: "Water intake", days: [1,1,1,1,1,0,1,1,1,1,1,1,1,0] }
+  ],
+  blocks: [
+    { id: 1, start: "07:00", end: "07:40", title: "Planning & review", area: "Mind", done: true },
+    { id: 2, start: "09:00", end: "11:00", title: "Deep work: core project", area: "Work", done: false },
+    { id: 3, start: "17:00", end: "18:00", title: "Exercise & walk", area: "Health", done: false }
+  ],
+  water: 3,
+  sleepLogs: ["7.5 hrs (Last night)"],
+  mood: "Good",
+  journals: [
+    { id: 1, date: "Recent", mood: "Great", title: "Focused morning start", tag: "#work", body: "Completed the morning planning routine before checking messages. Kept momentum high." }
+  ],
+  focus: { focusMin: 25, shortMin: 5, longMin: 15, completedMins: 0, rounds: 0 }
+};
+
+let state = JSON.parse(localStorage.getItem("crestly_planner_v1")) || JSON.parse(JSON.stringify(DEFAULT_DATA));
+
+function saveState() {
+  localStorage.setItem("crestly_planner_v1", JSON.stringify(state));
+  renderAll();
+}
+
+function resetAllData() {
+  state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  saveState();
+}
+
+function exportCrestlyBackup() {
+  const backupData = {
+    app: "Crestly",
+    exportedAt: new Date().toISOString(),
+    state: state
+  };
+
+  const jsonString = JSON.stringify(backupData, null, 2);
+  const blob = new Blob([jsonString], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+
+  const dateStamp = new Date().toISOString().split("T")[0];
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `crestly-backup-${dateStamp}.json`;
+
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
+// Navigation
+document.querySelectorAll(".nav-item").forEach(item => {
+  item.addEventListener("click", () => {
+    document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    item.classList.add("active");
+    const tab = item.getAttribute("data-tab");
+    document.getElementById(tab).classList.add("active");
+    document.getElementById("crumb-title").textContent = item.querySelector("span").textContent;
+  });
+});
+
+// Clock & Calendar
+function updateClock() {
+  const now = new Date();
+  document.getElementById("live-clock").textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  document.getElementById("live-date").textContent = now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+function renderCalendar() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const today = now.getDate();
+  document.getElementById("cal-month-label").textContent = now.toLocaleDateString([], { month: "long", year: "numeric" });
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const grid = document.getElementById("calendar-grid");
+  grid.innerHTML = ["Su","Mo","Tu","We","Th","Fr","Sa"].map(d => `<div class="cal-head">${d}</div>`).join("");
+  for (let i = 0; i < firstDay; i++) grid.innerHTML += `<div></div>`;
+  for (let d = 1; d <= daysInMonth; d++) {
+    grid.innerHTML += `<div class="cal-day ${d === today ? 'today' : ''}">${d}</div>`;
+  }
+}
+
+// Timer Logic
+let timerMode = "focus";
+let secondsLeft = state.focus.focusMin * 60;
+let timerInterval = null;
+
+function formatTime(sec) {
+  const m = String(Math.floor(sec / 60)).padStart(2, "0");
+  const s = String(sec % 60).padStart(2, "0");
+  return `${m}:${s}`;
+}
+
+function syncTimerDisplays() {
+  const formatted = formatTime(secondsLeft);
+  document.getElementById("timer-display").textContent = formatted;
+  document.getElementById("sidebar-timer").textContent = formatted;
+}
+
+function setMode(mode) {
+  clearInterval(timerInterval);
+  timerInterval = null;
+  document.getElementById("timer-toggle-btn").textContent = "Start";
+  document.getElementById("timer-status").textContent = "Paused";
+  timerMode = mode;
+  if (mode === "focus") {
+    secondsLeft = state.focus.focusMin * 60;
+    document.getElementById("timer-mode-label").textContent = "Focus Time";
+  } else if (mode === "short") {
+    secondsLeft = state.focus.shortMin * 60;
+    document.getElementById("timer-mode-label").textContent = "Short Break";
+  } else {
+    secondsLeft = state.focus.longMin * 60;
+    document.getElementById("timer-mode-label").textContent = "Long Break";
+  }
+  syncTimerDisplays();
+}
+
+function updateIntervals() {
+  state.focus.focusMin = Math.max(1, parseInt(document.getElementById("cfg-focus").value) || 25);
+  state.focus.shortMin = Math.max(1, parseInt(document.getElementById("cfg-short").value) || 5);
+  state.focus.longMin = Math.max(1, parseInt(document.getElementById("cfg-long").value) || 15);
+  setMode(timerMode);
+  saveState();
+}
+
+function toggleTimer() {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    document.getElementById("timer-toggle-btn").textContent = "Start";
+    document.getElementById("timer-status").textContent = "Paused";
+  } else {
+    document.getElementById("timer-toggle-btn").textContent = "Pause";
+    document.getElementById("timer-status").textContent = "Running";
+    timerInterval = setInterval(() => {
+      if (secondsLeft > 0) {
+        secondsLeft--;
+        syncTimerDisplays();
+      } else {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        if (timerMode === "focus") {
+          state.focus.completedMins += state.focus.focusMin;
+          state.focus.rounds += 1;
+          saveState();
+        }
+        setMode(timerMode);
+      }
+    }, 1000);
+  }
+}
+
+function resetTimer() {
+  setMode(timerMode);
+}
+
+// Goals & Life Areas
+function addLifeArea() {
+  const input = document.getElementById("new-area-input");
+  const val = input.value.trim();
+  if (val && !state.areas.includes(val)) {
+    state.areas.push(val);
+    input.value = "";
+    saveState();
+  }
+}
+
+function addGoal() {
+  const title = document.getElementById("new-goal-title").value.trim();
+  const area = document.getElementById("new-goal-area").value;
+  if (!title) return;
+  state.goals.push({ id: Date.now(), title, area, done: false });
+  document.getElementById("new-goal-title").value = "";
+  saveState();
+}
+
+function toggleGoal(id) {
+  const g = state.goals.find(x => x.id === id);
+  if (g) g.done = !g.done;
+  saveState();
+}
+
+function deleteGoal(id) {
+  state.goals = state.goals.filter(x => x.id !== id);
+  saveState();
+}
+
+// Habits
+function addHabit() {
+  const name = document.getElementById("new-habit-input").value.trim();
+  if (!name) return;
+  state.habits.push({ id: Date.now(), name, days: Array(14).fill(0) });
+  document.getElementById("new-habit-input").value = "";
+  saveState();
+}
+
+function toggleHabitDay(habitId, dayIdx) {
+  const h = state.habits.find(x => x.id === habitId);
+  if (h) h.days[dayIdx] = h.days[dayIdx] ? 0 : 1;
+  saveState();
+}
+
+// Planner
+function addBlock() {
+  const start = document.getElementById("block-start").value;
+  const end = document.getElementById("block-end").value;
+  const title = document.getElementById("block-title").value.trim();
+  const area = document.getElementById("block-area").value;
+  if (!title) return;
+  state.blocks.push({ id: Date.now(), start, end, title, area, done: false });
+  state.blocks.sort((a, b) => a.start.localeCompare(b.start));
+  document.getElementById("block-title").value = "";
+  saveState();
+}
+
+function toggleBlock(id) {
+  const b = state.blocks.find(x => x.id === id);
+  if (b) b.done = !b.done;
+  saveState();
+}
+
+function deleteBlock(id) {
+  state.blocks = state.blocks.filter(x => x.id !== id);
+  saveState();
+}
+
+// Wellness
+function switchWellnessTab(tab, el) {
+  document.querySelectorAll(".sub-tab").forEach(t => t.classList.remove("active"));
+  el.classList.add("active");
+  ["water", "sleep", "mood"].forEach(k => {
+    document.getElementById("wellness-" + k).style.display = k === tab ? "block" : "none";
+  });
+}
+
+function changeWater(delta) {
+  state.water = Math.max(0, Math.min(12, state.water + delta));
+  saveState();
+}
+
+function logSleep() {
+  const hrs = document.getElementById("sleep-hours").value;
+  if (!hrs) return;
+  state.sleepLogs.unshift(`${hrs} hrs (${new Date().toLocaleDateString()})`);
+  saveState();
+}
+
+function selectMood(mood, el) {
+  state.mood = mood;
+  saveState();
+}
+
+// Journal
+function addJournal() {
+  const title = document.getElementById("journal-title").value.trim();
+  const mood = document.getElementById("journal-mood").value;
+  const tag = document.getElementById("journal-tag").value.trim() || "#daily";
+  const body = document.getElementById("journal-body").value.trim();
+  if (!title || !body) return;
+  state.journals.unshift({
+    id: Date.now(),
+    date: new Date().toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" }),
+    mood, title, tag, body
+  });
+  document.getElementById("journal-title").value = "";
+  document.getElementById("journal-body").value = "";
+  saveState();
+}
+
+function renderAll() {
+  // Focus stats
+  document.getElementById("cfg-focus").value = state.focus.focusMin;
+  document.getElementById("cfg-short").value = state.focus.shortMin;
+  document.getElementById("cfg-long").value = state.focus.longMin;
+  document.getElementById("today-focus-mins").textContent = `${state.focus.completedMins} min`;
+  document.getElementById("today-focus-rounds").textContent = `${state.focus.rounds} rounds finished`;
+  document.getElementById("focus-stats-mins").textContent = `${state.focus.completedMins} min`;
+  document.getElementById("focus-stats-rounds").textContent = `Completed rounds: ${state.focus.rounds}`;
+
+  // Areas dropdowns & tags
+  const areaOptions = state.areas.map(a => `<option value="${a}">${a}</option>`).join("");
+  document.getElementById("new-goal-area").innerHTML = areaOptions;
+  document.getElementById("block-area").innerHTML = areaOptions;
+  document.getElementById("area-tags").innerHTML = state.areas.map(a => `<span class="area-pill">${a}</span>`).join("");
+
+  // Goals
+  const doneCount = state.goals.filter(g => g.done).length;
+  const totalGoals = state.goals.length;
+  const pct = totalGoals ? Math.round((doneCount / totalGoals) * 100) : 0;
+  document.getElementById("goal-pct").textContent = `${pct}%`;
+  document.getElementById("goal-summary").textContent = `${doneCount} of ${totalGoals} completed`;
+  document.getElementById("nav-goal-count").textContent = totalGoals - doneCount;
+  document.getElementById("goals-list").innerHTML = state.goals.map(g => `
+    <div class="list-item ${g.done ? 'done' : ''}">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <input type="checkbox" ${g.done ? 'checked' : ''} onchange="toggleGoal(${g.id})">
+        <span>${g.title}</span>
+        <span class="area-pill">${g.area}</span>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="deleteGoal(${g.id})">Remove</button>
+    </div>
+  `).join("");
+
+  // Habits
+  const dayLabels = ["W","T","F","S","S","M","T","W","T","F","S","S","M","T"];
+  let hHtml = `<tr><th>Habit</th>${dayLabels.map(d => `<th>${d}</th>`).join("")}<th>Streak</th></tr>`;
+  state.habits.forEach(h => {
+    const count = h.days.reduce((a, b) => a + b, 0);
+    hHtml += `<tr><td>${h.name}</td>${h.days.map((val, idx) => `<td><span class="habit-dot ${val ? 'checked' : ''}" onclick="toggleHabitDay(${h.id}, ${idx})"></span></td>`).join("")}<td>${count}/14</td></tr>`;
+  });
+  document.getElementById("habit-table").innerHTML = hHtml;
+
+  // Planner
+  document.getElementById("planner-blocks").innerHTML = state.blocks.map(b => `
+    <div class="block-item">
+      <div>
+        <div style="font-size:12px; color:var(--accent); font-weight:600;">${b.start} &ndash; ${b.end} &bull; ${b.area}</div>
+        <div style="font-size:15px; font-weight:600; margin-top:2px; ${b.done ? 'text-decoration:line-through; opacity:0.6;' : ''}">${b.title}</div>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-secondary btn-sm" onclick="toggleBlock(${b.id})">${b.done ? 'Undo' : 'Done'}</button>
+        <button class="btn btn-secondary btn-sm" onclick="deleteBlock(${b.id})">Delete</button>
+      </div>
+    </div>
+  `).join("");
+
+  // Wellness
+  document.getElementById("water-ml").textContent = `${state.water * 250} ml`;
+  document.getElementById("water-glasses-label").textContent = `${state.water} / 8 glasses`;
+  let gHtml = "";
+  for (let i = 1; i <= 8; i++) {
+    gHtml += `<div class="glass ${i <= state.water ? 'filled' : ''}" onclick="state.water=${i}; saveState();"></div>`;
+  }
+  document.getElementById("glasses-grid").innerHTML = gHtml;
+  document.getElementById("sleep-history").innerHTML = "Recent logs: " + state.sleepLogs.slice(0, 5).join(" &bull; ");
+  document.getElementById("mood-status").textContent = `Current mood logged: ${state.mood}`;
+  document.querySelectorAll(".mood-btn").forEach(btn => {
+    btn.classList.toggle("selected", btn.textContent === state.mood);
+  });
+
+  // Journal
+  document.getElementById("journal-list").innerHTML = state.journals.map(j => `
+    <div class="journal-card">
+      <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-secondary);">
+        <span style="color:var(--accent); font-weight:600;">${j.mood}</span>
+        <span>${j.date}</span>
+      </div>
+      <h4>${j.title}</h4>
+      <p>${j.body}</p>
+      <div style="margin-top:8px; font-size:11px; color:var(--accent);">${j.tag}</div>
+    </div>
+  `).join("");
+}
+
+renderCalendar();
+syncTimerDisplays();
+renderAll();
+</script>
 </body>
 </html>
