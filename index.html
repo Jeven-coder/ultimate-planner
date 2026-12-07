@@ -2785,30 +2785,38 @@ renderAll();
     const searchInput = document.querySelector('input[placeholder*="Search anything"]');
     if (!searchInput) return;
 
-    // Walk up 2 levels to grab the full top header row
-    const topBar = searchInput.parentElement?.parentElement;
+    // Find the exact compact header row (height under 120px, not the whole page wrapper)
+    let topBar = searchInput.parentElement;
+    while (topBar && topBar.parentElement && topBar.parentElement.offsetHeight < 120) {
+      topBar = topBar.parentElement;
+    }
     if (!topBar) return;
 
-    Object.assign(topBar.style, {
-      position: 'sticky',
-      top: '0',
-      zIndex: '60',
-      background: 'rgba(20, 26, 23, 0.78)',
-      backdropFilter: 'blur(14px)',
-      WebkitBackdropFilter: 'blur(14px)',
-      padding: '12px 18px',
-      marginBottom: '16px',
-      borderRadius: '16px',
-      border: '1px solid rgba(255, 255, 255, 0.08)'
-    });
+    const mainContainer = topBar.parentElement;
 
-    // Ensure no parent wrapper blocks position: sticky with overflow: hidden
-    let parent = topBar.parentElement;
-    while (parent && parent !== document.body) {
-      const ov = getComputedStyle(parent).overflowY;
-      if (ov === 'hidden') parent.style.overflowY = 'visible';
-      parent = parent.parentElement;
+    function pinTopBar() {
+      const rect = mainContainer.getBoundingClientRect();
+      Object.assign(topBar.style, {
+        position: 'fixed',
+        top: '14px',
+        left: rect.left + 'px',
+        width: rect.width + 'px',
+        zIndex: '999',
+        background: 'rgba(20, 26, 23, 0.85)',
+        backdropFilter: 'blur(16px)',
+        WebkitBackdropFilter: 'blur(16px)',
+        padding: '12px 18px',
+        borderRadius: '16px',
+        border: '1px solid rgba(255, 255, 255, 0.1)',
+        boxShadow: '0 10px 30px rgba(0, 0, 0, 0.35)',
+        boxSizing: 'border-box'
+      });
+      // Push content down so the fixed bar doesn't cover the clock/hero card
+      mainContainer.style.paddingTop = (topBar.offsetHeight + 24) + 'px';
     }
+
+    pinTopBar();
+    window.addEventListener('resize', pinTopBar);
   });
 </script>
 </body>
