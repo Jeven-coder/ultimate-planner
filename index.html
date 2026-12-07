@@ -981,6 +981,137 @@ body.glass-mode .card { background: rgba(22, 32, 28, 0.72); backdrop-filter: blu
   transition: box-shadow 0.25s ease, background 0.25s ease;
 }
 
+/* === TOPBAR GLASS SEARCH, THEME TOGGLE & NOTIFICATIONS === */
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.topbar-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.topbar-search-wrap .search-icon {
+  position: absolute;
+  left: 12px;
+  width: 15px;
+  height: 15px;
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.topbar-search-wrap input {
+  width: 240px;
+  height: 38px;
+  padding: 0 46px 0 36px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: inherit !important;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.topbar-search-wrap input:focus {
+  border-color: var(--crestly-primary, #22c55e) !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+}
+
+.topbar-kbd {
+  position: absolute;
+  right: 8px;
+  padding: 2px 6px;
+  font-size: 11px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.topbar-icon-btn {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: inherit;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.topbar-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  transform: translateY(-1px);
+}
+
+.notif-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--crestly-primary, #22c55e);
+  color: #0b0f17;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.notif-dropdown {
+  position: absolute;
+  top: 48px;
+  right: 0;
+  width: 320px;
+  border-radius: 16px;
+  padding: 14px;
+  background: rgba(20, 26, 34, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+  z-index: 999;
+  display: none;
+}
+
+.notif-dropdown.open {
+  display: block;
+}
+
+body.light .topbar-search-wrap input,
+html.light .topbar-search-wrap input,
+body.light-mode .topbar-search-wrap input,
+body.light .topbar-icon-btn,
+html.light .topbar-icon-btn,
+body.light-mode .topbar-icon-btn {
+  background: rgba(255, 255, 255, 0.55) !important;
+  border-color: rgba(0, 0, 0, 0.1) !important;
+}
+
+body.light .notif-dropdown,
+html.light .notif-dropdown,
+body.light-mode .notif-dropdown {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(0, 0, 0, 0.1);
+}
+
 /* === GOALS SECTION === */
 #goalsView {
   color: #e8edea;
@@ -2630,10 +2761,46 @@ body.motion-calm * {
   <!-- Top Bar -->
   <div class="topbar">
     <div class="breadcrumb">Good morning, Jovan · <strong>Today</strong></div>
-    <div style="display: flex; gap: 10px; align-items: center;">
-      <input type="text" placeholder="Search anything... (⌘K)" style="width: 240px;">
-      <button class="btn" style="background: var(--crestly-primary, #22c55e);">+ New</button>
-    </div>
+          <div class="topbar-actions">
+        <!-- Frosted Glass Search Bar -->
+        <div class="topbar-search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="topbarSearchInput" placeholder="Search anything...">
+          <span class="topbar-kbd">⌘K</span>
+        </div>
+
+        <button class="btn" style="background: var(--crestly-primary, #22c55e); height: 38px; border-radius: 12px;">+ New</button>
+
+        <!-- Light / Dark Mode Toggle Icon -->
+        <button type="button" class="topbar-icon-btn" id="topbarThemeToggle" title="Switch Light / Dark Mode" aria-label="Switch Light / Dark Mode">
+          <svg id="topbarThemeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+          </svg>
+        </button>
+
+        <!-- Notifications Bell for Tasks, Habits & Reminders -->
+        <div style="position: relative;">
+          <button type="button" class="topbar-icon-btn" id="topbarNotifBtn" title="Reminders & Notifications" aria-label="Notifications">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+            <span class="notif-badge" id="topbarNotifCount">0</span>
+          </button>
+
+          <div class="notif-dropdown" id="topbarNotifDropdown">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+              <strong style="font-size: 13px;">Tasks, Habits & Reminders</strong>
+              <button type="button" id="clearNotifsBtn" style="background: none; border: none; color: var(--crestly-primary, #22c55e); font-size: 12px; cursor: pointer;">Mark all read</button>
+            </div>
+            <div id="topbarNotifList" style="display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; max-height: 260px; overflow-y: auto;"></div>
+          </div>
+        </div>
+      </div>
   </div>
 
 <!-- ==================== SETTINGS VIEW ==================== -->
@@ -7778,6 +7945,125 @@ function submitAddGoalModal() {
     updateNatureBg();
     new MutationObserver(updateNatureBg).observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme"] });
     new MutationObserver(updateNatureBg).observe(document.body, { attributes: true, attributeFilter: ["class", "data-theme"] });
+  })();
+</script>
+
+<script>
+  (function initTopbarControls() {
+    const searchInput = document.getElementById("topbarSearchInput");
+    const themeBtn = document.getElementById("topbarThemeToggle");
+    const themeIcon = document.getElementById("topbarThemeIcon");
+    const notifBtn = document.getElementById("topbarNotifBtn");
+    const notifDropdown = document.getElementById("topbarNotifDropdown");
+    const notifList = document.getElementById("topbarNotifList");
+    const notifCount = document.getElementById("topbarNotifCount");
+    const clearBtn = document.getElementById("clearNotifsBtn");
+
+    function isCurrentlyLight() {
+      return (
+        document.body.classList.contains("light") ||
+        document.documentElement.classList.contains("light") ||
+        document.body.classList.contains("light-mode") ||
+        document.documentElement.getAttribute("data-theme") === "light" ||
+        document.body.getAttribute("data-theme") === "light"
+      );
+    }
+
+    function syncTopbarThemeIcon() {
+      if (!themeIcon) return;
+      if (isCurrentlyLight()) {
+        themeIcon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+      } else {
+        themeIcon.innerHTML = '<circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>';
+      }
+    }
+
+    themeBtn?.addEventListener("click", () => {
+      const nextMode = isCurrentlyLight() ? "dark" : "light";
+      if (typeof applyThemeMode === "function") {
+        const matchingBtn = document.querySelector(`[data-theme-mode="${nextMode}"], [onclick*="${nextMode}"]`);
+        applyThemeMode(nextMode, matchingBtn);
+      } else {
+        document.body.classList.toggle("light", nextMode === "light");
+        document.body.classList.toggle("light-mode", nextMode === "light");
+        document.documentElement.setAttribute("data-theme", nextMode);
+        localStorage.setItem("crestly-theme", nextMode);
+      }
+      syncTopbarThemeIcon();
+    });
+
+    function collectReminders() {
+      const items = [];
+
+      document.querySelectorAll('#today input[type="checkbox"]:not(:checked), #goals input[type="checkbox"]:not(:checked)').forEach((cb) => {
+        const text = cb.closest("label, .t-row, li, div")?.innerText?.trim().split("\n")[0];
+        if (text && items.length < 8) {
+          items.push({ tag: "Task", text });
+        }
+      });
+
+      document.querySelectorAll('#today .habit-row:not(.done), #habits .habit-row:not(.done)').forEach((row) => {
+        const text = row.innerText?.trim().split("\n")[0];
+        if (text && items.length < 8) {
+          items.push({ tag: "Habit", text });
+        }
+      });
+
+      if (items.length === 0) {
+        items.push(
+          { tag: "Habit", text: "Check off your daily habits for today" },
+          { tag: "Water", text: "Stay hydrated — log your water intake" },
+          { tag: "Focus", text: "Start a 25-minute Pomodoro focus session" }
+        );
+      }
+
+      return items;
+    }
+
+    function renderReminders() {
+      if (!notifList || !notifCount) return;
+      const items = collectReminders();
+
+      notifCount.textContent = items.length;
+      notifCount.style.display = items.length > 0 ? "flex" : "none";
+
+      notifList.innerHTML = items
+        .map(
+          (item) => `
+          <div style="padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${item.text}</span>
+            <span style="font-size: 10px; padding: 2px 7px; border-radius: 6px; background: var(--crestly-primary, #22c55e); color: #0b0f17; font-weight: 700; flex-shrink: 0;">${item.tag}</span>
+          </div>`
+        )
+        .join("");
+    }
+
+    notifBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      renderReminders();
+      notifDropdown?.classList.toggle("open");
+    });
+
+    clearBtn?.addEventListener("click", () => {
+      if (notifCount) notifCount.style.display = "none";
+      if (notifList) notifList.innerHTML = '<div style="opacity: 0.7; padding: 8px 0; text-align: center;">All reminders cleared!</div>';
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!notifDropdown?.contains(e.target) && !notifBtn?.contains(e.target)) {
+        notifDropdown?.classList.remove("open");
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        searchInput?.focus();
+      }
+    });
+
+    syncTopbarThemeIcon();
+    renderReminders();
   })();
 </script>
 </body>
