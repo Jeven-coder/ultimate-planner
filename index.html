@@ -30,8 +30,12 @@
     const { useState, useEffect } = React;
 
     /* =====================================================================
-       1. EASY CONFIG & DATA SECTION (Edit your numbers, text, & goals here!)
+       1. EASY CONFIG & DATA SECTION (Edit your defaults, text, & goals here!)
+       Note: Increment STORAGE_VERSION if you edit defaults and want browsers
+       to load your new config instead of old saved data.
        ===================================================================== */
+    const STORAGE_VERSION = "crestly_dashboard_v1";
+
     const DASHBOARD_CONFIG = {
       user: {
         name: "Elif",
@@ -89,7 +93,34 @@
     };
 
     /* =====================================================================
-       2. ICON HELPER (Renders Lucide icons cleanly in standalone HTML)
+       2. LOCALSTORAGE PERSISTENCE HOOK
+       ===================================================================== */
+    function usePersistedState(key, defaultValue) {
+      const storageKey = `${STORAGE_VERSION}_${key}`;
+
+      const [state, setState] = useState(() => {
+        try {
+          const saved = localStorage.getItem(storageKey);
+          return saved !== null ? JSON.parse(saved) : defaultValue;
+        } catch (err) {
+          console.warn("Unable to read from localStorage:", err);
+          return defaultValue;
+        }
+      });
+
+      useEffect(() => {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(state));
+        } catch (err) {
+          console.warn("Unable to save to localStorage:", err);
+        }
+      }, [storageKey, state]);
+
+      return [state, setState];
+    }
+
+    /* =====================================================================
+       3. ICON HELPER (Renders Lucide icons cleanly in standalone HTML)
        ===================================================================== */
     const Icon = ({ name, className = "w-4 h-4" }) => {
       useEffect(() => {
@@ -99,7 +130,7 @@
     };
 
     /* =====================================================================
-       3. REUSABLE GLASSMORPHIC CARD
+       4. REUSABLE GLASSMORPHIC CARD
        ===================================================================== */
     const GlassCard = ({ children, className = "" }) => (
       <div
@@ -110,7 +141,7 @@
     );
 
     /* =====================================================================
-       4. SIDEBAR COMPONENT
+       5. SIDEBAR COMPONENT
        ===================================================================== */
     const Sidebar = ({ user }) => {
       const navItems = [
@@ -202,7 +233,7 @@
     };
 
     /* =====================================================================
-       5. DASHBOARD WIDGETS
+       6. DASHBOARD WIDGETS
        ===================================================================== */
     const ClockWeatherCard = ({ clock, user }) => (
       <GlassCard className="p-5 flex flex-col justify-between">
@@ -227,8 +258,8 @@
     );
 
     const PomodoroWidget = () => {
-      const [mode, setMode] = useState("Pomodoro 25m");
-      const [activeSound, setActiveSound] = useState(null);
+      const [mode, setMode] = usePersistedState("pomodoroMode", "Pomodoro 25m");
+      const [activeSound, setActiveSound] = usePersistedState("activeSound", null);
       const modes = ["Pomodoro 25m", "Short Break 5m", "Long Break 15m"];
       const sounds = ["🌧 Soft Rain", "🌲 Pine Forest", "🏞 Alpine Stream", "🔥 Cabin Fire"];
 
@@ -302,8 +333,7 @@
       );
     };
 
-    const WellnessCard = ({ wellness, glasses, onAddGlass }) => {
-      const [selectedMood, setSelectedMood] = useState(wellness.defaultMood);
+    const WellnessCard = ({ wellness, glasses, onAddGlass, selectedMood, onSelectMood }) => {
       const moods = ["😔 Low", "😐 Meh", "🙂 Okay", "😊 Good", "🤩 Great"];
 
       return (
@@ -349,7 +379,7 @@
               {moods.map((mood) => (
                 <button
                   key={mood}
-                  onClick={() => setSelectedMood(mood)}
+                  onClick={() => onSelectMood(mood)}
                   className={`px-2 py-1.5 rounded-lg text-xs border transition ${
                     selectedMood === mood
                       ? "bg-emerald-500/15 border-emerald-500/40 font-medium text-emerald-800 dark:text-emerald-200"
@@ -399,20 +429,37 @@
     );
 
     /* =====================================================================
-       6. MAIN APP SHELL
+       7. MAIN APP SHELL
        ===================================================================== */
     function App() {
-      const [darkMode, setDarkMode] = useState(false);
-      const [glasses, setGlasses] = useState(DASHBOARD_CONFIG.wellness.initialGlasses);
-      const [milestones, setMilestones] = useState(DASHBOARD_CONFIG.milestones);
+      const [darkMode, setDarkMode] = usePersistedState("darkMode", false);
+      const [glasses, setGlasses] = usePersistedState(
+        "waterGlasses",
+        DASHBOARD_CONFIG.wellness.initialGlasses
+      );
+      const [selectedMood, setSelectedMood] = usePersistedState(
+        "selectedMood",
+        DASHBOARD_CONFIG.wellness.defaultMood
+      );
+      const [milestones, setMilestones] = usePersistedState(
+        "milestones",
+        DASHBOARD_CONFIG.milestones
+      );
 
       const handleAddGlass = () => setGlasses((prev) => Math.min(prev + 1, 12));
+
       const handleIncrementMilestone = (id) => {
         setMilestones((prev) =>
           prev.map((m) =>
             m.id === id ? { ...m, progress: Math.min(m.progress + 5, 100) } : m
           )
         );
+      };
+
+      const handleResetSavedData = () => {
+        setGlasses(DASHBOARD_CONFIG.wellness.initialGlasses);
+        setSelectedMood(DASHBOARD_CONFIG.wellness.defaultMood);
+        setMilestones(DASHBOARD_CONFIG.milestones);
       };
 
       return (
@@ -430,7 +477,9 @@
                       {DASHBOARD_CONFIG.user.name}
                     </span>
                   </h2>
-                  <p className="text-sm text-slate-500 dark:text-slate-400">• Today</p>
+                  <p className="text-sm text-slate-500 dark:text-slate-400">
+                    • Today • Auto-saved locally
+                  </p>
                 </div>
 
                 <div className="flex items-center gap-2">
@@ -440,6 +489,13 @@
                   >
                     <Icon name={darkMode ? "sun" : "moon"} className="w-4 h-4" />
                     Mode
+                  </button>
+                  <button
+                    onClick={handleResetSavedData}
+                    title="Reset saved water, mood, and milestone progress to defaults"
+                    className="px-3 py-2 rounded-xl bg-white/70 dark:bg-slate-800/70 backdrop-blur border border-white/40 text-xs font-medium flex items-center gap-1.5 hover:bg-white dark:hover:bg-slate-800"
+                  >
+                    <Icon name="rotate-ccw" className="w-4 h-4" /> Reset Day
                   </button>
                   <button className="px-3 py-2 rounded-xl bg-white/70 dark:bg-slate-800/70 backdrop-blur border border-white/40 text-xs font-medium flex items-center gap-1.5">
                     <Icon name="bell" className="w-4 h-4" /> Test Reminder
@@ -477,6 +533,8 @@
                   wellness={DASHBOARD_CONFIG.wellness}
                   glasses={glasses}
                   onAddGlass={handleAddGlass}
+                  selectedMood={selectedMood}
+                  onSelectMood={setSelectedMood}
                 />
               </div>
 
