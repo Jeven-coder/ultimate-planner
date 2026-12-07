@@ -2553,7 +2553,11 @@ body.motion-calm * {
 <aside class="sidebar">
   <div>
      <div class="brand">
-        <img src="jovan-logo.png" alt="Jovan Logo" class="brand-logo" style="object-fit: cover; padding: 0;" />
+        <img 
+  src="jovan-logo.png" 
+  alt="Jovan Logo" 
+  class="brand-logo" 
+  style="object-fit: cover; padding: 3px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18); backdrop-filter: blur(10px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);" />
         <div class="brand-text">
           <h1>Jovan</h1>
           <p>Daily planner</p>
@@ -4483,9 +4487,9 @@ function addJournal() {
 
 function renderAll() {
   // Focus stats
-  document.getElementById("cfg-focus").value = state.focus.focusMin;
-  document.getElementById("cfg-short").value = state.focus.shortMin;
-  document.getElementById("cfg-long").value = state.focus.longMin;
+  if (document.getElementById("cfg-focus")) document.getElementById("cfg-focus").value = state.focus.focusMin;
+  if (document.getElementById("cfg-short")) document.getElementById("cfg-short").value = state.focus.shortMin;
+  if (document.getElementById("cfg-long")) document.getElementById("cfg-long").value = state.focus.longMin;
   document.getElementById("today-focus-mins").textContent = `${state.focus.completedMins} min`;
   document.getElementById("today-focus-rounds").textContent = `${state.focus.rounds} rounds finished`;
   document.getElementById("focus-stats-mins").textContent = `${state.focus.completedMins} min`;
