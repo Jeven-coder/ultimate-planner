@@ -3169,6 +3169,36 @@ body.motion-calm * {
 
  <section id="today" class="section active">
     <style>
+      /* Solid Notification Dropdown (Dark & Light Mode) */
+.notif-dropdown,
+#topbarNotifDropdown {
+  background: #0F172A !important;
+  border: 1.5px solid #334155 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65) !important;
+}
+
+body.light .notif-dropdown,
+body.light #topbarNotifDropdown,
+body[data-theme="light"] .notif-dropdown,
+body[data-theme="light"] #topbarNotifDropdown {
+  background: #FFFFFF !important;
+  border: 1.5px solid #CBD5E1 !important;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18) !important;
+}
+
+#topbarNotifList > div {
+  background: #1E293B !important;
+  border: 1px solid #334155 !important;
+}
+
+body.light #topbarNotifList > div,
+body[data-theme="light"] #topbarNotifList > div {
+  background: #F8FAFC !important;
+  border: 1px solid #E2E8F0 !important;
+}
+
             /* Dynamic Theme Variables synced with Settings -> Appearance (Primary) */
     #today {
       --t-primary: var(--crestly-primary, #22c55e);
