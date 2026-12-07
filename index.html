@@ -2798,14 +2798,14 @@ renderAll();
     function pinTopBar() {
       const isMobile = window.innerWidth < 768;
 
-      if (isMobile) {
-        // Keep inside the mobile layout and stack the search bar onto a second row
+            if (isMobile) {
+        // Keep inside the mobile layout, stack search on row 2, and follow on scroll
         Object.assign(topBar.style, {
-          position: 'relative',
-          top: 'auto',
+          position: 'sticky',
+          top: '12px',
           left: 'auto',
           width: '100%',
-          zIndex: '20',
+          zIndex: '999',
           background: 'rgba(20, 26, 23, 0.85)',
           backdropFilter: 'blur(16px)',
           webkitBackdropFilter: 'blur(16px)',
