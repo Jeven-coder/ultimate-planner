@@ -2588,7 +2588,7 @@ body.motion-calm * {
 <section id="today" class="section active">
   <!-- Top Bar -->
   <div class="topbar">
-    <div class="breadcrumb">Good morning, Elif · <strong>Today</strong></div>
+    <div class="breadcrumb">Good morning, Jovan · <strong>Today</strong></div>
     <div style="display: flex; gap: 10px; align-items: center;">
       <input type="text" placeholder="Search anything... (⌘K)" style="width: 240px;">
       <button class="btn">+ New</button>
@@ -2602,7 +2602,7 @@ body.motion-calm * {
         <div class="hero-clock" id="liveClock">07:13 <span style="font-size: 18px; color: var(--text-secondary);">AM</span></div>
         <div class="hero-date">Tuesday, 24 November 2026</div>
         <h3 style="font-size: 20px; margin-bottom: 4px;">Good morning</h3>
-        <p style="font-size: 13px; color: var(--text-secondary);">Make today count, Elif.</p>
+        <p style="font-size: 13px; color: var(--text-secondary);">Make today count, Jovan.</p>
       </div>
       <div class="weather-pill">
         <span>☁️ <strong>4°C</strong> · Clear · Innsbruck</span>
@@ -3092,38 +3092,653 @@ body.motion-calm * {
   <div class="set-toast" id="setToast"><span class="area-dot" style="background:var(--crestly-primary);"></span><span id="setToastMsg">Saved</span></div>
 </section>
 
-  <!-- TODAY -->
-  <section id="today" class="section active">
-    <div class="grid-today">
-      <div style="display:flex; flex-direction:column; gap:16px;">
-        <div class="card">
-          <div class="stat-big" id="live-clock">07:26</div>
-          <div class="stat-sub" id="live-date">Today</div>
+ <section id="today" class="section active">
+  <style>
+    :root {
+      --accent: #ef4444 !important;
+      --crestly-primary: #ef4444 !important;
+    }
+
+    #today .t-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+    #today .t-stack { display: flex; flex-direction: column; gap: 18px; }
+    #today .t-card { background: var(--card-bg, rgba(28, 33, 30, 0.78)); border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 20px; position: relative; backdrop-filter: blur(14px); }
+    #today .t-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-secondary, #9ba8a0); }
+    #today .t-icon-btn { width: 28px; height: 28px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.04); color: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; transition: 0.15s; }
+    #today .t-icon-btn:hover { background: rgba(255,255,255,0.12); color: #ef4444; }
+    #today .t-btn-red { background: #ef4444; color: #fff; border: none; border-radius: 10px; padding: 8px 16px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.15s; }
+    #today .t-btn-red:hover { background: #dc2626; }
+
+    #today .weather-popover { position: absolute; top: 48px; right: 20px; width: 230px; background: #1e2421; border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 14px; box-shadow: 0 12px 30px rgba(0,0,0,0.45); z-index: 50; display: none; }
+    #today .weather-popover.open { display: block; }
+
+    #today .t-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; font-size: 12px; }
+    #today .t-cal-cell { padding: 7px 0; border-radius: 9px; cursor: pointer; position: relative; transition: 0.15s; }
+    #today .t-cal-cell:hover { background: rgba(255,255,255,0.08); }
+    #today .t-cal-cell.muted { opacity: 0.35; }
+    #today .t-cal-cell.selected { background: #ef4444; color: #fff; font-weight: 700; }
+    #today .t-cal-dot { width: 4px; height: 4px; border-radius: 50%; background: #ef4444; margin: 2px auto 0; }
+    #today .t-cal-cell.selected .t-cal-dot { background: #fff; }
+
+    #today .t-goal-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.03); margin-bottom: 8px; cursor: pointer; }
+    #today .t-goal-row:hover { background: rgba(255,255,255,0.06); }
+    #today .t-check { width: 18px; height: 18px; border-radius: 6px; border: 1.5px solid rgba(255,255,255,0.3); display: inline-flex; align-items: center; justify-content: center; margin-right: 10px; font-size: 11px; flex-shrink: 0; }
+    #today .t-goal-row.done .t-check { background: #ef4444; border-color: #ef4444; color: #fff; font-weight: bold; }
+    #today .t-goal-row.done .t-goal-title { text-decoration: line-through; opacity: 0.6; }
+    #today .t-prog-bar { height: 6px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 8px; }
+    #today .t-prog-fill { height: 100%; background: #ef4444; transition: width 0.25s ease; }
+
+    #today .t-habit-row { display: grid; grid-template-columns: 1fr repeat(7, 26px); align-items: center; gap: 6px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 13px; }
+    #today .t-hdot { width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,0.07); margin: auto; cursor: pointer; position: relative; transition: 0.15s; border: 1px solid transparent; }
+    #today .t-hdot.active { background: #ef4444; }
+    #today .t-hdot.today-col { border-color: rgba(255,255,255,0.35); }
+    #today .t-plus-one { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 700; color: #ef4444; pointer-events: none; animation: floatUp 0.7s ease forwards; }
+    @keyframes floatUp { 0% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -12px); } }
+
+    #today .t-ring-wrap { position: relative; width: 148px; height: 148px; margin: 8px auto 14px; display: flex; align-items: center; justify-content: center; }
+    #today .t-ring-wrap svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+    #today .t-pill-group { display: flex; gap: 6px; justify-content: center; margin-top: 12px; }
+    #today .t-pill { padding: 6px 12px; border-radius: 99px; font-size: 12px; border: 1px solid rgba(255,255,255,0.1); background: transparent; color: inherit; cursor: pointer; }
+    #today .t-pill.active { background: #ef4444; color: #fff; font-weight: 600; border-color: transparent; }
+
+    #today .t-plan-row { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 10px; cursor: pointer; font-size: 13px; transition: 0.15s; }
+    #today .t-plan-row:hover { background: rgba(255,255,255,0.06); }
+    #today .t-plan-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    #today .t-now-badge { margin-left: auto; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: rgba(239, 68, 68, 0.2); color: #f87171; }
+
+    #today .t-glasses { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin: 14px 0; }
+    #today .t-glass { height: 34px; border-radius: 6px 6px 10px 10px; border: 1.5px solid rgba(255,255,255,0.22); cursor: pointer; position: relative; overflow: hidden; transition: 0.2s; }
+    #today .t-glass.filled { border-color: #38bdf8; background: rgba(56, 189, 248, 0.25); }
+    #today .t-glass.filled::after { content: ""; position: absolute; bottom: 0; left: 0; right: 0; height: 75%; background: linear-gradient(180deg, #38bdf8, #0284c7); }
+
+    .t-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); backdrop-filter: blur(4px); z-index: 950; display: none; align-items: center; justify-content: center; }
+    .t-overlay.open { display: flex; }
+    .t-modal { width: 420px; max-width: 92vw; background: #1c221f; border: 1px solid rgba(255,255,255,0.12); border-radius: 18px; padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); color: #fff; }
+    .t-input { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05); color: #fff; font-size: 13px; margin-top: 6px; outline: none; }
+    .t-input:focus { border-color: #ef4444; }
+    .t-chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .t-chip { padding: 6px 11px; border-radius: 99px; font-size: 12px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color: inherit; cursor: pointer; }
+    .t-chip.active { background: #ef4444; color: #fff; font-weight: 600; border-color: transparent; }
+
+    .t-drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 900; display: none; justify-content: flex-end; }
+    .t-drawer-backdrop.open { display: flex; }
+    .t-drawer { width: 340px; max-width: 90vw; height: 100%; background: #191f1c; border-left: 1px solid rgba(255,255,255,0.12); padding: 24px; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; color: #fff; }
+
+    @media (max-width: 860px) {
+      #today .t-grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+
+  <div class="t-grid-2">
+    <div class="t-stack">
+      <div class="t-card">
+        <div style="display:flex; align-items:baseline; gap:8px;">
+          <span id="t-clock-time" style="font-size:38px; font-weight:700; letter-spacing:-0.02em;">02:38</span>
+          <span id="t-clock-ampm" style="font-size:16px; color:var(--text-secondary);">PM</span>
         </div>
-        <div class="card">
-          <h3 style="margin-bottom:4px;">Good morning</h3>
-          <p class="stat-sub">Make today count.</p>
-          <div style="margin-top:14px; font-size:13px; color:var(--accent);">Clear &bull; Ready for deep work</div>
-        </div>
-        <div class="card">
-          <div class="card-title">Focus Today</div>
-          <div class="stat-big" id="today-focus-mins">0 min</div>
-          <div class="stat-sub" id="today-focus-rounds">0 rounds finished</div>
-        </div>
+        <div id="t-clock-date" style="font-size:13px; color:var(--text-secondary); margin-top:4px;">Tuesday, 24 November 2026</div>
       </div>
-      <div style="display:flex; flex-direction:column; gap:16px;">
-        <div class="card">
-          <div class="card-title"><span id="cal-month-label">Current Month</span><span>Overview</span></div>
-          <div class="cal-grid" id="calendar-grid"></div>
+
+      <div class="t-card" style="flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+          <div>
+            <h3 id="t-greeting-title" style="font-size:20px; margin:0 0 4px;">Good afternoon</h3>
+            <div style="font-size:13px; color:var(--text-secondary);">Make today count, <span id="t-user-first">Elif</span></div>
+          </div>
+          <button class="t-icon-btn" onclick="tToggleWeatherPopover()" title="Weather options">•••</button>
         </div>
-        <div class="card">
-          <div class="card-title">Daily Quote</div>
-          <p style="font-size:15px; line-height:1.5;">"What you do every day matters more than what you do once in a while."</p>
-          <div class="stat-sub">&mdash; Gretchen Rubin</div>
+
+        <div id="t-weather-popover" class="weather-popover">
+          <div id="t-pop-city" style="font-size:10px; font-weight:700; letter-spacing:0.08em; color:#9ba8a0; text-transform:uppercase;">INNSBRUCK · NOW</div>
+          <div style="font-size:13px; margin:6px 0 12px;">High 9° · Low -1°</div>
+          <button class="t-btn-red" style="width:100%; font-size:12px;" onclick="tGoToCitySetting()">Change city in Profile</button>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:20px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.07);">
+          <div>
+            <div style="font-size:18px; font-weight:700;">☁ 4°C</div>
+            <div style="font-size:12px; color:var(--text-secondary);">Clear · <span id="t-weather-city">Innsbruck</span></div>
+          </div>
+          <div style="font-size:12px; color:var(--text-secondary);">Sun is up</div>
         </div>
       </div>
     </div>
-  </section>
+
+    <div class="t-card" style="display:flex; flex-direction:column; justify-content:space-between;">
+      <div>
+        <div class="t-head">
+          <button class="t-icon-btn" onclick="tShiftMonth(-1)">‹</button>
+          <span id="t-cal-month-label" style="font-size:12px; color:#fff;">NOVEMBER 2026</span>
+          <button class="t-icon-btn" onclick="tShiftMonth(1)">›</button>
+        </div>
+        <div id="t-cal-grid" class="t-cal-grid"></div>
+      </div>
+      <div style="text-align:right; margin-top:12px;">
+        <a href="javascript:void(0)" onclick="tNavigate('planner')" style="font-size:12px; font-weight:600; color:#ef4444; text-decoration:none;">Open the planner →</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="t-card" style="margin-bottom:18px;">
+    <div id="t-quote-text" style="font-size:15px; font-weight:500; margin-bottom:4px;">“Well begun is half done.”</div>
+    <div id="t-quote-author" style="font-size:12px; color:var(--text-secondary); margin-bottom:10px;">— Aristotle</div>
+    <button onclick="tNextQuote()" style="background:none; border:none; color:#ef4444; font-size:12px; font-weight:600; cursor:pointer; padding:0;">↻ Another one</button>
+  </div>
+
+  <div class="t-grid-2">
+    <div class="t-card" style="display:flex; flex-direction:column; justify-content:space-between;">
+      <div>
+        <div class="t-head">
+          <span>DAILY GOALS</span>
+          <button class="t-icon-btn" onclick="tOpenGoalModal()" title="Add goal">+</button>
+        </div>
+        <div id="t-goals-list"></div>
+      </div>
+      <div style="margin-top:14px;">
+        <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-secondary);">
+          <span>Progress</span>
+          <span id="t-goals-pct" style="font-weight:700; color:#fff;">100%</span>
+        </div>
+        <div class="t-prog-bar"><div id="t-goals-fill" class="t-prog-fill" style="width:100%;"></div></div>
+      </div>
+    </div>
+
+    <div class="t-card">
+      <div class="t-head">
+        <span>HABIT TRACKER</span>
+        <span id="t-habit-counter" style="font-size:11px; text-transform:none; letter-spacing:0;">2 of 6 today</span>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr repeat(7, 26px); gap:6px; text-align:center; font-size:10px; color:var(--text-secondary); margin-bottom:6px;">
+        <span style="text-align:left;">HABIT</span>
+        <span>W</span><span>T</span><span>F</span><span>S</span><span>S</span><span>M</span><span>T</span>
+      </div>
+      <div id="t-habit-matrix"></div>
+    </div>
+  </div>
+
+  <div class="t-grid-2">
+    <div class="t-card" style="text-align:center;">
+      <div class="t-head">
+        <span>FOCUS SESSION</span>
+        <button class="t-icon-btn" onclick="tNavigate('focus')" title="Open full Focus page">→</button>
+      </div>
+      <div class="t-ring-wrap">
+        <svg width="148" height="148" viewBox="0 0 148 148">
+          <circle cx="74" cy="74" r="66" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="6"></circle>
+          <circle id="t-ring-progress" cx="74" cy="74" r="66" fill="none" stroke="#ef4444" stroke-width="6" stroke-dasharray="414.69" stroke-dashoffset="0" stroke-linecap="round"></circle>
+        </svg>
+        <div>
+          <div id="t-focus-clock" style="font-size:30px; font-weight:700;">25:00</div>
+          <div id="t-focus-sub" style="font-size:11px; color:var(--text-secondary);">Focus time</div>
+        </div>
+      </div>
+      <button id="t-focus-btn" class="t-btn-red" onclick="tToggleTimer()">▶ Start</button>
+      <div class="t-pill-group">
+        <button class="t-pill active" onclick="tSetTimerMode(25, 'Focus time', this)">Pomodoro</button>
+        <button class="t-pill" onclick="tSetTimerMode(5, 'Short break', this)">Short break</button>
+        <button class="t-pill" onclick="tSetTimerMode(15, 'Long break', this)">Long break</button>
+      </div>
+    </div>
+
+    <div class="t-card">
+      <div class="t-head">
+        <span>TODAY'S PLAN</span>
+        <button class="t-icon-btn" onclick="tOpenBlockModal()" title="Plan a block">+</button>
+      </div>
+      <div id="t-plan-list"></div>
+    </div>
+  </div>
+
+  <div class="t-grid-2">
+    <div class="t-card">
+      <div class="t-head"><span>HEALTH REMINDER</span></div>
+      <div style="font-size:14px; font-weight:600;">💧 Water intake</div>
+      <div id="t-water-label" style="font-size:12px; color:var(--text-secondary); margin-top:2px;">9 / 12 glasses</div>
+      <div id="t-water-grid" class="t-glasses"></div>
+      <div style="font-size:11px; color:var(--text-secondary); text-align:center;">Next reminder in 21 min</div>
+    </div>
+
+    <div class="t-card" style="display:flex; align-items:flex-end;">
+      <div style="font-size:15px; font-weight:600;">Every morning is a fresh start.</div>
+    </div>
+  </div>
+
+  <div class="t-card" style="display:flex; align-items:center; gap:14px; padding:14px 20px;">
+    <span style="font-size:12px; color:var(--text-secondary); white-space:nowrap;">🌅 Small steps every day</span>
+    <div class="t-prog-bar" style="flex:1; margin:0;">
+      <div id="t-waking-bar" class="t-prog-fill" style="width:65%;"></div>
+    </div>
+  </div>
+  <div id="t-goal-modal" class="t-overlay" onclick="if(event.target===this) tCloseOverlay('t-goal-modal')">
+    <div class="t-modal">
+      <div class="t-head" style="font-size:14px; text-transform:none; letter-spacing:0; color:#fff;">
+        <strong>New goal</strong>
+        <button class="t-icon-btn" onclick="tCloseOverlay('t-goal-modal')">✕</button>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label style="font-size:12px; color:#9ba8a0;">Goal</label>
+        <input id="t-new-goal-title" class="t-input" type="text" placeholder="Read 20 pages">
+      </div>
+      <div style="margin-bottom:12px;">
+        <label style="font-size:12px; color:#9ba8a0;">Area</label>
+        <div class="t-chip-row" id="t-goal-area-chips">
+          <button type="button" class="t-chip active" onclick="tSelectChip(this)">Work</button>
+          <button type="button" class="t-chip" onclick="tSelectChip(this)">Health</button>
+          <button type="button" class="t-chip" onclick="tSelectChip(this)">Mind</button>
+          <button type="button" class="t-chip" onclick="tSelectChip(this)">Learning</button>
+          <button type="button" class="t-chip" onclick="tSelectChip(this)">Home</button>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px;">
+        <div>
+          <label style="font-size:12px; color:#9ba8a0;">Target (optional)</label>
+          <input id="t-new-goal-target" class="t-input" type="number" placeholder="20">
+        </div>
+        <div>
+          <label style="font-size:12px; color:#9ba8a0;">Unit</label>
+          <input id="t-new-goal-unit" class="t-input" type="text" placeholder="pages">
+        </div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="t-pill" onclick="tCloseOverlay('t-goal-modal')">Cancel</button>
+        <button class="t-btn-red" onclick="tSaveNewGoal()">Add goal</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="t-block-modal" class="t-overlay" onclick="if(event.target===this) tCloseOverlay('t-block-modal')">
+    <div class="t-modal">
+      <div class="t-head" style="font-size:14px; text-transform:none; letter-spacing:0; color:#fff;">
+        <strong>Plan a block</strong>
+        <button class="t-icon-btn" onclick="tCloseOverlay('t-block-modal')">✕</button>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label style="font-size:12px; color:#9ba8a0;">Title</label>
+        <input id="t-new-block-title" class="t-input" type="text" placeholder="Deep work">
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
+        <div>
+          <label style="font-size:12px; color:#9ba8a0;">Starts</label>
+          <input id="t-new-block-start" class="t-input" type="time" value="10:00">
+        </div>
+        <div>
+          <label style="font-size:12px; color:#9ba8a0;">Ends</label>
+          <input id="t-new-block-end" class="t-input" type="time" value="11:00">
+        </div>
+      </div>
+      <div style="margin-bottom:16px;">
+        <label style="font-size:12px; color:#9ba8a0;">Area</label>
+        <div class="t-chip-row" id="t-block-area-chips">
+          <button type="button" class="t-chip active" onclick="tSelectChip(this)">Work</button>
+          <button type="button" class="t-chip" onclick="tSelectChip(this)">Health</button>
+          <button type="button" class="t-chip" onclick="tSelectChip(this)">Mind</button>
+          <button type="button" class="t-chip" onclick="tSelectChip(this)">Learning</button>
+          <button type="button" class="t-chip" onclick="tSelectChip(this)">Home</button>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="t-pill" onclick="tCloseOverlay('t-block-modal')">Cancel</button>
+        <button class="t-btn-red" onclick="tSaveNewBlock()">Add to plan</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="t-block-drawer" class="t-drawer-backdrop" onclick="if(event.target===this) tCloseDrawer()">
+    <div class="t-drawer">
+      <div>
+        <div class="t-head" style="font-size:15px; text-transform:none; letter-spacing:0; color:#fff;">
+          <div>
+            <strong id="t-drw-title">Deep work: onboarding</strong>
+            <div id="t-drw-sub" style="font-size:12px; color:#9ba8a0; margin-top:2px;">09:00–11:00</div>
+          </div>
+          <button class="t-icon-btn" onclick="tCloseDrawer()">✕</button>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:14px; margin-top:20px; font-size:13px;">
+          <div style="display:flex; justify-content:space-between;">
+            <span style="color:#9ba8a0;">When</span>
+            <strong id="t-drw-when">Tue 24 Nov · 09:00–11:00</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <span style="color:#9ba8a0;">Length</span>
+            <strong id="t-drw-length">120 min</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <span style="color:#9ba8a0;">Area</span>
+            <strong id="t-drw-area">Work</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <span style="color:#9ba8a0;">Status</span>
+            <strong id="t-drw-status">Planned</strong>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="t-pill" style="flex:1;" onclick="tDeleteBlock()">🗑 Remove</button>
+        <button class="t-btn-red" style="flex:1;" onclick="tCompleteBlock()">✓ Mark done</button>
+      </div>
+    </div>
+  </div>
+
+    <script>
+    (function() {
+      const state = {
+        selectedDay: 24,
+        quoteIdx: 0,
+        quotes: [
+          { text: "“Well begun is half done.”", author: "— Aristotle" },
+          { text: "“Small deeds done are better than great deeds planned.”", author: "— Peter Marshall" },
+          { text: "“What you do every day matters more than what you do once in a while.”", author: "— Gretchen Rubin" }
+        ],
+        goals: [
+          { id: 1, title: "Plan my day", done: true },
+          { id: 2, title: "Deep work sessions", meta: "2 / 2", done: true },
+          { id: 3, title: "Workout", done: true },
+          { id: 4, title: "Read 20 pages", meta: "20 / 20", done: true },
+          { id: 5, title: "Learn something new", done: true }
+        ],
+        habits: [
+          { name: "Meditation", days: [1, 1, 1, 1, 1, 1, 0] },
+          { name: "Exercise", days: [1, 1, 0, 1, 1, 1, 0] },
+          { name: "Reading", days: [1, 1, 1, 1, 0, 1, 1] },
+          { name: "No phone before 9", days: [1, 0, 1, 1, 1, 0, 0] },
+          { name: "Wake up early", days: [1, 1, 1, 1, 1, 1, 1] },
+          { name: "Water intake", days: [1, 1, 1, 0, 1, 1, 0] }
+        ],
+        blocks: [
+          { id: 1, start: "06:00", end: "07:00", title: "Morning routine", area: "Health", color: "#22c55e", status: "Done" },
+          { id: 2, start: "07:00", end: "09:00", title: "Planning & review", area: "Work", color: "#3b82f6", status: "Done" },
+          { id: 3, start: "09:00", end: "11:00", title: "Deep work: onboarding", area: "Work", color: "#3b82f6", status: "Planned" },
+          { id: 4, start: "12:00", end: "13:00", title: "Lunch walk", area: "Health", color: "#22c55e", status: "Planned" },
+          { id: 5, start: "13:00", end: "16:00", title: "Project work", area: "Work", color: "#3b82f6", status: "Planned", isNow: true },
+          { id: 6, start: "17:00", end: "18:00", title: "Exercise: legs", area: "Health", color: "#f97316", status: "Planned" }
+        ],
+        water: 9,
+        waterMax: 12,
+        totalSeconds: 1500,
+        remainingSeconds: 1500,
+        timerId: null,
+        activeBlockId: null
+      };
+
+      window.tNavigate = function(sectionId) {
+        if (typeof showSection === "function") {
+          showSection(sectionId);
+          return;
+        }
+        document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+        const target = document.getElementById(sectionId);
+        if (target) target.classList.add("active");
+        document.querySelectorAll("[data-section], .nav-item").forEach(n => {
+          n.classList.toggle("active", n.dataset.section === sectionId || n.textContent.trim().toLowerCase().includes(sectionId));
+        });
+      };
+
+      window.tToggleWeatherPopover = function() {
+        document.getElementById("t-weather-popover").classList.toggle("open");
+      };
+
+      window.tGoToCitySetting = function() {
+        document.getElementById("t-weather-popover").classList.remove("open");
+        tNavigate("settings");
+        setTimeout(() => {
+          const inputs = Array.from(document.querySelectorAll("#settings input"));
+          const cityInput = inputs.find(el => el.value === "Innsbruck" || el.id?.toLowerCase().includes("city"));
+          if (cityInput) {
+            cityInput.focus();
+            cityInput.select();
+            if (!cityInput.dataset.boundCity) {
+              cityInput.dataset.boundCity = "1";
+              cityInput.addEventListener("input", () => {
+                const val = cityInput.value.trim() || "Innsbruck";
+                document.getElementById("t-weather-city").textContent = val;
+                document.getElementById("t-pop-city").textContent = `${val.toUpperCase()} · NOW`;
+              });
+            }
+          }
+        }, 80);
+      };
+
+      function renderCalendar() {
+        const grid = document.getElementById("t-cal-grid");
+        const labels = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
+        const cells = [
+          { d: 26, m: 1 }, { d: 27, m: 1 }, { d: 28, m: 1 }, { d: 29, m: 1 }, { d: 30, m: 1 }, { d: 31, m: 1 }, { d: 1 },
+          { d: 2 }, { d: 3 }, { d: 4 }, { d: 5 }, { d: 6 }, { d: 7 }, { d: 8 },
+          { d: 9 }, { d: 10 }, { d: 11 }, { d: 12 }, { d: 13 }, { d: 14 }, { d: 15 },
+          { d: 16 }, { d: 17 }, { d: 18 }, { d: 19 }, { d: 20 }, { d: 21 }, { d: 22 },
+          { d: 23 }, { d: 24, dot: 1 }, { d: 25, dot: 1 }, { d: 26 }, { d: 27 }, { d: 28 }, { d: 29 },
+          { d: 30 }, { d: 1, m: 1 }, { d: 2, m: 1 }, { d: 3, m: 1 }, { d: 4, m: 1 }, { d: 5, m: 1 }, { d: 6, m: 1 }
+        ];
+        grid.innerHTML =
+          labels.map(l => `<div style="font-size:10px; color:var(--text-secondary); padding-bottom:4px;">${l}</div>`).join("") +
+          cells.map(c => {
+            const sel = !c.m && c.d === state.selectedDay ? "selected" : "";
+            const mut = c.m ? "muted" : "";
+            return `<div class="t-cal-cell ${mut} ${sel}" onclick="tPickDate(${c.d}, ${!!c.m})">${c.d}${c.dot ? '<div class="t-cal-dot"></div>' : ""}</div>`;
+          }).join("");
+      }
+
+      window.tPickDate = function(day, muted) {
+        if (muted) return;
+        state.selectedDay = day;
+        renderCalendar();
+        tNavigate("planner");
+      };
+
+      window.tNextQuote = function() {
+        state.quoteIdx = (state.quoteIdx + 1) % state.quotes.length;
+        document.getElementById("t-quote-text").textContent = state.quotes[state.quoteIdx].text;
+        document.getElementById("t-quote-author").textContent = state.quotes[state.quoteIdx].author;
+      };
+      function renderGoals() {
+        const list = document.getElementById("t-goals-list");
+        list.innerHTML = state.goals.map(g => `
+          <div class="t-goal-row ${g.done ? "done" : ""}" onclick="tToggleGoal(${g.id})">
+            <div style="display:flex; align-items:center;">
+              <span class="t-check">${g.done ? "✓" : ""}</span>
+              <span class="t-goal-title" style="font-size:13px;">${g.title}</span>
+            </div>
+            ${g.meta ? `<span style="font-size:11px; color:var(--text-secondary);">${g.meta}</span>` : ""}
+          </div>
+        `).join("");
+
+        const doneCount = state.goals.filter(g => g.done).length;
+        const pct = state.goals.length ? Math.round((doneCount / state.goals.length) * 100) : 0;
+        document.getElementById("t-goals-pct").textContent = pct + "%";
+        document.getElementById("t-goals-fill").style.width = pct + "%";
+      }
+
+      window.tToggleGoal = function(id) {
+        const g = state.goals.find(item => item.id === id);
+        if (g) g.done = !g.done;
+        renderGoals();
+      };
+
+      window.tOpenGoalModal = function() {
+        document.getElementById("t-goal-modal").classList.add("open");
+      };
+
+      window.tSaveNewGoal = function() {
+        const title = document.getElementById("t-new-goal-title").value.trim();
+        const target = document.getElementById("t-new-goal-target").value.trim();
+        if (!title) return;
+        state.goals.push({
+          id: Date.now(),
+          title,
+          meta: target ? `0 / ${target}` : "",
+          done: false
+        });
+        document.getElementById("t-new-goal-title").value = "";
+        document.getElementById("t-new-goal-target").value = "";
+        tCloseOverlay("t-goal-modal");
+        renderGoals();
+      };
+
+      function renderHabits() {
+        const wrap = document.getElementById("t-habit-matrix");
+        wrap.innerHTML = state.habits.map((h, hIdx) => `
+          <div class="t-habit-row">
+            <span>${h.name}</span>
+            ${h.days.map((val, dIdx) => `
+              <div class="t-hdot ${val ? "active" : ""} ${dIdx === 6 ? "today-col" : ""}" onclick="tToggleHabit(${hIdx}, ${dIdx})"></div>
+            `).join("")}
+          </div>
+        `).join("");
+        const todayCount = state.habits.filter(h => h.days[6] === 1).length;
+        document.getElementById("t-habit-counter").textContent = `${todayCount} of ${state.habits.length} today`;
+      }
+
+      window.tToggleHabit = function(hIdx, dIdx) {
+        const nextVal = state.habits[hIdx].days[dIdx] ? 0 : 1;
+        state.habits[hIdx].days[dIdx] = nextVal;
+        renderHabits();
+        if (nextVal === 1) {
+          const updatedDot = document.querySelectorAll("#t-habit-matrix .t-habit-row")[hIdx].querySelectorAll(".t-hdot")[dIdx];
+          const badge = document.createElement("span");
+          badge.className = "t-plus-one";
+          badge.textContent = "+1";
+          updatedDot.appendChild(badge);
+          setTimeout(() => badge.remove(), 750);
+        }
+      };
+
+      function renderTimer() {
+        const mins = String(Math.floor(state.remainingSeconds / 60)).padStart(2, "0");
+        const secs = String(state.remainingSeconds % 60).padStart(2, "0");
+        document.getElementById("t-focus-clock").textContent = `${mins}:${secs}`;
+        const dashOffset = 414.69 * (1 - state.remainingSeconds / state.totalSeconds);
+        document.getElementById("t-ring-progress").style.strokeDashoffset = dashOffset;
+      }
+
+      window.tSetTimerMode = function(minutes, label, btn) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+        document.getElementById("t-focus-btn").textContent = "▶ Start";
+        state.totalSeconds = minutes * 60;
+        state.remainingSeconds = minutes * 60;
+        document.getElementById("t-focus-sub").textContent = label;
+        document.querySelectorAll("#today .t-pill-group .t-pill").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        renderTimer();
+      };
+
+      window.tToggleTimer = function() {
+        const btn = document.getElementById("t-focus-btn");
+        if (state.timerId) {
+          clearInterval(state.timerId);
+          state.timerId = null;
+          btn.textContent = "▶ Start";
+        } else {
+          btn.textContent = "⏸ Pause";
+          state.timerId = setInterval(() => {
+            if (state.remainingSeconds > 0) {
+              state.remainingSeconds--;
+              renderTimer();
+            } else {
+              clearInterval(state.timerId);
+              state.timerId = null;
+              btn.textContent = "▶ Start";
+            }
+          }, 1000);
+        }
+      };
+
+      function renderPlan() {
+        state.blocks.sort((a, b) => a.start.localeCompare(b.start));
+        document.getElementById("t-plan-list").innerHTML = state.blocks.map(b => `
+          <div class="t-plan-row" onclick="tOpenBlockDrawer(${b.id})">
+            <span style="color:var(--text-secondary); width:38px;">${b.start}</span>
+            <span class="t-plan-dot" style="background:${b.color};"></span>
+            <span style="${b.status === "Done" ? "text-decoration:line-through; opacity:0.55;" : ""}">${b.title}</span>
+            ${b.isNow ? '<span class="t-now-badge">Now</span>' : ""}
+          </div>
+        `).join("");
+      }
+
+      window.tOpenBlockModal = function() {
+        document.getElementById("t-block-modal").classList.add("open");
+      };
+
+      window.tSaveNewBlock = function() {
+        const title = document.getElementById("t-new-block-title").value.trim();
+        const start = document.getElementById("t-new-block-start").value;
+        const end = document.getElementById("t-new-block-end").value;
+        const areaChip = document.querySelector("#t-block-area-chips .t-chip.active");
+        const area = areaChip ? areaChip.textContent.trim() : "Work";
+        if (!title) return;
+
+        const colors = { Work: "#3b82f6", Health: "#22c55e", Mind: "#a855f7", Learning: "#f59e0b", Home: "#ef4444" };
+        state.blocks.push({ id: Date.now(), start, end, title, area, color: colors[area] || "#3b82f6", status: "Planned" });
+        document.getElementById("t-new-block-title").value = "";
+        tCloseOverlay("t-block-modal");
+        renderPlan();
+      };
+
+      window.tOpenBlockDrawer = function(id) {
+        const b = state.blocks.find(item => item.id === id);
+        if (!b) return;
+        state.activeBlockId = id;
+        const [sh, sm] = b.start.split(":").map(Number);
+        const [eh, em] = b.end.split(":").map(Number);
+        const mins = Math.max(15, (eh * 60 + em) - (sh * 60 + sm));
+
+        document.getElementById("t-drw-title").textContent = b.title;
+        document.getElementById("t-drw-sub").textContent = `${b.start}–${b.end}`;
+        document.getElementById("t-drw-when").textContent = `Tue ${state.selectedDay} Nov · ${b.start}–${b.end}`;
+        document.getElementById("t-drw-length").textContent = `${mins} min`;
+        document.getElementById("t-drw-area").textContent = b.area;
+        document.getElementById("t-drw-status").textContent = b.status;
+        document.getElementById("t-block-drawer").classList.add("open");
+      };
+
+      window.tCloseDrawer = function() {
+        document.getElementById("t-block-drawer").classList.remove("open");
+      };
+
+      window.tCompleteBlock = function() {
+        const b = state.blocks.find(item => item.id === state.activeBlockId);
+        if (b) b.status = "Done";
+        tCloseDrawer();
+        renderPlan();
+      };
+
+      window.tDeleteBlock = function() {
+        state.blocks = state.blocks.filter(item => item.id !== state.activeBlockId);
+        tCloseDrawer();
+        renderPlan();
+      };
+
+      function renderWater() {
+        document.getElementById("t-water-label").textContent = `${state.water} / ${state.waterMax} glasses`;
+        let html = "";
+        for (let i = 1; i <= state.waterMax; i++) {
+          html += `<div class="t-glass ${i <= state.water ? "filled" : ""}" onclick="tSetWater(${i})"></div>`;
+        }
+        document.getElementById("t-water-grid").innerHTML = html;
+      }
+
+      window.tSetWater = function(n) {
+        state.water = state.water === n ? n - 1 : n;
+        renderWater();
+      };
+
+      window.tCloseOverlay = function(id) {
+        document.getElementById(id).classList.remove("open");
+      };
+
+      window.tSelectChip = function(btn) {
+        btn.parentElement.querySelectorAll(".t-chip").forEach(c => c.classList.remove("active"));
+        btn.classList.add("active");
+      };
+
+      renderCalendar();
+      renderGoals();
+      renderHabits();
+      renderTimer();
+      renderPlan();
+      renderWater();
+    })();
+  </script>
+</section>
 
   <!-- FOCUS -->
   <section id="focus" class="section">
