@@ -3093,20 +3093,22 @@ body.motion-calm * {
 </section>
 
  <section id="today" class="section active">
-  <style>
-    :root {
-      --accent: #ef4444 !important;
-      --crestly-primary: #ef4444 !important;
+    <style>
+    /* Dynamic Theme Variables synced with Settings -> Appearance */
+    #today {
+      --t-primary: var(--crestly-primary, var(--primary, var(--accent, #22c55e)));
+      --t-secondary: var(--crestly-secondary, var(--secondary, #38bdf8));
+      --t-tint: var(--crestly-tint, var(--tint, rgba(24, 32, 28, 0.78)));
     }
 
     #today .t-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
     #today .t-stack { display: flex; flex-direction: column; gap: 18px; }
-    #today .t-card { background: var(--card-bg, rgba(28, 33, 30, 0.78)); border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 20px; position: relative; backdrop-filter: blur(14px); }
+    #today .t-card { background: var(--card-bg, var(--t-tint)); border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 20px; position: relative; backdrop-filter: blur(14px); }
     #today .t-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-secondary, #9ba8a0); }
     #today .t-icon-btn { width: 28px; height: 28px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.04); color: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; transition: 0.15s; }
-    #today .t-icon-btn:hover { background: rgba(255,255,255,0.12); color: #ef4444; }
-    #today .t-btn-red { background: #ef4444; color: #fff; border: none; border-radius: 10px; padding: 8px 16px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.15s; }
-    #today .t-btn-red:hover { background: #dc2626; }
+    #today .t-icon-btn:hover { background: rgba(255,255,255,0.12); color: var(--t-primary); }
+    #today .t-btn-red { background: var(--t-primary); color: #fff; border: none; border-radius: 10px; padding: 8px 16px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.15s; }
+    #today .t-btn-red:hover { filter: brightness(0.92); }
 
     #today .weather-popover { position: absolute; top: 48px; right: 20px; width: 230px; background: #1e2421; border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 14px; box-shadow: 0 12px 30px rgba(0,0,0,0.45); z-index: 50; display: none; }
     #today .weather-popover.open { display: block; }
@@ -3115,49 +3117,49 @@ body.motion-calm * {
     #today .t-cal-cell { padding: 7px 0; border-radius: 9px; cursor: pointer; position: relative; transition: 0.15s; }
     #today .t-cal-cell:hover { background: rgba(255,255,255,0.08); }
     #today .t-cal-cell.muted { opacity: 0.35; }
-    #today .t-cal-cell.selected { background: #ef4444; color: #fff; font-weight: 700; }
-    #today .t-cal-dot { width: 4px; height: 4px; border-radius: 50%; background: #ef4444; margin: 2px auto 0; }
+    #today .t-cal-cell.selected { background: var(--t-primary); color: #fff; font-weight: 700; }
+    #today .t-cal-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--t-primary); margin: 2px auto 0; }
     #today .t-cal-cell.selected .t-cal-dot { background: #fff; }
 
     #today .t-goal-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.03); margin-bottom: 8px; cursor: pointer; }
     #today .t-goal-row:hover { background: rgba(255,255,255,0.06); }
     #today .t-check { width: 18px; height: 18px; border-radius: 6px; border: 1.5px solid rgba(255,255,255,0.3); display: inline-flex; align-items: center; justify-content: center; margin-right: 10px; font-size: 11px; flex-shrink: 0; }
-    #today .t-goal-row.done .t-check { background: #ef4444; border-color: #ef4444; color: #fff; font-weight: bold; }
+    #today .t-goal-row.done .t-check { background: var(--t-primary); border-color: var(--t-primary); color: #fff; font-weight: bold; }
     #today .t-goal-row.done .t-goal-title { text-decoration: line-through; opacity: 0.6; }
     #today .t-prog-bar { height: 6px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 8px; }
-    #today .t-prog-fill { height: 100%; background: #ef4444; transition: width 0.25s ease; }
+    #today .t-prog-fill { height: 100%; background: var(--t-primary); transition: width 0.25s ease; }
 
     #today .t-habit-row { display: grid; grid-template-columns: 1fr repeat(7, 26px); align-items: center; gap: 6px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 13px; }
     #today .t-hdot { width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,0.07); margin: auto; cursor: pointer; position: relative; transition: 0.15s; border: 1px solid transparent; }
-    #today .t-hdot.active { background: #ef4444; }
+    #today .t-hdot.active { background: var(--t-primary); }
     #today .t-hdot.today-col { border-color: rgba(255,255,255,0.35); }
-    #today .t-plus-one { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 700; color: #ef4444; pointer-events: none; animation: floatUp 0.7s ease forwards; }
+    #today .t-plus-one { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 700; color: var(--t-primary); pointer-events: none; animation: floatUp 0.7s ease forwards; }
     @keyframes floatUp { 0% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -12px); } }
 
     #today .t-ring-wrap { position: relative; width: 148px; height: 148px; margin: 8px auto 14px; display: flex; align-items: center; justify-content: center; }
     #today .t-ring-wrap svg { position: absolute; inset: 0; transform: rotate(-90deg); }
     #today .t-pill-group { display: flex; gap: 6px; justify-content: center; margin-top: 12px; }
     #today .t-pill { padding: 6px 12px; border-radius: 99px; font-size: 12px; border: 1px solid rgba(255,255,255,0.1); background: transparent; color: inherit; cursor: pointer; }
-    #today .t-pill.active { background: #ef4444; color: #fff; font-weight: 600; border-color: transparent; }
+    #today .t-pill.active { background: var(--t-primary); color: #fff; font-weight: 600; border-color: transparent; }
 
     #today .t-plan-row { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 10px; cursor: pointer; font-size: 13px; transition: 0.15s; }
     #today .t-plan-row:hover { background: rgba(255,255,255,0.06); }
     #today .t-plan-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-    #today .t-now-badge { margin-left: auto; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    #today .t-now-badge { margin-left: auto; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: color-mix(in srgb, var(--t-primary) 20%, transparent); color: var(--t-primary); }
 
     #today .t-glasses { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin: 14px 0; }
     #today .t-glass { height: 34px; border-radius: 6px 6px 10px 10px; border: 1.5px solid rgba(255,255,255,0.22); cursor: pointer; position: relative; overflow: hidden; transition: 0.2s; }
-    #today .t-glass.filled { border-color: #38bdf8; background: rgba(56, 189, 248, 0.25); }
-    #today .t-glass.filled::after { content: ""; position: absolute; bottom: 0; left: 0; right: 0; height: 75%; background: linear-gradient(180deg, #38bdf8, #0284c7); }
+    #today .t-glass.filled { border-color: var(--t-secondary); background: color-mix(in srgb, var(--t-secondary) 25%, transparent); }
+    #today .t-glass.filled::after { content: ""; position: absolute; bottom: 0; left: 0; right: 0; height: 75%; background: var(--t-secondary); }
 
     .t-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); backdrop-filter: blur(4px); z-index: 950; display: none; align-items: center; justify-content: center; }
     .t-overlay.open { display: flex; }
     .t-modal { width: 420px; max-width: 92vw; background: #1c221f; border: 1px solid rgba(255,255,255,0.12); border-radius: 18px; padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); color: #fff; }
     .t-input { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05); color: #fff; font-size: 13px; margin-top: 6px; outline: none; }
-    .t-input:focus { border-color: #ef4444; }
+    .t-input:focus { border-color: var(--crestly-primary, var(--accent, #22c55e)); }
     .t-chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .t-chip { padding: 6px 11px; border-radius: 99px; font-size: 12px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color: inherit; cursor: pointer; }
-    .t-chip.active { background: #ef4444; color: #fff; font-weight: 600; border-color: transparent; }
+    .t-chip.active { background: var(--crestly-primary, var(--accent, #22c55e)); color: #fff; font-weight: 600; border-color: transparent; }
 
     .t-drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 900; display: none; justify-content: flex-end; }
     .t-drawer-backdrop.open { display: flex; }
@@ -3213,7 +3215,7 @@ body.motion-calm * {
         <div id="t-cal-grid" class="t-cal-grid"></div>
       </div>
       <div style="text-align:right; margin-top:12px;">
-        <a href="javascript:void(0)" onclick="tNavigate('planner')" style="font-size:12px; font-weight:600; color:#ef4444; text-decoration:none;">Open the planner →</a>
+        <a href="javascript:void(0)" onclick="tNavigate('planner')" style="font-size:12px; font-weight:600; color:var(--t-primary); text-decoration:none;">Open the planner →</a>
       </div>
     </div>
   </div>
@@ -3221,7 +3223,7 @@ body.motion-calm * {
   <div class="t-card" style="margin-bottom:18px;">
     <div id="t-quote-text" style="font-size:15px; font-weight:500; margin-bottom:4px;">“Well begun is half done.”</div>
     <div id="t-quote-author" style="font-size:12px; color:var(--text-secondary); margin-bottom:10px;">— Aristotle</div>
-    <button onclick="tNextQuote()" style="background:none; border:none; color:#ef4444; font-size:12px; font-weight:600; cursor:pointer; padding:0;">↻ Another one</button>
+    <button onclick="tNextQuote()" style="background:none; border:none; color:var(--t-primary); font-size:12px; font-weight:600; cursor:pointer; padding:0;">↻ Another one</button>
   </div>
 
   <div class="t-grid-2">
@@ -3264,7 +3266,7 @@ body.motion-calm * {
       <div class="t-ring-wrap">
         <svg width="148" height="148" viewBox="0 0 148 148">
           <circle cx="74" cy="74" r="66" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="6"></circle>
-          <circle id="t-ring-progress" cx="74" cy="74" r="66" fill="none" stroke="#ef4444" stroke-width="6" stroke-dasharray="414.69" stroke-dashoffset="0" stroke-linecap="round"></circle>
+          <circle id="t-ring-progress" cx="74" cy="74" r="66" fill="none" stroke="var(--t-primary)" stroke-width="6" stroke-dasharray="414.69" stroke-dashoffset="0" stroke-linecap="round"></circle>
         </svg>
         <div>
           <div id="t-focus-clock" style="font-size:30px; font-weight:700;">25:00</div>
@@ -3730,6 +3732,18 @@ body.motion-calm * {
         btn.classList.add("active");
       };
 
+            function syncAppearanceFromSettings() {
+        const todayEl = document.getElementById("today");
+        const hexInputs = Array.from(document.querySelectorAll("#settings input[type='color'], #settings input[type='text']"))
+          .filter(i => /^#[0-9a-f]{6}$/i.test(i.value.trim()));
+        if (hexInputs[0]) todayEl.style.setProperty("--t-primary", hexInputs[0].value.trim());
+        if (hexInputs[1]) todayEl.style.setProperty("--t-secondary", hexInputs[1].value.trim());
+        if (hexInputs[2]) todayEl.style.setProperty("--t-tint", hexInputs[2].value.trim());
+      }
+
+      document.getElementById("settings")?.addEventListener("click", () => setTimeout(syncAppearanceFromSettings, 30));
+      document.getElementById("settings")?.addEventListener("input", () => setTimeout(syncAppearanceFromSettings, 30));
+      syncAppearanceFromSettings();
       renderCalendar();
       renderGoals();
       renderHabits();
@@ -3737,6 +3751,8 @@ body.motion-calm * {
       renderPlan();
       renderWater();
     })();
+
+
   </script>
 </section>
 
