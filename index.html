@@ -1650,6 +1650,229 @@ body.glass-mode .card { background: rgba(22, 32, 28, 0.72); backdrop-filter: blu
   }
 }
 
+/* === PLANNER MODULE === */
+.pln-day-grid {
+  display: grid;
+  grid-template-columns: 1fr 310px;
+  gap: 18px;
+  align-items: start;
+}
+@media (max-width: 960px) {
+  .pln-day-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.pln-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.pln-date-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 8px 12px;
+  margin-bottom: 14px;
+}
+.pln-nav-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #fff;
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.pln-timeline {
+  position: relative;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.pln-hour-row {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  min-height: 54px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  position: relative;
+}
+.pln-hour-label {
+  font-size: 11px;
+  color: #8f9e95;
+  padding-top: 6px;
+}
+.pln-hour-slot {
+  padding: 4px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pln-block {
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  border-left: 4px solid #22c55e;
+  background: rgba(34, 197, 94, 0.14);
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+.pln-block:hover {
+  transform: translateY(-1px);
+  background: rgba(34, 197, 94, 0.22);
+}
+.pln-block.done {
+  opacity: 0.65;
+}
+.pln-block-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pln-nudge-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(0, 0, 0, 0.25);
+  color: #fff;
+  font-size: 11px;
+  cursor: pointer;
+}
+.pln-now-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0;
+  color: #22c55e;
+  font-size: 11px;
+  font-weight: 700;
+}
+.pln-now-line::before {
+  content: "";
+  flex: 1;
+  height: 2px;
+  background: #22c55e;
+  border-radius: 2px;
+}
+.pln-agenda-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.pln-agenda-row:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+.pln-agenda-time {
+  font-size: 12px;
+  color: #8f9e95;
+  width: 40px;
+  flex-shrink: 0;
+  padding-top: 2px;
+}
+.pln-now-pill {
+  background: #22c55e;
+  color: #0b1410;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+/* Week View */
+.pln-week-wrap {
+  overflow-x: auto;
+}
+.pln-week-grid {
+  display: grid;
+  grid-template-columns: 50px repeat(7, minmax(115px, 1fr));
+  min-width: 860px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.pln-wk-head {
+  padding: 10px 6px;
+  text-align: center;
+  font-size: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 1px solid rgba(255, 255, 255, 0.06);
+}
+.pln-wk-head.active-day {
+  background: rgba(34, 197, 94, 0.12);
+  color: #22c55e;
+  font-weight: 700;
+}
+.pln-wk-cell {
+  min-height: 62px;
+  padding: 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-left: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pln-wk-chip {
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 11px;
+  cursor: pointer;
+  border-left: 3px solid #22c55e;
+  background: rgba(34, 197, 94, 0.16);
+}
+
+/* Month View */
+.pln-month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.pln-mo-dayname {
+  text-align: center;
+  font-size: 11px;
+  color: #8f9e95;
+  padding-bottom: 6px;
+}
+.pln-mo-cell {
+  min-height: 86px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+}
+@media (max-width: 768px) {
+  .pln-mo-cell {
+    min-height: 64px;
+    padding: 4px;
+  }
+}
+.pln-mo-cell.today {
+  border-color: #22c55e;
+  background: rgba(34, 197, 94, 0.08);
+}
+.pln-mo-chip {
+  font-size: 10px;
+  padding: 2px 5px;
+  border-radius: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: rgba(34, 197, 94, 0.2);
+  color: #e8edea;
+}
 </style>
 </head>
 <body class="glass-mode has-wallpaper">
@@ -2605,27 +2828,185 @@ body.glass-mode .card { background: rgba(22, 32, 28, 0.72); backdrop-filter: blu
 
   <!-- PLANNER -->
   <section id="planner" class="section">
-    <div class="page-header">
+  <div class="hab-header-row">
+    <div>
+      <h1 style="margin:0 0 4px;">Planner</h1>
+      <p style="margin:0; color:var(--text-secondary, #9aa59f); font-size:0.9rem;">Give each hour a job — and leave a few empty on purpose.</p>
+    </div>
+    <button class="goals-btn-primary" onclick="openPlanBlockModal()">+ Plan a block</button>
+  </div>
+
+  <!-- Sub-tabs: Day | Week | Month -->
+  <div class="hab-subtabs">
+    <button class="hab-subtab active" data-pln-tab="day" onclick="switchPlannerView('day', this)">Day</button>
+    <button class="hab-subtab" data-pln-tab="week" onclick="switchPlannerView('week', this)">Week</button>
+    <button class="hab-subtab" data-pln-tab="month" onclick="switchPlannerView('month', this)">Month</button>
+  </div>
+
+  <!-- VIEW 1: DAY -->
+  <div id="plnViewDay" class="pln-day-grid">
+    <div class="goals-card">
+      <div class="pln-card-top">
+        <div class="goals-card-label" style="margin:0;">TIME GRID</div>
+        <button class="focus-mode-pill" onclick="openPlanBlockModal()">+ Block</button>
+      </div>
+
+      <div class="pln-date-nav">
+        <button class="pln-nav-btn" onclick="shiftPlannerDay(-1)">‹</button>
+        <strong style="font-size:14px;" id="plnDayHeading">Tuesday, 24 November 2026</strong>
+        <div style="display:flex; gap:6px;">
+          <button class="pln-nav-btn" onclick="shiftPlannerDay(1)">›</button>
+          <button class="pln-nav-btn" onclick="resetPlannerDay()">Today</button>
+        </div>
+      </div>
+
+      <div class="pln-timeline" id="plnDayTimeline"></div>
+      <div style="margin-top:12px; font-size:12px; color:#8f9e95;">Use ↑ / ↓ arrows to move a block by 1 hour, or click a block to edit.</div>
+    </div>
+
+    <div class="goals-left-stack">
+      <div class="goals-card">
+        <div class="goals-card-label" style="margin-bottom:4px;">THE DAY</div>
+        <div style="font-size:12px; color:#9ba8a0; margin-bottom:12px;" id="plnDaySummaryMeta">8 blocks · 10.5 h planned · 1 done</div>
+        <div id="plnAgendaList"></div>
+      </div>
+
+      <div class="goals-card">
+        <div class="goals-card-label" style="margin-bottom:10px;">EVENTS</div>
+        <div style="display:flex; justify-content:space-between; font-size:13px;">
+          <span><span class="area-dot" style="background:#22c55e;"></span>17:00</span>
+          <span style="color:#cfd8d3;">Leg day</span>
+        </div>
+      </div>
+
+      <div class="goals-card">
+        <div class="goals-card-label" style="margin-bottom:12px;">BY AREA</div>
+        <div id="plnByAreaList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 2: WEEK -->
+  <div id="plnViewWeek" style="display:none;">
+    <div class="goals-card">
+      <div class="pln-card-top">
+        <div class="goals-card-label" style="margin:0;">THE WEEK</div>
+        <button class="focus-mode-pill" onclick="openPlanBlockModal()">+ Block</button>
+      </div>
+      <div class="pln-date-nav">
+        <button class="pln-nav-btn" onclick="shiftPlannerDay(-7)">‹</button>
+        <strong style="font-size:14px;" id="plnWeekHeading">Week of Mon 23 Nov</strong>
+        <div style="display:flex; gap:6px;">
+          <button class="pln-nav-btn" onclick="shiftPlannerDay(7)">›</button>
+          <button class="pln-nav-btn" onclick="resetPlannerDay()">Today</button>
+        </div>
+      </div>
+      <div class="pln-week-wrap">
+        <div class="pln-week-grid" id="plnWeekGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 3: MONTH -->
+  <div id="plnViewMonth" style="display:none;">
+    <div class="goals-card">
+      <div class="pln-card-top">
+        <div class="goals-card-label" style="margin:0;">THE MONTH</div>
+        <button class="focus-mode-pill" onclick="openPlanBlockModal()">+ Block</button>
+      </div>
+      <div class="pln-date-nav">
+        <button class="pln-nav-btn" onclick="shiftPlannerMonth(-1)">‹</button>
+        <strong style="font-size:14px;" id="plnMonthHeading">NOVEMBER 2026</strong>
+        <div style="display:flex; gap:6px;">
+          <button class="pln-nav-btn" onclick="shiftPlannerMonth(1)">›</button>
+          <button class="pln-nav-btn" onclick="resetPlannerDay()">Today</button>
+        </div>
+      </div>
+      <div class="pln-month-grid" id="plnMonthGrid"></div>
+    </div>
+  </div>
+
+  <!-- Block Detail Drawer -->
+  <div class="hab-drawer-backdrop" id="plnDrawerBackdrop" onclick="if(event.target===this) closePlnDrawer()">
+    <div class="hab-drawer">
       <div>
-        <h2>Planner</h2>
-        <p>Give each hour a job &mdash; and leave a few empty on purpose.</p>
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:18px;">
+          <div>
+            <h2 style="margin:0 0 4px;" id="plnDrawerTitle">Block</h2>
+            <div style="font-size:13px; color:#9ba8a0;" id="plnDrawerTime">09:00–10:00</div>
+          </div>
+          <button onclick="closePlnDrawer()" style="background:none; border:none; color:#9ba8a0; font-size:18px; cursor:pointer;">✕</button>
+        </div>
+
+        <div class="goals-card" style="padding:14px; margin-bottom:18px;">
+          <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.06); font-size:13px;">
+            <span style="color:#9ba8a0;">When</span><strong id="plnDrawerWhen">Tue 24 Nov · 09:00–10:00</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.06); font-size:13px;">
+            <span style="color:#9ba8a0;">Length</span><strong id="plnDrawerLen">60 min</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.06); font-size:13px;">
+            <span style="color:#9ba8a0;">Area</span><strong id="plnDrawerArea">Work</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; padding:8px 0; font-size:13px;">
+            <span style="color:#9ba8a0;">Status</span><strong id="plnDrawerStatus">Planned</strong>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="milestone-btn" id="plnDrawerEditBtn">✎ Edit</button>
+          <button type="button" class="milestone-btn" id="plnDrawerRemoveBtn" style="color:#f87171;">🗑 Remove</button>
+          <button type="button" class="goals-btn-primary" id="plnDrawerToggleDoneBtn">✓ Mark done</button>
+        </div>
       </div>
     </div>
-    <div class="card" style="margin-bottom:18px;">
-      <div class="card-title">Plan a Time Block</div>
-      <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <input type="time" id="block-start" value="09:00">
-        <input type="time" id="block-end" value="10:30">
-        <input type="text" id="block-title" placeholder="Block title (e.g. Deep work)" style="flex:1; min-width:180px;">
-        <select id="block-area"></select>
-        <button class="btn" onclick="addBlock()">+ Plan Block</button>
+  </div>
+
+  <!-- Plan a Block Modal -->
+  <div class="goal-modal-backdrop" id="plnModalBackdrop" onclick="if(event.target===this) closePlanBlockModal()">
+    <div class="goal-modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <div>
+          <h3 style="margin:0; font-size:18px;" id="plnModalHeading">Plan a block</h3>
+          <div style="font-size:12px; color:#9ba8a0; margin-top:2px;" id="plnModalSub">Tuesday, 24 November 2026</div>
+        </div>
+        <button type="button" onclick="closePlanBlockModal()" style="background:none; border:none; color:#9ba8a0; font-size:18px; cursor:pointer;">✕</button>
+      </div>
+
+      <div class="goal-field">
+        <label>Title</label>
+        <input type="text" id="pbTitleInput" class="goal-input" placeholder="e.g. Deep work">
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;" class="goal-field">
+        <div>
+          <label>Starts</label>
+          <input type="time" id="pbStartInput" class="goal-input" value="10:00">
+        </div>
+        <div>
+          <label>Ends</label>
+          <input type="time" id="pbEndInput" class="goal-input" value="11:00">
+        </div>
+      </div>
+
+      <div class="goal-field">
+        <label>Area</label>
+        <div class="area-pills" id="pbAreaPills">
+          <button type="button" class="area-pill active" data-area="Work" onclick="selectPbArea('Work', this)"><span class="area-dot" style="background:#34d399; margin-right:0;"></span>Work</button>
+          <button type="button" class="area-pill" data-area="Health" onclick="selectPbArea('Health', this)"><span class="area-dot" style="background:#f59e0b; margin-right:0;"></span>Health</button>
+          <button type="button" class="area-pill" data-area="Mind" onclick="selectPbArea('Mind', this)"><span class="area-dot" style="background:#a78bfa; margin-right:0;"></span>Mind</button>
+          <button type="button" class="area-pill" data-area="Learning" onclick="selectPbArea('Learning', this)"><span class="area-dot" style="background:#38bdf8; margin-right:0;"></span>Learning</button>
+          <button type="button" class="area-pill" data-area="Home" onclick="selectPbArea('Home', this)"><span class="area-dot" style="background:#f472b6; margin-right:0;"></span>Home</button>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:18px;">
+        <button type="button" onclick="closePlanBlockModal()" class="milestone-btn">Cancel</button>
+        <button type="button" onclick="submitPlanBlockModal()" class="goals-btn-primary" id="pbSubmitBtn">Add to plan</button>
       </div>
     </div>
-    <div class="card">
-      <div class="card-title">Today's Schedule</div>
-      <div id="planner-blocks"></div>
-    </div>
-  </section>
+  </div>
+</section>
 
   <!-- WELLNESS -->
   <section id="wellness" class="section">
@@ -4097,6 +4478,337 @@ function submitAddGoalModal() {
   };
 
   renderHabitsModule();
+})();
+</script>
+
+<script>
+(function () {
+  const PLN_KEY = 'crestly_planner_blocks_v1';
+  const AREA_COLORS = {
+    Work: '#34d399',
+    Health: '#f59e0b',
+    Mind: '#a78bfa',
+    Learning: '#38bdf8',
+    Home: '#f472b6'
+  };
+
+  let plnBlocks = JSON.parse(localStorage.getItem(PLN_KEY)) || [
+    { id: 1, dayOffset: 0, start: '06:00', end: '06:50', title: 'Morning routine', area: 'Health', done: true },
+    { id: 2, dayOffset: 0, start: '07:00', end: '07:40', title: 'Planning & review', area: 'Mind', done: false },
+    { id: 3, dayOffset: 0, start: '09:00', end: '11:00', title: 'Deep work: onboarding', area: 'Work', done: false, isNow: true },
+    { id: 4, dayOffset: 0, start: '12:00', end: '13:00', title: 'Lunch walk', area: 'Health', done: false },
+    { id: 5, dayOffset: 0, start: '13:00', end: '16:30', title: 'Project work', area: 'Work', done: false },
+    { id: 6, dayOffset: 0, start: '17:00', end: '18:00', title: 'Exercise: legs', area: 'Health', done: false },
+    { id: 7, dayOffset: 0, start: '19:00', end: '20:00', title: 'Reading time', area: 'Learning', done: false },
+    { id: 8, dayOffset: 0, start: '21:00', end: '21:30', title: 'Reflect & plan', area: 'Mind', done: false },
+    { id: 9, dayOffset: -1, start: '09:00', end: '11:00', title: 'Client workshop', area: 'Work', done: true },
+    { id: 10, dayOffset: -1, start: '14:00', end: '15:00', title: 'German class', area: 'Learning', done: true },
+    { id: 11, dayOffset: 1, start: '06:30', end: '07:00', title: 'Morning routine', area: 'Health', done: false },
+    { id: 12, dayOffset: 1, start: '09:00', end: '11:30', title: 'Deep work: onboarding', area: 'Work', done: false },
+    { id: 13, dayOffset: 2, start: '09:00', end: '11:00', title: 'Deep work: case study', area: 'Work', done: false },
+    { id: 14, dayOffset: 3, start: '08:30', end: '09:30', title: 'Team stand-up', area: 'Work', done: false },
+    { id: 15, dayOffset: 3, start: '10:00', end: '11:30', title: 'Design review', area: 'Work', done: false },
+    { id: 16, dayOffset: 4, start: '09:00', end: '12:00', title: 'Deep work: onboarding', area: 'Work', done: false },
+    { id: 17, dayOffset: 5, start: '08:00', end: '12:00', title: 'Hike Patscherkofel', area: 'Health', done: false },
+    { id: 18, dayOffset: 6, start: '10:00', end: '11:00', title: 'Weekly review', area: 'Mind', done: false }
+  ];
+
+  let plnView = 'day';
+  let dayShift = 0;
+  let pbArea = 'Work';
+  let editingBlockId = null;
+
+  function savePln() {
+    localStorage.setItem(PLN_KEY, JSON.stringify(plnBlocks));
+  }
+
+  function minsBetween(start, end) {
+    const [sh, sm] = start.split(':').map(Number);
+    const [eh, em] = end.split(':').map(Number);
+    return Math.max(15, (eh * 60 + em) - (sh * 60 + sm));
+  }
+
+  function formatDateLabel(offset) {
+    const d = new Date();
+    d.setDate(d.getDate() + offset);
+    return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  window.switchPlannerView = function (view, btn) {
+    plnView = view;
+    document.querySelectorAll('[data-pln-tab]').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    document.getElementById('plnViewDay').style.display = view === 'day' ? 'grid' : 'none';
+    document.getElementById('plnViewWeek').style.display = view === 'week' ? 'block' : 'none';
+    document.getElementById('plnViewMonth').style.display = view === 'month' ? 'block' : 'none';
+    renderPlannerModule();
+  };
+
+  window.shiftPlannerDay = function (delta) {
+    dayShift += delta;
+    renderPlannerModule();
+  };
+
+  window.shiftPlannerMonth = function (delta) {
+    dayShift += delta * 30;
+    renderPlannerModule();
+  };
+
+  window.resetPlannerDay = function () {
+    dayShift = 0;
+    renderPlannerModule();
+  };
+
+  window.nudgePlannerBlock = function (id, deltaHours, e) {
+    if (e) e.stopPropagation();
+    const b = plnBlocks.find(x => x.id === id);
+    if (!b) return;
+    const [sh, sm] = b.start.split(':').map(Number);
+    const [eh, em] = b.end.split(':').map(Number);
+    const newSh = Math.min(22, Math.max(5, sh + deltaHours));
+    const diff = newSh - sh;
+    const newEh = Math.min(23, Math.max(6, eh + diff));
+    b.start = `${String(newSh).padStart(2, '0')}:${String(sm).padStart(2, '0')}`;
+    b.end = `${String(newEh).padStart(2, '0')}:${String(em).padStart(2, '0')}`;
+    savePln();
+    renderPlannerModule();
+  };
+  window.openPlnDrawer = function (id) {
+    const b = plnBlocks.find(x => x.id === id);
+    if (!b) return;
+    const mins = minsBetween(b.start, b.end);
+    document.getElementById('plnDrawerTitle').textContent = b.title;
+    document.getElementById('plnDrawerTime').textContent = `${b.start}–${b.end}`;
+    document.getElementById('plnDrawerWhen').textContent = `${formatDateLabel(b.dayOffset).split(',')[0]} · ${b.start}–${b.end}`;
+    document.getElementById('plnDrawerLen').textContent = `${mins} min`;
+    document.getElementById('plnDrawerArea').innerHTML = `<span class="area-dot" style="background:${AREA_COLORS[b.area] || '#22c55e'};"></span>${b.area}`;
+    document.getElementById('plnDrawerStatus').textContent = b.done ? 'Done' : 'Planned';
+
+    const toggleBtn = document.getElementById('plnDrawerToggleDoneBtn');
+    toggleBtn.textContent = b.done ? '↺ Mark not done' : '✓ Mark done';
+    toggleBtn.onclick = () => {
+      b.done = !b.done;
+      savePln();
+      openPlnDrawer(id);
+      renderPlannerModule();
+    };
+
+    document.getElementById('plnDrawerRemoveBtn').onclick = () => {
+      plnBlocks = plnBlocks.filter(x => x.id !== id);
+      savePln();
+      closePlnDrawer();
+      renderPlannerModule();
+    };
+
+    document.getElementById('plnDrawerEditBtn').onclick = () => {
+      closePlnDrawer();
+      openPlanBlockModal(b);
+    };
+
+    document.getElementById('plnDrawerBackdrop').classList.add('open');
+  };
+
+  window.closePlnDrawer = function () {
+    document.getElementById('plnDrawerBackdrop').classList.remove('open');
+  };
+
+  window.openPlanBlockModal = function (existingBlock) {
+    editingBlockId = existingBlock ? existingBlock.id : null;
+    document.getElementById('plnModalHeading').textContent = existingBlock ? 'Edit block' : 'Plan a block';
+    document.getElementById('pbSubmitBtn').textContent = existingBlock ? 'Save changes' : 'Add to plan';
+    document.getElementById('plnModalSub').textContent = formatDateLabel(dayShift);
+    document.getElementById('pbTitleInput').value = existingBlock ? existingBlock.title : '';
+    document.getElementById('pbStartInput').value = existingBlock ? existingBlock.start : '10:00';
+    document.getElementById('pbEndInput').value = existingBlock ? existingBlock.end : '11:00';
+    const areaToSelect = existingBlock ? existingBlock.area : 'Work';
+    const btn = document.querySelector(`#pbAreaPills .area-pill[data-area="${areaToSelect}"]`);
+    selectPbArea(areaToSelect, btn);
+    document.getElementById('plnModalBackdrop').classList.add('open');
+    setTimeout(() => document.getElementById('pbTitleInput').focus(), 50);
+  };
+
+  window.closePlanBlockModal = function () {
+    document.getElementById('plnModalBackdrop').classList.remove('open');
+  };
+
+  window.selectPbArea = function (area, btn) {
+    pbArea = area;
+    document.querySelectorAll('#pbAreaPills .area-pill').forEach(p => p.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+  };
+
+  window.submitPlanBlockModal = function () {
+    const title = document.getElementById('pbTitleInput').value.trim();
+    if (!title) {
+      document.getElementById('pbTitleInput').focus();
+      return;
+    }
+    const start = document.getElementById('pbStartInput').value || '10:00';
+    const end = document.getElementById('pbEndInput').value || '11:00';
+
+    if (editingBlockId) {
+      const b = plnBlocks.find(x => x.id === editingBlockId);
+      if (b) {
+        b.title = title;
+        b.start = start;
+        b.end = end;
+        b.area = pbArea;
+      }
+    } else {
+      plnBlocks.push({
+        id: Date.now(),
+        dayOffset: dayShift,
+        start,
+        end,
+        title,
+        area: pbArea,
+        done: false
+      });
+    }
+    savePln();
+    closePlanBlockModal();
+    renderPlannerModule();
+  };
+
+  window.renderPlannerModule = function () {
+    const dateStr = formatDateLabel(dayShift);
+    document.getElementById('plnDayHeading').textContent = dateStr;
+
+    const dayItems = plnBlocks
+      .filter(b => b.dayOffset === dayShift)
+      .sort((a, b) => a.start.localeCompare(b.start));
+
+    const totalMins = dayItems.reduce((sum, b) => sum + minsBetween(b.start, b.end), 0);
+    const doneCount = dayItems.filter(b => b.done).length;
+    document.getElementById('plnDaySummaryMeta').textContent =
+      `${dayItems.length} blocks · ${(totalMins / 60).toFixed(1).replace('.0', '')} h planned · ${doneCount} done`;
+
+    // Render 05:00 to 23:00 timeline
+    const tl = document.getElementById('plnDayTimeline');
+    let tlHtml = '';
+    for (let h = 5; h <= 23; h++) {
+      const hh = String(h).padStart(2, '0');
+      const slotBlocks = dayItems.filter(b => parseInt(b.start.split(':')[0], 10) === h);
+      tlHtml += `
+        <div class="pln-hour-row">
+          <div class="pln-hour-label">${hh}:00</div>
+          <div class="pln-hour-slot">
+            ${h === 10 && dayShift === 0 ? `<div class="pln-now-line">10:24</div>` : ''}
+            ${slotBlocks.map(b => {
+              const color = AREA_COLORS[b.area] || '#22c55e';
+              return `
+                <div class="pln-block ${b.done ? 'done' : ''}" style="border-left-color:${color}; background:${color}22;" onclick="openPlnDrawer(${b.id})">
+                  <div>
+                    <div style="font-weight:700; font-size:13px; color:#fff;">${b.title}</div>
+                    <div style="font-size:11px; color:#cfd8d3;">${b.start}–${b.end}</div>
+                  </div>
+                  <div class="pln-block-actions">
+                    <button class="pln-nudge-btn" title="Move 1h earlier" onclick="nudgePlannerBlock(${b.id}, -1, event)">↑</button>
+                    <button class="pln-nudge-btn" title="Move 1h later" onclick="nudgePlannerBlock(${b.id}, 1, event)">↓</button>
+                    ${b.done ? '<span style="color:#22c55e; font-weight:700;">✓</span>' : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+    tl.innerHTML = tlHtml;
+
+    // Right sidebar: THE DAY agenda
+    document.getElementById('plnAgendaList').innerHTML = dayItems.map(b => {
+      const color = AREA_COLORS[b.area] || '#22c55e';
+      const mins = minsBetween(b.start, b.end);
+      return `
+        <div class="pln-agenda-row" onclick="openPlnDrawer(${b.id})">
+          <div class="pln-agenda-time">${b.start}</div>
+          <div style="flex:1; min-width:0;">
+            <div style="font-size:13px; font-weight:600; color:#fff;">
+              <span class="area-dot" style="background:${color};"></span>${b.title}
+            </div>
+            <div style="font-size:11px; color:#8f9e95;">${b.start}–${b.end} · ${mins} min</div>
+          </div>
+          ${b.isNow && dayShift === 0 ? `<span class="pln-now-pill">Now</span>` : ''}
+        </div>
+      `;
+    }).join('') || `<p style="font-size:12px; color:#8f9e95;">No blocks planned for this day.</p>`;
+
+    // Right sidebar: BY AREA
+    const byAreaEl = document.getElementById('plnByAreaList');
+    byAreaEl.innerHTML = Object.keys(AREA_COLORS).map(area => {
+      const areaMins = dayItems.filter(b => b.area === area).reduce((s, b) => s + minsBetween(b.start, b.end), 0);
+      if (!areaMins) return '';
+      return `
+        <div style="display:flex; justify-content:space-between; font-size:13px; padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.05);">
+          <span><span class="area-dot" style="background:${AREA_COLORS[area]};"></span>${area}</span>
+          <strong style="color:#cfd8d3;">${(areaMins / 60).toFixed(1).replace('.0', '')} h</strong>
+        </div>
+      `;
+    }).join('') || `<p style="font-size:12px; color:#8f9e95;">—</p>`;
+
+    // Week View
+    const wkGrid = document.getElementById('plnWeekGrid');
+    const dayNames = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+    const baseDate = new Date();
+    baseDate.setDate(baseDate.getDate() + dayShift);
+    const mondayOffset = -((baseDate.getDay() + 6) % 7);
+    const monDate = new Date(baseDate);
+    monDate.setDate(baseDate.getDate() + mondayOffset);
+    document.getElementById('plnWeekHeading').textContent = `Week of Mon ${monDate.getDate()} ${monDate.toLocaleDateString('en-GB', { month: 'short' })}`;
+
+    let wkHtml = `<div class="pln-wk-head"></div>`;
+    for (let d = 0; d < 7; d++) {
+      const colDate = new Date(monDate);
+      colDate.setDate(monDate.getDate() + d);
+      const isToday = colDate.toDateString() === new Date().toDateString();
+      wkHtml += `<div class="pln-wk-head ${isToday ? 'active-day' : ''}">${dayNames[d]}<br>${colDate.getDate()}</div>`;
+    }
+    for (let h = 6; h <= 21; h += 2) {
+      wkHtml += `<div class="pln-hour-label" style="padding:6px 4px;">${String(h).padStart(2, '0')}:00</div>`;
+      for (let d = 0; d < 7; d++) {
+        const relOffset = dayShift + mondayOffset + d;
+        const cellBlocks = plnBlocks.filter(b => b.dayOffset === relOffset && Math.abs(parseInt(b.start.split(':')[0], 10) - h) <= 1);
+        wkHtml += `<div class="pln-wk-cell">
+          ${cellBlocks.map(b => {
+            const c = AREA_COLORS[b.area] || '#22c55e';
+            return `<div class="pln-wk-chip" style="border-left-color:${c}; background:${c}22;" onclick="openPlnDrawer(${b.id})">
+              <strong>${b.title}</strong><br><span style="color:#9ba8a0;">${b.start}</span>
+            </div>`;
+          }).join('')}
+        </div>`;
+      }
+    }
+    wkGrid.innerHTML = wkHtml;
+
+    // Month View
+    const moGrid = document.getElementById('plnMonthGrid');
+    const year = baseDate.getFullYear();
+    const month = baseDate.getMonth();
+    document.getElementById('plnMonthHeading').textContent = `${baseDate.toLocaleDateString('en-GB', { month: 'long' }).toUpperCase()} ${year}`;
+    const firstDay = (new Date(year, month, 1).getDay() + 6) % 7;
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    let moHtml = dayNames.map(n => `<div class="pln-mo-dayname">${n}</div>`).join('');
+    for (let i = 0; i < firstDay; i++) {
+      moHtml += `<div class="pln-mo-cell" style="opacity:0.35;"></div>`;
+    }
+    for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
+      const cellDate = new Date(year, month, dayNum);
+      const diffDays = Math.round((cellDate.setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 86400000);
+      const cellItems = plnBlocks.filter(b => b.dayOffset === diffDays);
+      moHtml += `
+        <div class="pln-mo-cell ${diffDays === 0 ? 'today' : ''}" onclick="dayShift=${diffDays}; switchPlannerView('day', document.querySelector('[data-pln-tab=day]'))">
+          <div style="font-size:12px; font-weight:700;">${dayNum}</div>
+          ${cellItems.slice(0, 2).map(b => `<div class="pln-mo-chip" style="background:${AREA_COLORS[b.area]}33;">${b.start} ${b.title}</div>`).join('')}
+          ${cellItems.length > 2 ? `<div style="font-size:10px; color:#9ba8a0;">+${cellItems.length - 2} more</div>` : ''}
+        </div>
+      `;
+    }
+    moGrid.innerHTML = moHtml;
+  };
+
+  renderPlannerModule();
 })();
 </script>
 </body>
