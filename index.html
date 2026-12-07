@@ -966,6 +966,11 @@ body.glass-mode .card { background: rgba(22, 32, 28, 0.72); backdrop-filter: blu
 
 /* Sticky Top Header Bar on Scroll */
 .topbar, header.topbar, .main-topbar {
+  /* Show topbar ONLY when Today section is active */
+.main:not(:has(#today.active)) .topbar,
+body.not-today .topbar {
+  display: none !important;
+}
   position: sticky;
   top: 0;
   z-index: 50;
@@ -8073,6 +8078,15 @@ function submitAddGoalModal() {
 
     syncTopbarThemeIcon();
     renderReminders();
+        const todaySection = document.getElementById("today");
+    function syncTopbarVisibility() {
+      if (!todaySection) return;
+      document.body.classList.toggle("not-today", !todaySection.classList.contains("active"));
+    }
+    syncTopbarVisibility();
+    if (todaySection) {
+      new MutationObserver(syncTopbarVisibility).observe(todaySection, { attributes: true, attributeFilter: ["class"] });
+    }
   })();
 </script>
 </body>
