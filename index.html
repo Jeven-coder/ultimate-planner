@@ -3501,6 +3501,80 @@ body.glass-mode .card { background: rgba(22, 32, 28, 0.72); backdrop-filter: blu
     </div>
   </div>
 </section>
+
+<!-- INSIGHTS -->
+<section id="insights" class="section">
+  <div class="hab-header-row">
+    <div>
+      <h1 style="margin:0 0 4px;">Insights</h1>
+      <p style="margin:0; color:var(--text-secondary, #9aa59f); font-size:0.9rem;">How the days added up — so next week can be a little better.</p>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      <div class="area-pills" style="margin:0;">
+        <button type="button" class="area-pill active" data-ins-days="7" onclick="setInsightsRange(7, this)">7 days</button>
+        <button type="button" class="area-pill" data-ins-days="14" onclick="setInsightsRange(14, this)">14 days</button>
+        <button type="button" class="area-pill" data-ins-days="28" onclick="setInsightsRange(28, this)">28 days</button>
+      </div>
+      <button type="button" class="milestone-btn" onclick="exportInsightsCsv()">⬇ Export</button>
+    </div>
+  </div>
+
+  <!-- 4 KPI Cards -->
+  <div class="ins-kpi-grid">
+    <div class="ins-kpi-card">
+      <div class="ins-kpi-top">⏱ Focus</div>
+      <div class="ins-kpi-val" id="insFocusVal">5h 25m</div>
+      <div class="ins-kpi-delta" id="insFocusDelta">↗ +19% vs the 7 days before</div>
+    </div>
+    <div class="ins-kpi-card">
+      <div class="ins-kpi-top">✓ Habits kept</div>
+      <div class="ins-kpi-val" id="insHabitsVal">88%</div>
+      <div class="ins-kpi-delta" id="insHabitsDelta">↗ +12% vs before</div>
+    </div>
+    <div class="ins-kpi-card">
+      <div class="ins-kpi-top">🎯 Weekly goals</div>
+      <div class="ins-kpi-val" id="insGoalsVal">5 of 5</div>
+      <div class="ins-kpi-delta" style="color:#9ba8a0;" id="insGoalsDelta">6 of 6 done today</div>
+    </div>
+    <div class="ins-kpi-card">
+      <div class="ins-kpi-top">🌙 Sleep</div>
+      <div class="ins-kpi-val" id="insSleepVal">7.4 h</div>
+      <div class="ins-kpi-delta" id="insSleepDelta">↗ +2.0 h a night on average</div>
+    </div>
+  </div>
+
+  <!-- Narrative Summary Banner -->
+  <div class="ins-summary-banner" id="insNarrativeBanner">
+    In the last 7 days you focused for <strong>5h 25m</strong>, mostly on <strong>work</strong>; your best day was <strong>Thu 19 Nov</strong> with 1h 40m. You kept <strong>88%</strong> of your habits and slept <strong>7.4 h</strong> a night.
+  </div>
+
+  <!-- Middle Row: Focus Per Day & Focus By Area -->
+  <div class="ins-mid-grid">
+    <div class="goals-card">
+      <div class="goals-card-label" style="margin-bottom:6px;">FOCUS PER DAY</div>
+      <div class="ins-bars-box" id="insFocusBarsBox"></div>
+    </div>
+
+    <div class="goals-card" style="display:flex; flex-direction:column; justify-content:space-between;">
+      <div>
+        <div class="goals-card-label" style="margin-bottom:14px;">FOCUS BY AREA</div>
+        <div id="insFocusAreasList"></div>
+      </div>
+      <div style="margin-top:12px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.06);">
+        <button type="button" onclick="document.querySelector('[data-tab=focus]').click()"
+                style="background:none; border:none; color:#9ba8a0; font-size:12px; cursor:pointer; padding:0;">
+          Every session →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Row: Habits Kept Per Day Dual Comparison Line Chart -->
+  <div class="goals-card">
+    <div class="goals-card-label" style="margin-bottom:8px;">HABITS KEPT PER DAY</div>
+    <div id="insHabitsCompareWrap"></div>
+  </div>
+</section>
 </main>
 
 <script>
