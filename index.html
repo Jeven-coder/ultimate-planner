@@ -3169,6 +3169,20 @@ body.motion-calm * {
 
  <section id="today" class="section active">
     <style>
+      /* Circular View Transition Wipe for Theme Toggle */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
       /* Solid Notification Dropdown (Dark & Light Mode) */
 .notif-dropdown,
 #topbarNotifDropdown {
@@ -8122,23 +8136,60 @@ window.getPlannerOffsets = function () {
         themeIcon.innerHTML = '<circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>';
       }
     }
-
-    themeBtn?.addEventListener("click", () => {
-      const targetLabel = isCurrentlyLight() ? "dark" : "light";
-      const realBtn = findSettingsThemeBtn(targetLabel);
-
-      if (realBtn) {
-        realBtn.click();
-      } else if (typeof applyThemeMode === "function") {
-        applyThemeMode(targetLabel);
-      } else {
-        document.body.classList.toggle("light", targetLabel === "light");
-        document.body.classList.toggle("theme-light", targetLabel === "light");
-        document.documentElement.setAttribute("data-theme", targetLabel);
-        localStorage.setItem("crestly-theme", targetLabel);
+    function runThemeCircleTransition(event, applyChange) {
+      if (!document.startViewTransition) {
+        applyChange();
+        return;
       }
+      const btn = (event && (event.currentTarget || event.target)) || themeBtn;
+      const rect = btn.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      const endRadius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      );
 
-      setTimeout(syncTopbarThemeIcon, 50);
+      const transition = document.startViewTransition(() => {
+        applyChange();
+      });
+
+      transition.ready.then(() => {
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${endRadius}px at ${x}px ${y}px)`
+            ]
+          },
+          {
+            duration: 550,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            pseudoElement: "::view-transition-new(root)"
+          }
+        );
+      });
+    }
+
+        themeBtn?.addEventListener("click", (e) => {
+      runThemeCircleTransition(e, () => {
+        const targetLabel = isCurrentlyLight() ? "dark" : "light";
+        const realBtn = findSettingsThemeBtn(targetLabel);
+
+        if (realBtn) {
+          realBtn.click();
+        } else if (typeof applyThemeMode === "function") {
+          applyThemeMode(targetLabel);
+        } else {
+          document.body.classList.toggle("light", targetLabel === "light");
+          document.body.classList.toggle("theme-light", targetLabel === "light");
+          document.documentElement.setAttribute("data-theme", targetLabel);
+          localStorage.setItem("crestly-theme", targetLabel);
+        }
+
+        syncTopbarThemeIcon();
+        setTimeout(syncTopbarThemeIcon, 50);
+      });
     });
 
     document.addEventListener("click", () => setTimeout(syncTopbarThemeIcon, 50));
