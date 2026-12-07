@@ -182,6 +182,360 @@ body.glass-mode .card { background: rgba(22, 32, 28, 0.72); backdrop-filter: blu
     .sidebar { width: 100%; }
     .grid-2, .grid-3, .grid-today { grid-template-columns: 1fr; }
   }
+  /* === FOCUS MODULE STYLES === */
+.focus-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.focus-subtabs {
+  display: inline-flex;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--card-bg, rgba(255, 255, 255, 0.05));
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+  margin-bottom: 20px;
+}
+
+.focus-subtab-btn {
+  padding: 7px 18px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary, #9aa59f);
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.focus-subtab-btn.active {
+  background: var(--accent, #34d37d);
+  color: #0b140f;
+  font-weight: 600;
+}
+
+.focus-timer-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+}
+
+@media (max-width: 860px) {
+  .focus-timer-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.focus-card {
+  background: var(--card-bg, rgba(255, 255, 255, 0.05));
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+  border-radius: 18px;
+  padding: 20px;
+  backdrop-filter: blur(12px);
+}
+
+.focus-card-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary, #9aa59f);
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+/* Circular Timer Ring */
+.pomodoro-ring-wrap {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  margin: 14px auto 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pomodoro-ring-wrap svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+
+.pomodoro-ring-bg {
+  fill: none;
+  stroke: rgba(128, 128, 128, 0.2);
+  stroke-width: 8;
+}
+
+.pomodoro-ring-progress {
+  fill: none;
+  stroke: var(--accent, #34d37d);
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-dasharray: 603;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.5s linear;
+}
+
+.pomodoro-time-center {
+  text-align: center;
+  z-index: 1;
+}
+
+.pomodoro-digits {
+  font-size: 2.7rem;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.pomodoro-sublabel {
+  font-size: 0.82rem;
+  color: var(--text-secondary, #9aa59f);
+  margin-top: 4px;
+}
+
+.focus-controls-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.focus-start-btn {
+  padding: 11px 32px;
+  border-radius: 999px;
+  border: none;
+  background: var(--accent, #34d37d);
+  color: #0b140f;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.focus-reset-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.14));
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.focus-mode-pills {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.focus-mode-pill {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  background: rgba(128, 128, 128, 0.1);
+  color: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.focus-mode-pill.active {
+  background: var(--accent, #34d37d);
+  color: #0b140f;
+  border-color: transparent;
+  font-weight: 600;
+}
+
+.focus-task-select {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.12));
+  background: rgba(128, 128, 128, 0.08);
+  color: inherit;
+  font-size: 0.88rem;
+  margin-top: 6px;
+}
+
+/* Right Stack Cards */
+.focus-right-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.focus-stats-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.focus-big-stat {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 4px 0;
+}
+
+.round-segments {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.round-seg {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(128, 128, 128, 0.25);
+}
+
+.round-seg.done {
+  background: var(--accent, #34d37d);
+}
+
+.length-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-color, rgba(255, 255, 255, 0.06));
+}
+
+.length-row:last-child {
+  border-bottom: none;
+}
+
+.stepper-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stepper-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.14));
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* Sessions Chart & List */
+.sessions-bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  height: 150px;
+  padding-top: 20px;
+  margin-top: 10px;
+}
+
+.session-bar-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  justify-content: flex-end;
+}
+
+.session-bar-fill {
+  width: 100%;
+  max-width: 34px;
+  border-radius: 8px 8px 4px 4px;
+  background: var(--accent, #34d37d);
+  opacity: 0.85;
+  transition: height 0.3s ease;
+}
+
+.session-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.session-chip {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  background: transparent;
+  color: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.session-chip.active {
+  background: var(--accent, #34d37d);
+  color: #0b140f;
+  font-weight: 600;
+}
+
+.session-log-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border-color, rgba(255, 255, 255, 0.06));
+}
+
+/* Soundscapes Grid */
+.soundscapes-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 820px) {
+  .soundscapes-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.sound-card {
+  position: relative;
+  height: 185px;
+  border-radius: 16px;
+  overflow: hidden;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+  color: #ffffff;
+}
+
+.sound-card:hover {
+  transform: translateY(-2px);
+}
+
+.sound-card.playing {
+  border-color: var(--accent, #34d37d);
+}
+
+.sound-card-title {
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.sound-card-sub {
+  font-size: 0.78rem;
+  opacity: 0.85;
+}
 </style>
 </head>
 <body class="glass-mode has-wallpaper">
@@ -622,53 +976,184 @@ body.glass-mode .card { background: rgba(22, 32, 28, 0.72); backdrop-filter: blu
 
   <!-- FOCUS -->
   <section id="focus" class="section">
-    <div class="page-header">
+  <div class="focus-header-row">
+    <div>
+      <h1 style="margin:0 0 4px;">Focus</h1>
+      <p style="margin:0; color:var(--text-secondary, #9aa59f); font-size:0.9rem;">One task, one timer. Breaks are part of the work.</p>
+    </div>
+    <button class="focus-mode-pill" onclick="switchTab && switchTab('today')">📅 Today's plan</button>
+  </div>
+
+  <!-- Sub-navigation Pills -->
+  <div class="focus-subtabs">
+    <button class="focus-subtab-btn active" onclick="switchFocusSubtab('timer', this)">Timer</button>
+    <button class="focus-subtab-btn" onclick="switchFocusSubtab('sessions', this)">Sessions</button>
+    <button class="focus-subtab-btn" onclick="switchFocusSubtab('soundscapes', this)">Soundscapes</button>
+  </div>
+
+  <!-- TAB 1: TIMER -->
+  <div id="focus-sub-timer" class="focus-timer-grid">
+    <div class="focus-card">
+      <div class="focus-card-label">POMODORO</div>
+      <div class="pomodoro-ring-wrap">
+        <svg width="220" height="220" viewBox="0 0 220 220">
+          <circle class="pomodoro-ring-bg" cx="110" cy="110" r="96"></circle>
+          <circle class="pomodoro-ring-progress" id="pomoRingCircle" cx="110" cy="110" r="96"></circle>
+        </svg>
+        <div class="pomodoro-time-center">
+          <div class="pomodoro-digits" id="pomoMainDigits">25:00</div>
+          <div class="pomodoro-sublabel" id="pomoModeLabel">Focus time</div>
+        </div>
+      </div>
+
+      <div class="focus-controls-row">
+        <button class="focus-reset-btn" onclick="resetFocusTimer()" title="Reset">↻</button>
+        <button class="focus-start-btn" id="pomoToggleBtn" onclick="toggleFocusTimer()">▶ Start</button>
+      </div>
+
+      <div class="focus-mode-pills">
+        <button class="focus-mode-pill active" id="mode-focus" onclick="setFocusMode('focus')">Pomodoro</button>
+        <button class="focus-mode-pill" id="mode-short" onclick="setFocusMode('short')">Short break</button>
+        <button class="focus-mode-pill" id="mode-long" onclick="setFocusMode('long')">Long break</button>
+      </div>
+
       <div>
-        <h2>Focus</h2>
-        <p>One task, one timer. Breaks are part of the work.</p>
+        <label style="font-size:0.8rem; color:var(--text-secondary, #9aa59f);">What are you working on?</label>
+        <select class="focus-task-select" id="focusTaskSelect">
+          <option value="Deep work session">Deep work session</option>
+          <option value="Onboarding screens">Onboarding screens</option>
+          <option value="Budget review">Budget review</option>
+          <option value="Inbox zero">Inbox zero</option>
+          <option value="Reading & study">Reading & study</option>
+        </select>
       </div>
     </div>
-    <div class="grid-2">
-      <div class="card" style="text-align:center;">
-        <div class="card-title"><span>Pomodoro</span><span id="timer-mode-label">Focus Time</span></div>
-        <div class="timer-circle">
-          <div class="timer-display" id="timer-display">25:00</div>
-          <div class="stat-sub" id="timer-status">Paused</div>
+
+    <div class="focus-right-stack">
+      <div class="focus-stats-pair">
+        <div class="focus-card">
+          <div class="focus-card-label">FOCUS TODAY</div>
+          <div class="focus-big-stat" id="focusTodayMins">0 min</div>
+          <div style="font-size:0.8rem; color:var(--text-secondary, #9aa59f);" id="focusTodayRounds">0 rounds finished</div>
         </div>
-        <div style="display:flex; gap:8px; justify-content:center; margin-bottom:14px;">
-          <button class="btn" id="timer-toggle-btn" onclick="toggleTimer()">Start</button>
-          <button class="btn btn-secondary" onclick="resetTimer()">Reset</button>
-        </div>
-        <div style="display:flex; gap:8px; justify-content:center;">
-          <button class="btn btn-secondary btn-sm" onclick="setMode('focus')">Pomodoro</button>
-          <button class="btn btn-secondary btn-sm" onclick="setMode('short')">Short Break</button>
-          <button class="btn btn-secondary btn-sm" onclick="setMode('long')">Long Break</button>
+        <div class="focus-card">
+          <div class="focus-card-label">THIS WEEK</div>
+          <div class="focus-big-stat" id="focusWeekTotal">5h 25m</div>
+          <div style="font-size:0.8rem; color:var(--text-secondary, #9aa59f);">Last 7 days</div>
         </div>
       </div>
-      <div style="display:flex; flex-direction:column; gap:16px;">
-        <div class="card">
-          <div class="card-title">Adjustable Intervals (Minutes)</div>
-          <div class="interval-row">
-            <span>Focus Duration</span>
-            <input type="number" id="cfg-focus" min="1" max="120" value="25" style="width:80px;" onchange="updateIntervals()">
-          </div>
-          <div class="interval-row">
-            <span>Short Break</span>
-            <input type="number" id="cfg-short" min="1" max="60" value="5" style="width:80px;" onchange="updateIntervals()">
-          </div>
-          <div class="interval-row">
-            <span>Long Break</span>
-            <input type="number" id="cfg-long" min="1" max="60" value="15" style="width:80px;" onchange="updateIntervals()">
+
+      <div class="focus-card">
+        <div class="focus-card-label">ROUNDS</div>
+        <div style="font-size:0.85rem;">Round <span id="currentRoundNum">1</span> of 4 — a long break after the fourth</div>
+        <div class="round-segments" id="roundSegments">
+          <div class="round-seg"></div>
+          <div class="round-seg"></div>
+          <div class="round-seg"></div>
+          <div class="round-seg"></div>
+        </div>
+      </div>
+
+      <div class="focus-card">
+        <div class="focus-card-label">LENGTHS</div>
+        <div class="length-row">
+          <span>Focus</span>
+          <div class="stepper-btns">
+            <button class="stepper-btn" onclick="adjustTimerLength('focus', -5)">−</button>
+            <span id="len-focus">25 min</span>
+            <button class="stepper-btn" onclick="adjustTimerLength('focus', 5)">+</button>
           </div>
         </div>
-        <div class="card">
-          <div class="card-title">Session Progress</div>
-          <div class="stat-big" id="focus-stats-mins">0 min</div>
-          <div class="stat-sub" id="focus-stats-rounds">Round 1 of 4</div>
+        <div class="length-row">
+          <span>Short break</span>
+          <div class="stepper-btns">
+            <button class="stepper-btn" onclick="adjustTimerLength('short', -1)">−</button>
+            <span id="len-short">5 min</span>
+            <button class="stepper-btn" onclick="adjustTimerLength('short', 1)">+</button>
+          </div>
         </div>
+        <div class="length-row">
+          <span>Long break</span>
+          <div class="stepper-btns">
+            <button class="stepper-btn" onclick="adjustTimerLength('long', -5)">−</button>
+            <span id="len-long">15 min</span>
+            <button class="stepper-btn" onclick="adjustTimerLength('long', 5)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="focus-card">
+        <div class="focus-card-label">UP NEXT</div>
+        <div style="font-weight:600; font-size:0.92rem;">Morning routine</div>
+        <div style="font-size:0.8rem; color:var(--text-secondary, #9aa59f);">06:00 – 06:50 · 50 min</div>
       </div>
     </div>
-  </section>
+  </div>
+
+  <!-- TAB 2: SESSIONS -->
+  <div id="focus-sub-sessions" style="display:none;">
+    <div class="focus-card" style="margin-bottom:16px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div class="focus-card-label" style="margin:0;">MINUTES OF FOCUS</div>
+        <span style="font-size:0.78rem; color:var(--text-secondary, #9aa59f);">14 days · goal line 100 min</span>
+      </div>
+      <div class="sessions-bars" id="sessionsBarChart">
+        <div class="session-bar-col"><div class="session-bar-fill" style="height:45%;"></div><span style="font-size:0.72rem;">We</span></div>
+        <div class="session-bar-col"><div class="session-bar-fill" style="height:75%;"></div><span style="font-size:0.72rem;">Th</span></div>
+        <div class="session-bar-col"><div class="session-bar-fill" style="height:50%;"></div><span style="font-size:0.72rem;">Fr</span></div>
+        <div class="session-bar-col"><div class="session-bar-fill" style="height:60%;"></div><span style="font-size:0.72rem;">Sa</span></div>
+        <div class="session-bar-col"><div class="session-bar-fill" style="height:40%;"></div><span style="font-size:0.72rem;">Su</span></div>
+        <div class="session-bar-col"><div class="session-bar-fill" style="height:65%;"></div><span style="font-size:0.72rem;">Mo</span></div>
+        <div class="session-bar-col"><div class="session-bar-fill" style="height:55%;"></div><span style="font-size:0.72rem;">Tu</span></div>
+        <div class="session-bar-col"><div class="session-bar-fill" style="height:85%;"></div><span style="font-size:0.72rem;">We</span></div>
+        <div class="session-bar-col"><div class="session-bar-fill" style="height:95%;"></div><span style="font-size:0.72rem;">Th</span></div>
+        <div class="session-bar-col"><div class="session-bar-fill" style="height:70%;"></div><span style="font-size:0.72rem;">Fr</span></div>
+      </div>
+    </div>
+
+    <div class="focus-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div class="focus-card-label" style="margin:0;">EVERY SESSION</div>
+        <button class="focus-mode-pill" onclick="exportSessionsCSV()">⬇ Export CSV</button>
+      </div>
+      <div class="session-filter-row" id="sessionFilterRow">
+        <button class="session-chip active" onclick="filterFocusSessions('All', this)">All areas</button>
+        <button class="session-chip" onclick="filterFocusSessions('Work', this)">Work</button>
+        <button class="session-chip" onclick="filterFocusSessions('Health', this)">Health</button>
+        <button class="session-chip" onclick="filterFocusSessions('Mind', this)">Mind</button>
+        <button class="session-chip" onclick="filterFocusSessions('Learning', this)">Learning</button>
+      </div>
+      <div id="focusSessionsList"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: SOUNDSCAPES -->
+  <div id="focus-sub-soundscapes" style="display:none;">
+    <div class="soundscapes-grid">
+      <div class="sound-card" id="snd-rain" onclick="toggleSoundscape('rain', this)" style="background:linear-gradient(180deg, rgba(20,35,30,0.3), rgba(10,18,15,0.9)), radial-gradient(circle at top, #3b594f, #182621);">
+        <div class="sound-card-title">Soft rain</div>
+        <div class="sound-card-sub">Tap to play</div>
+      </div>
+      <div class="sound-card" id="snd-forest" onclick="toggleSoundscape('forest', this)" style="background:linear-gradient(180deg, rgba(25,40,25,0.3), rgba(12,20,12,0.9)), radial-gradient(circle at top, #4d6b45, #1b2918);">
+        <div class="sound-card-title">Pine forest</div>
+        <div class="sound-card-sub">Tap to play</div>
+      </div>
+      <div class="sound-card" id="snd-stream" onclick="toggleSoundscape('stream', this)" style="background:linear-gradient(180deg, rgba(20,35,45,0.3), rgba(10,18,24,0.9)), radial-gradient(circle at top, #3c6478, #162630);">
+        <div class="sound-card-title">Alpine stream</div>
+        <div class="sound-card-sub">Tap to play</div>
+      </div>
+      <div class="sound-card" id="snd-fire" onclick="toggleSoundscape('fire', this)" style="background:linear-gradient(180deg, rgba(45,25,15,0.3), rgba(22,12,8,0.9)), radial-gradient(circle at top, #8c4a27, #2b150a);">
+        <div class="sound-card-title">Cabin fire</div>
+        <div class="sound-card-sub">Tap to play</div>
+      </div>
+    </div>
+
+    <div class="focus-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <div class="focus-card-label" style="margin:0;">🔊 VOLUME</div>
+        <span id="soundVolumePct" style="font-size:0.85rem; font-weight:600;">50%</span>
+      </div>
+
 
   <!-- GOALS -->
   <section id="goals" class="section">
