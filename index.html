@@ -5,24 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Jovan Daily Planner</title>
 <style>
-    /* Scenic Wallpaper Background (Auto Dark & Light Mode) */
+      /* Scenic Wallpaper Background (Auto Dark & Light Mode) */
   :root {
-    --bg-wallpaper: radial-gradient(circle at 75% 68%, rgba(234, 118, 56, 0.42) 0%, transparent 45%), radial-gradient(circle at 20% 25%, rgba(28, 78, 108, 0.65) 0%, transparent 55%), linear-gradient(160deg, #0b1926 0%, #152b3c 48%, #2b1d19 100%);
+    --bg-wallpaper: url("bg-dark.jpg");
     --bg-overlay: linear-gradient(180deg, rgba(10, 15, 22, 0.55) 0%, rgba(10, 14, 20, 0.78) 100%);
   }
 
-    body.light,
+  body.light,
   html.light,
   body.light-mode,
   body.theme-light,
   html[data-theme="light"],
   body[data-theme="light"] {
-    --bg-wallpaper: url("bg-light.jpg");
-    --bg-overlay: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(244, 247, 250, 0.38) 100%);
+    --bg-wallpaper: url("bg-light.jpg") !important;
+    --bg-overlay: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(244, 247, 250, 0.26) 100%) !important;
   }
 
+  html,
   body,
-  body.has-wallpaper {
+  body.has-wallpaper,
+  body.light,
+  body.theme-light,
+  body.light-mode,
+  body[data-theme="light"] {
+    background-color: transparent !important;
     background-image: var(--bg-overlay), var(--bg-wallpaper) !important;
     background-position: center !important;
     background-size: cover !important;
@@ -48,8 +54,9 @@
     border-right: 1px solid rgba(0, 0, 0, 0.08) !important;
   }
 
-  .app, .shell, .layout, .content, .main, main {
+    .app, .shell, .layout, .content, .main, main, .section, section {
     background: transparent !important;
+    background-color: transparent !important;
   }
 
 /* Hero Clock & Weather */
