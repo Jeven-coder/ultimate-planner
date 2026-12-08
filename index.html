@@ -231,7 +231,149 @@ html.light .focus-menu-item:hover {
 #focus-sub-sessions [style*="background:#38bdf8"],
 #focus-sub-sessions [style*="background: #38bdf8"] {
   background: var(--t-primary, #f97316) !important;
-  background-color: var(--t-primary, #f97316) !important;
+    background-color: var(--t-primary, #f97316) !important;
+}
+
+/* Full Minutes of Focus Chart Layout, Y-Axis, Goal Line & Hover Tooltip */
+.focus-range-btn {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  opacity: 0.78;
+  transition: all 0.2s ease;
+}
+
+.focus-range-btn.active {
+  background: rgba(255, 255, 255, 0.92) !important;
+  color: #0f172a !important;
+  opacity: 1;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+}
+
+.focus-chart-stage {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  height: 225px;
+  padding-top: 12px;
+}
+
+.focus-y-axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-bottom: 24px;
+  font-size: 0.72rem;
+  color: var(--text-secondary, #9aa59f);
+  user-select: none;
+}
+
+.focus-plot-area {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.focus-grid-lines {
+  position: absolute;
+  inset: 0 0 24px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.focus-grid-lines > div {
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  width: 100%;
+}
+
+.focus-goal-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin-bottom: 24px;
+  border-top: 1.5px dashed rgba(148, 163, 184, 0.35);
+  pointer-events: none;
+  z-index: 1;
+}
+
+#sessionsBarChart {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 100%;
+}
+
+#sessionsBarChart .session-bar-col {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+#sessionsBarChart .session-bar-fill {
+  width: 100%;
+  max-width: 34px;
+  min-height: 2px;
+  border-radius: 6px 6px 3px 3px;
+  transform-origin: bottom center;
+  transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
+}
+
+#sessionsBarChart .session-bar-col:hover .session-bar-fill {
+  filter: brightness(1.12);
+}
+
+/* Dark Hover Tooltip */
+.focus-bar-tooltip {
+  position: absolute;
+  top: -34px;
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  background: #14171c;
+  color: #ffffff;
+  padding: 5px 9px;
+  border-radius: 8px;
+  font-size: 11px;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-align: center;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  z-index: 20;
+}
+
+.focus-bar-tooltip strong {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.focus-bar-tooltip span {
+  font-size: 10px;
+  opacity: 0.75;
+}
+
+#sessionsBarChart .session-bar-col:hover .focus-bar-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
 }
 
 /* Smooth Rise-of-Bars Animation for Minutes of Focus Chart */
@@ -4502,30 +4644,42 @@ function renderGoals() {
   <!-- TAB 2: SESSIONS -->
   <div id="focus-sub-sessions" style="display:none;">
     <div class="focus-card" style="margin-bottom:16px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-      <div class="focus-card-label" style="margin:0;">MINUTES OF FOCUS</div>
-      <div style="display:flex; align-items:center; gap:8px;">
-        <div class="focus-range-pills" style="display:inline-flex; gap:4px; background:rgba(255,255,255,0.06); padding:3px; border-radius:999px; border:1px solid rgba(255,255,255,0.08);">
-          <button type="button" class="focus-range-btn" onclick="setFocusChartDays(7, this)" style="border:none; background:transparent; color:inherit; font-size:11px; font-weight:600; padding:3px 9px; border-radius:999px; cursor:pointer;">7d</button>
-          <button type="button" class="focus-range-btn active" onclick="setFocusChartDays(14, this)" style="border:none; background:transparent; color:inherit; font-size:11px; font-weight:600; padding:3px 9px; border-radius:999px; cursor:pointer;">14d</button>
-          <button type="button" class="focus-range-btn" onclick="setFocusChartDays(28, this)" style="border:none; background:transparent; color:inherit; font-size:11px; font-weight:600; padding:3px 9px; border-radius:999px; cursor:pointer;">28d</button>
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <div>
+          <div class="focus-card-label" style="margin:0 0 4px 0;">MINUTES OF FOCUS</div>
+          <div id="focusChartSummary" style="font-size:0.78rem; color:var(--text-secondary, #9aa59f);">
+            12h 5m in 14 days · best day Thu 12 Nov (2h 5m) · goal line 100 min
+          </div>
         </div>
-        <span id="focusGoalLineLabel" style="font-size:0.76rem; color:var(--text-secondary, #9aa59f);">· goal line 100 min</span>
+
+        <div class="focus-range-pills" style="display:inline-flex; gap:3px; background:rgba(148,163,184,0.12); padding:3px; border-radius:999px; border:1px solid rgba(148,163,184,0.18);">
+          <button type="button" class="focus-range-btn" onclick="setFocusChartDays(7, this)">7 days</button>
+          <button type="button" class="focus-range-btn active" onclick="setFocusChartDays(14, this)">14 days</button>
+          <button type="button" class="focus-range-btn" onclick="setFocusChartDays(28, this)">28 days</button>
+        </div>
+      </div>
+
+      <div class="focus-chart-stage" id="focusChartStage">
+        <div class="focus-y-axis">
+          <span>3h</span>
+          <span>2h</span>
+          <span>1h</span>
+          <span>0h</span>
+        </div>
+
+        <div class="focus-plot-area">
+          <div class="focus-grid-lines">
+            <div></div>
+            <div></div>
+            <div></div>
+            <div></div>
+          </div>
+          <!-- 100 min out of 180 min (3h) = 55.55% height -->
+          <div class="focus-goal-line" style="bottom:55.55%;"></div>
+          <div class="sessions-bars" id="sessionsBarChart"></div>
+        </div>
       </div>
     </div>
-
-      <div class="sessions-bars" id="sessionsBarChart">
-        <div class="session-bar-col"><div class="session-bar-fill" style="height:45%;"></div><span style="font-size:0.72rem;">We</span></div>
-        <div class="session-bar-col"><div class="session-bar-fill" style="height:75%;"></div><span style="font-size:0.72rem;">Th</span></div>
-        <div class="session-bar-col"><div class="session-bar-fill" style="height:50%;"></div><span style="font-size:0.72rem;">Fr</span></div>
-        <div class="session-bar-col"><div class="session-bar-fill" style="height:60%;"></div><span style="font-size:0.72rem;">Sa</span></div>
-        <div class="session-bar-col"><div class="session-bar-fill" style="height:40%;"></div><span style="font-size:0.72rem;">Su</span></div>
-        <div class="session-bar-col"><div class="session-bar-fill" style="height:65%;"></div><span style="font-size:0.72rem;">Mo</span></div>
-        <div class="session-bar-col"><div class="session-bar-fill" style="height:55%;"></div><span style="font-size:0.72rem;">Tu</span></div>
-        <div class="session-bar-col"><div class="session-bar-fill" style="height:85%;"></div><span style="font-size:0.72rem;">We</span></div>
-        <div class="session-bar-col"><div class="session-bar-fill" style="height:95%;"></div><span style="font-size:0.72rem;">Th</span></div>
-        <div class="session-bar-col"><div class="session-bar-fill" style="height:70%;"></div><span style="font-size:0.72rem;">Fr</span></div>
-      </div>
     </div>
 
     <div class="focus-card">
@@ -9172,60 +9326,128 @@ document.querySelectorAll(".focus-subtab-btn").forEach((btn) => {
 
 window.setFocusChartDays = function (days, btnEl) {
   document.querySelectorAll(".focus-range-btn").forEach((b) => b.classList.remove("active"));
-  if (btnEl) btnEl.classList.add("active");
+  if (btnEl) {
+    btnEl.classList.add("active");
+  } else {
+    const defaultBtn = Array.from(document.querySelectorAll(".focus-range-btn")).find((b) =>
+      b.textContent.trim().startsWith(String(days))
+    );
+    if (defaultBtn) defaultBtn.classList.add("active");
+  }
 
   const chart = document.getElementById("sessionsBarChart");
+  const summaryEl = document.getElementById("focusChartSummary");
   if (!chart) return;
 
-  const presets = {
-    7: [
-      { day: "Sa", h: "60%" },
-      { day: "Su", h: "40%" },
-      { day: "Mo", h: "65%" },
-      { day: "Tu", h: "55%" },
-      { day: "We", h: "85%" },
-      { day: "Th", h: "95%" },
-      { day: "Fr", h: "70%" }
-    ],
-    14: [
-      { day: "We", h: "45%" },
-      { day: "Th", h: "75%" },
-      { day: "Fr", h: "50%" },
-      { day: "Sa", h: "60%" },
-      { day: "Su", h: "40%" },
-      { day: "Mo", h: "65%" },
-      { day: "Tu", h: "55%" },
-      { day: "We", h: "85%" },
-      { day: "Th", h: "95%" },
-      { day: "Fr", h: "70%" }
-    ],
-    28: [
-      { day: "W1", h: "52%" },
-      { day: "W1", h: "68%" },
-      { day: "W1", h: "44%" },
-      { day: "W2", h: "74%" },
-      { day: "W2", h: "80%" },
-      { day: "W2", h: "61%" },
-      { day: "W3", h: "48%" },
-      { day: "W3", h: "88%" },
-      { day: "W3", h: "72%" },
-      { day: "W4", h: "65%" },
-      { day: "W4", h: "92%" },
-      { day: "W4", h: "78%" }
-    ]
+  const datasets = {
+    7: {
+      summary: "5h 25m in 7 days · best day Thu 19 Nov (1h 40m) · goal line 100 min",
+      bars: [
+        { label: "We", date: "Wed 18 Nov", mins: 45 },
+        { label: "Th", date: "Thu 19 Nov", mins: 100 },
+        { label: "Fr", date: "Fri 20 Nov", mins: 50 },
+        { label: "Sa", date: "Sat 21 Nov", mins: 0 },
+        { label: "Su", date: "Sun 22 Nov", mins: 0 },
+        { label: "Mo", date: "Mon 23 Nov", mins: 78 },
+        { label: "Tu", date: "Tue 24 Nov", mins: 52 }
+      ]
+    },
+    14: {
+      summary: "12h 5m in 14 days · best day Thu 12 Nov (2h 5m) · goal line 100 min",
+      bars: [
+        { label: "We", date: "Wed 11 Nov", mins: 48 },
+        { label: "Th", date: "Thu 12 Nov", mins: 125 },
+        { label: "Fr", date: "Fri 13 Nov", mins: 52 },
+        { label: "Sa", date: "Sat 14 Nov", mins: 0 },
+        { label: "Su", date: "Sun 15 Nov", mins: 0 },
+        { label: "Mo", date: "Mon 16 Nov", mins: 65 },
+        { label: "Tu", date: "Tue 17 Nov", mins: 0 },
+        { label: "We", date: "Wed 18 Nov", mins: 45 },
+        { label: "Th", date: "Thu 19 Nov", mins: 100 },
+        { label: "Fr", date: "Fri 20 Nov", mins: 50 },
+        { label: "Sa", date: "Sat 21 Nov", mins: 0 },
+        { label: "Su", date: "Sun 22 Nov", mins: 0 },
+        { label: "Mo", date: "Mon 23 Nov", mins: 78 },
+        { label: "Tu", date: "Tue 24 Nov", mins: 52 }
+      ]
+    },
+    28: {
+      summary: "29h 35m in 28 days · best day Thu 29 Oct (2h 5m) · goal line 100 min",
+      bars: [
+        { label: "28", date: "Wed 28 Oct", mins: 72 },
+        { label: "29", date: "Thu 29 Oct", mins: 125 },
+        { label: "30", date: "Fri 30 Oct", mins: 85 },
+        { label: "31", date: "Sat 31 Oct", mins: 40 },
+        { label: "1", date: "Sun 1 Nov", mins: 30 },
+        { label: "2", date: "Mon 2 Nov", mins: 90 },
+        { label: "3", date: "Tue 3 Nov", mins: 105 },
+        { label: "4", date: "Wed 4 Nov", mins: 60 },
+        { label: "5", date: "Thu 5 Nov", mins: 112 },
+        { label: "6", date: "Fri 6 Nov", mins: 70 },
+        { label: "7", date: "Sat 7 Nov", mins: 35 },
+        { label: "8", date: "Sun 8 Nov", mins: 25 },
+        { label: "9", date: "Mon 9 Nov", mins: 80 },
+        { label: "10", date: "Tue 10 Nov", mins: 95 },
+        { label: "11", date: "Wed 11 Nov", mins: 48 },
+        { label: "12", date: "Thu 12 Nov", mins: 125 },
+        { label: "13", date: "Fri 13 Nov", mins: 52 },
+        { label: "14", date: "Sat 14 Nov", mins: 0 },
+        { label: "15", date: "Sun 15 Nov", mins: 0 },
+        { label: "16", date: "Mon 16 Nov", mins: 65 },
+        { label: "17", date: "Tue 17 Nov", mins: 0 },
+        { label: "18", date: "Wed 18 Nov", mins: 45 },
+        { label: "19", date: "Thu 19 Nov", mins: 100 },
+        { label: "20", date: "Fri 20 Nov", mins: 50 },
+        { label: "21", date: "Sat 21 Nov", mins: 0 },
+        { label: "22", date: "Sun 22 Nov", mins: 0 },
+        { label: "23", date: "Mon 23 Nov", mins: 78 },
+        { label: "24", date: "Tue 24 Nov", mins: 52 }
+      ]
+    }
   };
 
-  const bars = presets[days] || presets[14];
-  chart.innerHTML = bars
-    .map(
-      (b, idx) => `
-      <div class="session-bar-col">
-        <div class="session-bar-fill" style="height:${b.h}; animation-delay:${(idx * 0.03).toFixed(2)}s;"></div>
-        <span style="font-size:0.72rem;">${b.day}</span>
-      </div>`
-    )
+  const data = datasets[days] || datasets[14];
+  if (summaryEl) summaryEl.textContent = data.summary;
+
+  const formatDuration = (m) => {
+    if (m <= 0) return "0m";
+    const h = Math.floor(m / 60);
+    const rem = m % 60;
+    return h > 0 ? `${h}h ${rem}m` : `${rem}m`;
+  };
+
+  const existingCols = chart.querySelectorAll(".session-bar-col");
+  if (existingCols.length === data.bars.length) {
+    data.bars.forEach((b, idx) => {
+      const pct = Math.min(100, (b.mins / 180) * 100).toFixed(1);
+      const col = existingCols[idx];
+      const fill = col.querySelector(".session-bar-fill");
+      const tip = col.querySelector(".focus-bar-tooltip");
+      const lbl = col.querySelector(".session-day-label");
+      if (fill) fill.style.height = `${pct}%`;
+      if (tip) tip.innerHTML = `<strong>${formatDuration(b.mins)}</strong><span>${b.date}</span>`;
+      if (lbl) lbl.textContent = b.label;
+    });
+    return;
+  }
+
+  chart.innerHTML = data.bars
+    .map((b, idx) => {
+      const pct = Math.min(100, (b.mins / 180) * 100).toFixed(1);
+      return `
+        <div class="session-bar-col">
+          <div class="focus-bar-tooltip">
+            <strong>${formatDuration(b.mins)}</strong>
+            <span>${b.date}</span>
+          </div>
+          <div class="session-bar-fill" style="height:${pct}%; animation-delay:${Math.min(idx * 0.02, 0.35).toFixed(2)}s;"></div>
+          <span class="session-day-label" style="font-size:0.72rem; color:var(--text-secondary, #9aa59f);">${b.label}</span>
+        </div>`;
+    })
     .join("");
 };
+
+window.setFocusChartDays(14);
 </script>
 </body>
 </html>
