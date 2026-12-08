@@ -3252,29 +3252,36 @@ body.motion-calm * {
   border-color: var(--accent, #34d37d) !important;
 }
 
-/* Frosted glass effect for Goals cards & subtabs */
+/* Exact Focus glass style for Goals (adapts to Light & Dark mode) */
 body.glass-mode #goals .goals-card,
 body.glass-mode #goals .milestone-card,
 body.glass-mode #goals .goals-subtabs {
-  background: rgba(18, 25, 34, 0.42) !important;
-  backdrop-filter: blur(18px) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25) !important;
+  background: var(--glass-bg, rgba(255, 255, 255, 0.22)) !important;
+  backdrop-filter: blur(var(--glass-blur, 22px)) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur, 22px)) saturate(160%) !important;
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.35)) !important;
+  box-shadow: var(--glass-shadow, 0 8px 32px rgba(0, 0, 0, 0.12)) !important;
+}
+
+body.glass-mode:not(.light-mode) #goals .goals-card,
+body.glass-mode:not(.light-mode) #goals .milestone-card,
+body.glass-mode:not(.light-mode) #goals .goals-subtabs {
+  background: var(--glass-bg, rgba(18, 25, 34, 0.38)) !important;
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.14)) !important;
 }
 
 body.glass-mode #goals .goal-task-row {
-  background: rgba(255, 255, 255, 0.04) !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
 }
 
 body.glass-mode #goals .goal-task-row:hover {
-  background: rgba(255, 255, 255, 0.08) !important;
+  background: rgba(255, 255, 255, 0.24) !important;
 }
 </style>
 </head>
-<body class="glass-mode has-wallpaper">
 
+<body class="glass-mode has-wallpaper">
 <aside class="sidebar">
   <div>
      <div class="brand">
