@@ -3430,11 +3430,11 @@ body[data-theme="light"] #topbarNotifList > div {
     </div>
   </div>
 
-  <div class="t-card" style="margin-bottom:18px;">
-    <div id="t-quote-text" style="font-size:15px; font-weight:500; margin-bottom:4px;">“Well begun is half done.”</div>
-    <div id="t-quote-author" style="font-size:12px; color:var(--text-secondary); margin-bottom:10px;">— Aristotle</div>
-    <button onclick="tNextQuote()" style="background:none; border:none; color:var(--t-primary); font-size:12px; font-weight:600; cursor:pointer; padding:0;">↻ Another one</button>
-  </div>
+                  <div class="t-card" style="margin-bottom:18px;">
+          <div id="t-quote-text" style="font-size:15px; font-weight:500; margin-bottom:4px;">“Trust in Jehovah with all your heart, and do not rely on your own understanding.”</div>
+          <div id="t-quote-author" style="font-size:12px; color:var(--text-secondary); margin-bottom:10px;"><a href="https://jw.org" target="_blank" rel="noopener noreferrer" style="color:inherit; text-decoration:underline; text-underline-offset:3px;">— Proverbs 3:5 · Enjoy Life Forever! (jw.org ↗)</a></div>
+          <button onclick="tNextQuote()" style="background:none; border:none; color:var(--t-primary); font-size:12px; font-weight:600; cursor:pointer; padding:0;">↻ Another one</button>
+        </div>
 
   <div class="t-grid-2">
     <div class="t-card" style="display:flex; flex-direction:column; justify-content:space-between;">
@@ -3736,12 +3736,147 @@ body[data-theme="light"] #topbarNotifList > div {
       };
 
       window.tNextQuote = function() {
-        state.quoteIdx = (state.quoteIdx + 1) % state.quotes.length;
-        document.getElementById("t-quote-text").textContent = state.quotes[state.quoteIdx].text;
-        document.getElementById("t-quote-author").textContent = state.quotes[state.quoteIdx].author;
-      };
-      function renderGoals() {
-        const list = document.getElementById("t-goals-list");
+  const jwQuotes = [
+    {
+      text: "“Trust in Jehovah with all your heart, and do not rely on your own understanding.”",
+      author: "— Proverbs 3:5 · Enjoy Life Forever!",
+      url: "https://jw.org"
+    },
+    {
+      text: "“For all things I have the strength through the one who gives me power.”",
+      author: "— Philippians 4:13 · The Watchtower — Study Edition",
+      url: "https://jw.org"
+    },
+    {
+      text: "“Throw all your anxiety on him, because he cares for you.”",
+      author: "— 1 Peter 5:7 · Draw Close to Jehovah",
+      url: "https://jw.org"
+    },
+    {
+      text: "“Your word is a lamp to my foot, and a light for my path.”",
+      author: "— Psalm 119:105 · Examining the Scriptures Daily",
+      url: "https://jw.org"
+    },
+    {
+      text: "“Commit to Jehovah whatever you do, and your plans will succeed.”",
+      author: "— Proverbs 16:3 · JW.ORG Online Library",
+      url: "https://jw.org"
+    },
+    {
+      text: "“Be courageous and strong. Do not be struck with terror or fear, for Jehovah your God is with you wherever you go.”",
+      author: "— Joshua 1:9 · Imitate Their Faith",
+      url: "https://jw.org"
+    },
+    {
+      text: "“Jehovah is my Shepherd. I will lack nothing.”",
+      author: "— Psalm 23:1 · Pure Worship of Jehovah—Restored At Last!",
+      url: "https://jw.org"
+    },
+    {
+      text: "“Those hoping in Jehovah will regain power. They will soar on wings like eagles.”",
+      author: "— Isaiah 40:31 · Awake! Magazine",
+      url: "https://jw.org"
+    },
+    {
+      text: "“So let us not give up in doing what is fine, for in due time we will reap if we do not tire out.”",
+      author: "— Galatians 6:9 · God’s Kingdom Rules!",
+      url: "https://jw.org"
+    },
+    {
+      text: "“Do not be anxious over anything, but in everything by prayer and supplication along with thanksgiving, let your petitions be made known to God.”",
+      author: "— Philippians 4:6 · Watchtower ONLINE LIBRARY (WOL)",
+      url: "https://jw.org"
+    },
+    {
+      text: "“This is the day that Jehovah has made; we will be joyful and rejoice in it.”",
+      author: "— Psalm 118:24 · Examining the Scriptures Daily",
+      url: "https://jw.org"
+    },
+    {
+      text: "“Happy are those conscious of their spiritual need, since the Kingdom of the heavens belongs to them.”",
+      author: "— Matthew 5:3 · Jesus—The Way, the Truth, the Life",
+      url: "https://jw.org"
+    },
+    {
+      text: "“Keep on, then, seeking first the Kingdom and his righteousness, and all these other things will be added to you.”",
+      author: "— Matthew 6:33 · Enjoy Life Forever!",
+      url: "https://jw.org"
+    },
+    {
+      text: "“Do not be afraid, for I am with you. Do not be anxious, for I am your God. I will fortify you, yes, I will help you.”",
+      author: "— Isaiah 41:10 · Draw Close to Jehovah",
+      url: "https://jw.org"
+    },
+    {
+      text: "“In all your ways take notice of him, and he will make your paths straight.”",
+      author: "— Proverbs 3:6 · Young People Ask — Answers That Work",
+      url: "https://jw.org"
+    },
+    {
+      text: "“The name of Jehovah is a strong tower. Into it the righteous one runs and receives protection.”",
+      author: "— Proverbs 18:10 · The Watchtower — Study Edition",
+      url: "https://jw.org"
+    },
+    {
+      text: "“Jehovah is near to all those calling on him, to all who call on him in truth.”",
+      author: "— Psalm 145:18 · Draw Close to Jehovah",
+      url: "https://jw.org"
+    },
+    {
+      text: "“Whatever you are doing, work at it whole-souled as for Jehovah, and not for men.”",
+      author: "— Colossians 3:23 · JW.ORG Online Library — Work & Money",
+      url: "https://jw.org"
+    },
+    {
+      text: "“The joy of Jehovah is your stronghold.”",
+      author: "— Nehemiah 8:10 · Enjoy Life Forever!",
+      url: "https://jw.org"
+    },
+    {
+      text: "“Throw your burden on Jehovah, and he will sustain you. Never will he allow the righteous one to fall.”",
+      author: "— Psalm 55:22 · Watchtower ONLINE LIBRARY (WOL)",
+      url: "https://jw.org"
+    },
+    {
+      text: "“Draw close to God, and he will draw close to you.”",
+      author: "— James 4:8 · Draw Close to Jehovah",
+      url: "https://jw.org"
+    },
+    {
+      text: "“Make sure of the more important things, so that you may be flawless and not stumbling others.”",
+      author: "— Philippians 1:10 · Organized to Do Jehovah’s Will",
+      url: "https://jw.org"
+    },
+    {
+      text: "“All Scripture is inspired of God and beneficial for teaching, for reproving, for setting things straight.”",
+      author: "— 2 Timothy 3:16 · The Bible—What Is Its Message?",
+      url: "https://jw.org"
+    },
+    {
+      text: "“Come to me, all you who are toiling and loaded down, and I will refresh you.”",
+      author: "— Matthew 11:28 · Jesus—The Way, the Truth, the Life",
+      url: "https://jw.org"
+    },
+    {
+      text: "“And the peace of God that surpasses all understanding will guard your hearts and your mental powers by means of Christ Jesus.”",
+      author: "— Philippians 4:7 · Awake! Magazine",
+      url: "https://jw.org"
+    }
+  ];
+
+  let nextIdx;
+  do {
+    nextIdx = Math.floor(Math.random() * jwQuotes.length);
+  } while (nextIdx === state.quoteIdx && jwQuotes.length > 1);
+
+  state.quoteIdx = nextIdx;
+  const q = jwQuotes[state.quoteIdx];
+  document.getElementById("t-quote-text").textContent = q.text;
+  document.getElementById("t-quote-author").innerHTML = `<a href="${q.url}" target="_blank" rel="noopener noreferrer" style="color:inherit; text-decoration:underline; text-underline-offset:3px;">${q.author} (jw.org ↗)</a>`;
+};
+
+function renderGoals() {
+  const list = document.getElementById("t-goals-list");
         list.innerHTML = state.goals.map(g => `
           <div class="t-goal-row ${g.done ? "done" : ""}" onclick="tToggleGoal(${g.id})">
             <div style="display:flex; align-items:center;">
