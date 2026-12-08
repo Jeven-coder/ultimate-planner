@@ -41,17 +41,27 @@ body[data-theme="light"] {
 }
 
 /* Adaptive <select> and <option> Colors for Dark & Light Mode */
-select,
+select {
+  color-scheme: dark;
+  background-color: #141a22 !important;
+  color: #f8fafc !important;
+}
+
 select option {
   background-color: #141a22 !important;
   color: #f8fafc !important;
 }
 
 html[data-theme="light"] select,
-html[data-theme="light"] select option,
 body.light select,
+html.light select {
+  color-scheme: light;
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] select option,
 body.light select option,
-html.light select,
 html.light select option {
   background-color: #ffffff !important;
   color: #0f172a !important;
