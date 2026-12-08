@@ -5952,6 +5952,124 @@ body.light-mode #insights #insGoalsSub * {
     display: none !important;
   }
 }
+
+/* =========================================================
+   MOBILE TOPBAR: FLUSH ALIGNMENT, CLEAN SEARCH & NO GAPS
+   ========================================================= */
+@media (max-width: 768px) {
+  /* 1. Align main container & topbar to the exact same left/right padding (no misaligned gaps) */
+  main.main,
+  .main {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 10px 12px 92px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .topbar {
+    position: sticky !important;
+    top: 8px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 0 12px 0 !important;
+    padding: 10px 12px !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+  }
+
+  /* 2. Row 1: Hamburger (left) + Greeting/Page Title + Action Buttons */
+  .mobile-menu-btn {
+    order: 1 !important;
+    width: 36px !important;
+    height: 36px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .topbar > div:first-of-type,
+  .topbar-left,
+  .topbar-greeting {
+    order: 2 !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    text-align: left !important;
+    font-size: 13px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  /* Keep "+ New", theme toggle, and notification bell compact on Row 1 right */
+  .topbar > div:last-child,
+  .topbar-right,
+  .topbar-actions {
+    order: 3 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    margin-left: 0 !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* 3. Row 2: Full-width clean Search Bar with NO overlapping magnifying glass */
+  .topbar [class*="search"],
+  .topbar .search-wrap,
+  .topbar .topbar-search {
+    order: 4 !important;
+    position: relative !important;
+    left: auto !important;
+    transform: none !important;
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    box-sizing: border-box !important;
+  }
+
+  .topbar [class*="search"] input,
+  .topbar input[type="search"],
+  .topbar input[type="text"] {
+    width: 100% !important;
+    padding-left: 34px !important;
+    padding-right: 42px !important;
+    text-align: left !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Keep the magnifying glass icon pinned cleanly on the left inside the search box */
+  .topbar [class*="search"] svg,
+  .topbar [class*="search"] i,
+  .topbar [class*="search"] [class*="icon"] {
+    position: absolute !important;
+    left: 11px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    pointer-events: none !important;
+  }
+}
+
+/* Hide the magnifying glass icon inside the topbar search bar */
+.topbar [class*="search"] svg,
+.topbar .search-wrap svg,
+.topbar .topbar-search svg,
+.topbar [class*="search"] i,
+.topbar [class*="search"] [class*="icon"] {
+  display: none !important;
+}
+
+/* Adjust input padding so "Search anything..." sits cleanly on the left */
+.topbar input[type="search"],
+.topbar input[type="text"],
+.topbar input[class*="search"] {
+  padding-left: 14px !important;
+  padding-right: 46px !important;
+}
   </style>
 
 <!-- Top Bar -->
@@ -11733,7 +11851,7 @@ document.querySelectorAll(".focus-subtab-btn").forEach((btn) => {
       { tab: 'today', icon: '⌂', label: 'Today' },
       { tab: 'focus', icon: '⏱', label: 'Focus' },
       { tab: 'habits', icon: '☑', label: 'Habits' },
-      { tab: 'planner', icon: '📅', label: 'Plan' },
+      { tab: 'planner', icon: '▦', label: 'Plan' },
       { tab: 'more', icon: '•••', label: 'More' }
     ];
 
