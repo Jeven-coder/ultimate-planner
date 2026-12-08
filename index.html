@@ -5688,6 +5688,77 @@ body #insights #insGoalsSub *,
 body.light-mode #insights #insGoalsSub * {
   color: var(--text-secondary, #1e293b) !important;
 }
+
+/* =========================================================
+   MOBILE RESPONSIVE: ARRANGE LOGO & TOPBAR CLEANLY
+   ========================================================= */
+@media (max-width: 768px) {
+  /* Stack layout vertically so nothing overlaps on mobile */
+  body,
+  .app,
+  .layout,
+  .shell {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  /* Keep the Sidebar & Brand Logo at the top in normal flow */
+  aside,
+  .sidebar {
+    position: relative !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    z-index: 20 !important;
+    padding-top: 12px !important;
+  }
+
+  /* Ensure the Brand Logo ("Jovan / Spiritual & Daily Planner") is fully visible at top */
+  .brand,
+  .sidebar-header,
+  .sidebar > div:first-child {
+    position: relative !important;
+    z-index: 25 !important;
+    margin-top: 0 !important;
+    padding-top: 4px !important;
+  }
+
+  /* Place the Topbar ("Good morning, Jovan", "+ New", Search) cleanly below/in-flow without covering the logo */
+  .topbar {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    width: calc(100% - 24px) !important;
+    margin: 8px 12px !important;
+    z-index: 15 !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+
+  /* Keep "+ New" button text on one line */
+  .topbar button,
+  .topbar .goals-btn-primary {
+    white-space: nowrap !important;
+    padding: 8px 12px !important;
+    font-size: 13px !important;
+  }
+
+  /* Let the search bar fill remaining space cleanly */
+  .topbar input,
+  .topbar [class*="search"] {
+    min-width: 140px !important;
+    flex: 1 1 auto !important;
+  }
+
+  /* Reset main content top offset so there is no awkward gap */
+  main.main,
+  .main {
+    margin-top: 0 !important;
+    padding-top: 12px !important;
+  }
+}
   </style>
 
 <!-- Top Bar -->
