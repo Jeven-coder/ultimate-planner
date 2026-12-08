@@ -168,6 +168,41 @@ html.light .focus-menu-item:hover {
   background: rgba(15, 23, 42, 0.08);
 }
 
+/* Dynamic Theme Accent Overrides (Focus & Goals) */
+.focus-subtab-btn.active,
+.focus-start-btn,
+.pomo-mode-btn.active,
+.goals-filter-btn.active,
+.goal-add-btn,
+#goalsView .active {
+  background-color: var(--t-primary, #22c55e) !important;
+  border-color: var(--t-primary, #22c55e) !important;
+  color: #ffffff !important;
+}
+
+#pomoRingCircle,
+.pomodoro-ring-progress {
+  stroke: var(--t-primary, #22c55e) !important;
+}
+
+.focus-bar-fill,
+.session-bar,
+.minutes-bar,
+.round-seg.active,
+.round-seg.done {
+  background-color: var(--t-primary, #22c55e) !important;
+  border-color: var(--t-primary, #22c55e) !important;
+}
+
+.focus-glass-box {
+  border-color: var(--t-primary, #22c55e) !important;
+}
+
+.focus-glass-box:focus-within {
+  border-color: var(--t-primary, #22c55e) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--t-primary, #22c55e) 25%, transparent) !important;
+}
+
   html,
   body,
   body.has-wallpaper,
@@ -4216,27 +4251,45 @@ function renderGoals() {
         btn.classList.add("active");
       };
 
-            function syncAppearanceFromSettings() {
-        const todayEl = document.getElementById("today");
-        const hexInputs = Array.from(document.querySelectorAll("#settings input[type='color'], #settings input[type='text']"))
-          .filter(i => /^#[0-9a-f]{6}$/i.test(i.value.trim()));
-        if (hexInputs[0]) todayEl.style.setProperty("--t-primary", hexInputs[0].value.trim());
-        if (hexInputs[1]) todayEl.style.setProperty("--t-secondary", hexInputs[1].value.trim());
-        if (hexInputs[2]) todayEl.style.setProperty("--t-tint", hexInputs[2].value.trim());
-      }
+              function syncAppearanceFromSettings() {
+    const root = document.documentElement;
+    const hexInputs = Array.from(
+      document.querySelectorAll("#settings input[type='color'], #settings input[type='text']")
+    ).filter((i) => /^#[0-9a-f]{6}$/i.test(i.value.trim()));
 
-      document.getElementById("settings")?.addEventListener("click", () => setTimeout(syncAppearanceFromSettings, 30));
-      document.getElementById("settings")?.addEventListener("input", () => setTimeout(syncAppearanceFromSettings, 30));
-      syncAppearanceFromSettings();
-      renderCalendar();
-      renderGoals();
-      renderHabits();
-      renderTimer();
-      renderPlan();
-      renderWater();
-    })();
+    if (hexInputs[0]) {
+      const primary = hexInputs[0].value.trim();
+      root.style.setProperty("--t-primary", primary);
+      root.style.setProperty("--crestly-primary", primary);
+      root.style.setProperty("--focus-accent", primary);
+    }
+    if (hexInputs[1]) {
+      const secondary = hexInputs[1].value.trim();
+      root.style.setProperty("--t-secondary", secondary);
+      root.style.setProperty("--crestly-secondary", secondary);
+    }
+    if (hexInputs[2]) {
+      const tint = hexInputs[2].value.trim();
+      root.style.setProperty("--t-tint", tint);
+      root.style.setProperty("--crestly-tint", tint);
+    }
+      if (hexInputs[2]) {
+      const tint = hexInputs[2].value.trim();
+      root.style.setProperty("--t-tint", tint);
+      root.style.setProperty("--crestly-tint", tint);
+    }
+  }
 
-
+  document.getElementById("settings")?.addEventListener("click", () => setTimeout(syncAppearanceFromSettings, 30));
+  document.getElementById("settings")?.addEventListener("input", () => setTimeout(syncAppearanceFromSettings, 30));
+  syncAppearanceFromSettings();
+  renderCalendar();
+  renderGoals();
+  renderHabits();
+  renderTimer();
+  renderPlan();
+  renderWater();
+})();
   </script>
 </section>
 
@@ -4247,7 +4300,7 @@ function renderGoals() {
       <h1 style="margin:0 0 4px;">Focus</h1>
       <p style="margin:0; color:var(--text-secondary, #9aa59f); font-size:0.9rem;">One task, one timer. Breaks are part of the work.</p>
     </div>
-    <button class="focus-mode-pill" onclick="switchTab && switchTab('today')">📅 Today's plan</button>
+        <button class="focus-mode-pill" onclick="switchTab && switchTab('planner')">📅 Today's plan</button>
   </div>
 
   <!-- Sub-navigation Pills -->
