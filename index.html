@@ -886,32 +886,43 @@ body[data-theme="light"].glass-mode .card {
 
 /* Sessions Chart & List */
 .sessions-bars {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 10px;
-  height: 150px;
-  padding-top: 20px;
-  margin-top: 10px;
+  gap: 8px;
+  height: 100%;
+  width: 100%;
+  padding: 0 6px;
+  box-sizing: border-box;
 }
 
 .session-bar-col {
+  position: relative;
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  height: 100%;
   justify-content: flex-end;
+  height: 100%;
+  min-width: 0;
 }
 
 .session-bar-fill {
   width: 100%;
   max-width: 34px;
+  min-height: 2px;
   border-radius: 8px 8px 4px 4px;
   background: var(--accent, #34d37d);
-  opacity: 0.85;
+  opacity: 0.9;
   transition: height 0.3s ease;
+}
+
+.session-day-label {
+  position: absolute;
+  bottom: -22px;
+  white-space: nowrap;
 }
 
 .session-filter-row {
@@ -6095,12 +6106,12 @@ renderAll();
   let todayFocusMinutes = 0;
 
   let sessionHistory = JSON.parse(localStorage.getItem('crestly_focus_sessions') || 'null') || [
-    { title: 'Budget review', area: 'Work', date: 'Mon 24 Nov · 09:05', mins: 25 },
-    { title: 'Inbox zero', area: 'Work', date: 'Sun 23 Nov · 10:24', mins: 50 },
-    { title: 'Onboarding screens', area: 'Work', date: 'Sat 22 Nov · 16:07', mins: 25 },
-    { title: 'Deep Work, ch. 6', area: 'Learning', date: 'Fri 21 Nov · 12:46', mins: 25 },
-    { title: 'Morning meditation', area: 'Mind', date: 'Thu 20 Nov · 08:15', mins: 15 }
-  ];
+  { title: 'Budget review', area: 'Work', date: 'Mon 24 Nov · 09:05', mins: 25 },
+  { title: 'Inbox zero', area: 'Work', date: 'Sun 23 Nov · 10:24', mins: 50 },
+  { title: 'Onboarding screens', area: 'Work', date: 'Sat 22 Nov · 16:07', mins: 25 },
+  { title: 'Deep Work, ch. 6', area: 'Learning', date: 'Fri 21 Nov · 12:46', mins: 25 },
+  { title: 'Morning meditation', area: 'Mind', date: 'Thu 20 Nov · 08:15', mins: 15 }
+];
 
   function switchFocusSubtab(tabName, btn) {
     ['timer', 'sessions', 'soundscapes'].forEach(name => {
@@ -6109,7 +6120,14 @@ renderAll();
     });
     document.querySelectorAll('.focus-subtab-btn').forEach(b => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
-    if (tabName === 'sessions') renderFocusSessions('All');
+      if (tabName === 'sessions') {
+    renderFocusSessions('All');
+    const activeRange = document.querySelector('.focus-range-btn.active');
+    const days = activeRange ? parseInt(activeRange.textContent, 10) || 14 : 14;
+    if (typeof window.setFocusChartDays === 'function') {
+      window.setFocusChartDays(days, activeRange);
+    }
+  }
   }
 
   function updateFocusDisplay() {
