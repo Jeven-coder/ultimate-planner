@@ -3362,16 +3362,20 @@ body[data-theme="light"] #topbarNotifList > div {
 
         <div id="t-weather-popover" class="weather-popover">
           <div id="t-pop-city" style="font-size:10px; font-weight:700; letter-spacing:0.08em; color:#9ba8a0; text-transform:uppercase;">INNSBRUCK · NOW</div>
-          <div style="font-size:13px; margin:6px 0 12px;">High 9° · Low -1°</div>
+                  <div id="t-weather-popover" class="weather-popover">
+          <div id="t-pop-city" style="font-size:10px; font-weight:700; letter-spacing:0.08em; color:#9ba8ae; text-transform:uppercase;">NAVAL · NOW</div>
+          <div id="t-pop-range" style="font-size:13px; margin:6px 0 12px;">High --° · Low --°</div>
           <button class="t-btn-red" style="width:100%; font-size:12px;" onclick="tGoToCitySetting()">Change city in Profile</button>
         </div>
 
         <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:20px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.07);">
           <div>
-            <div style="font-size:18px; font-weight:700;">☁ 4°C</div>
-            <div style="font-size:12px; color:var(--text-secondary);">Clear · <span id="t-weather-city">Innsbruck</span></div>
+            <div id="t-weather-temp" style="font-size:18px; font-weight:700;">☁️ --°C</div>
+            <div style="font-size:12px; color:var(--text-secondary);"><span id="t-weather-desc">Loading</span> · <span id="t-weather-city">Naval</span></div>
           </div>
-          <div style="font-size:12px; color:var(--text-secondary);">Sun is up</div>
+          <div id="t-weather-sun" style="font-size:12px; color:var(--text-secondary);">Sun is up</div>
+        </div>
+
         </div>
       </div>
     </div>
@@ -8359,11 +8363,105 @@ clearBtn?.addEventListener("click", () => {
 </script>
 
 <script>
-  (function initTodayCalendarNav() {
-    const labelEl = document.getElementById("t-cal-month-label");
-    const gridEl = document.getElementById("t-cal-grid");
-    if (!labelEl || !gridEl) return;
+function syncLiveDashboardClock() {
+  const now = new Date();
+  let hours = now.getHours();
+  const ampm = hours >= 12 ? "PM" : "AM";
+  const greeting =
+    hours < 12 ? "Good morning" : hours < 18 ? "Good afternoon" : "Good evening";
 
+  hours = hours % 12 || 12;
+  const hh = String(hours).padStart(2, "0");
+  const mm = String(now.getMinutes()).padStart(2, "0");
+
+  const timeEl = document.getElementById("t-clock-time");
+  const ampmEl = document.getElementById("t-clock-ampm");
+  const dateEl = document.getElementById("t-clock-date");
+  const greetEl = document.getElementById("t-greeting-title");
+
+  if (timeEl) timeEl.textContent = `${hh}:${mm}`;
+  if (ampmEl) ampmEl.textContent = ampm;
+  if (dateEl) {
+    dateEl.textContent = now.toLocaleDateString("en-GB", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+  }
+  if (greetEl) greetEl.textContent = greeting;
+}
+
+async function syncLiveDashboardWeather() {
+  let lat = 11.5608;
+  let lon = 124.3975;
+  let city = "Naval";
+
+  try {
+    if (navigator.geolocation) {
+      const pos = await new Promise((resolve, reject) =>
+        navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 5000 })
+      );
+      lat = pos.coords.latitude;
+      lon = pos.coords.longitude;
+
+      const geoRes = await fetch(
+        `https://bigdatacloud.net{lat}&longitude=${lon}&localityLanguage=en`
+      );
+      const geoData = await geoRes.json();
+      city = geoData.city || geoData.locality || city;
+    }
+  } catch (_) {}
+
+  try {
+    const res = await fetch(
+      `https://open-meteo.com{lat}&longitude=${lon}&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min&timezone=auto`
+    );
+    const data = await res.json();
+
+    const temp = Math.round(data.current.temperature_2m);
+    const high = Math.round(data.daily.temperature_2m_max[0]);
+    const low = Math.round(data.daily.temperature_2m_min[0]);
+    const isDay = data.current.is_day === 1;
+    const code = data.current.weather_code;
+
+    const weatherMap = {
+      0: ["☀️", "Clear"],
+      1: ["🌤️", "Mainly clear"],
+      2: ["⛅", "Partly cloudy"],
+      3: ["☁️", "Overcast"],
+      45: ["🌫️", "Foggy"],
+      61: ["🌦️", "Light rain"],
+      63: ["🌧️", "Rain"],
+      80: ["🌦️", "Rain showers"],
+      95: ["⛈️", "Thunderstorm"]
+    };
+    const [icon, label] = weatherMap[code] || ["🌤️", "Clear"];
+
+    const tempEl = document.getElementById("t-weather-temp");
+    const descEl = document.getElementById("t-weather-desc");
+    const cityEl = document.getElementById("t-weather-city");
+    const popCityEl = document.getElementById("t-pop-city");
+    const popRangeEl = document.getElementById("t-pop-range");
+    const sunEl = document.getElementById("t-weather-sun");
+
+    if (tempEl) tempEl.textContent = `${icon} ${temp}°C`;
+    if (descEl) descEl.textContent = label;
+    if (cityEl) cityEl.textContent = city;
+    if (popCityEl) popCityEl.textContent = `${city.toUpperCase()} · NOW`;
+    if (popRangeEl) popRangeEl.textContent = `High ${high}° · Low ${low}°`;
+    if (sunEl) sunEl.textContent = isDay ? "Sun is up" : "Nighttime";
+  } catch (err) {
+    console.error("Weather fetch error:", err);
+  }
+}
+
+syncLiveDashboardClock();
+setInterval(syncLiveDashboardClock, 1000);
+syncLiveDashboardWeather();
+setInterval(syncLiveDashboardWeather, 600000);
+
+(function initTodayCalendarNav() {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     let viewYear = today.getFullYear();
