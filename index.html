@@ -8286,22 +8286,36 @@ notifList?.addEventListener("click", (e) => {
   if (!card) return;
 
   const tag = (card.dataset.tag || "").toLowerCase();
-  const tagToSection = {
-    habit: "habits",
-    water: "water",
-    focus: "focus",
-    task: "tasks"
+
+  // Map each notification tag to the exact sidebar item label / section ID
+  const tagToNav = {
+    habit: { id: "habits", label: "Habits" },
+    water: { id: "wellness", label: "Wellness" },
+    focus: { id: "focus", label: "Focus" },
+    task:  { id: "today", label: "Today" }
   };
 
-  const targetId = tagToSection[tag] || tag;
+  const target = tagToNav[tag] || { id: tag, label: tag };
   notifDropdown?.classList.remove("open");
 
-  const navBtn = document.querySelector(`[data-section="${targetId}"], [data-target="${targetId}"], [data-view="${targetId}"], a[href="#${targetId}"]`);
+  // 1. Try matching by data attribute or href first
+  let navBtn = document.querySelector(
+    `[data-section="${target.id}"], [data-target="${target.id}"], [data-view="${target.id}"], [data-page="${target.id}"], a[href="#${target.id}"]`
+  );
+
+  // 2. Fallback: find the sidebar button/link whose text matches "Habits", "Wellness", or "Focus"
+  if (!navBtn) {
+    const candidates = document.querySelectorAll("aside button, aside a, nav button, nav a, .nav-item, .sidebar-item, [role='button']");
+    navBtn = Array.from(candidates).find(
+      (el) => el.textContent.trim().toLowerCase() === target.label.toLowerCase()
+    );
+  }
+
   if (navBtn) {
     navBtn.click();
   } else {
     document.querySelectorAll(".section").forEach((sec) => {
-      sec.classList.toggle("active", sec.id === targetId);
+      sec.classList.toggle("active", sec.id === target.id);
     });
   }
 });
