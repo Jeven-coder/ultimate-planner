@@ -5759,6 +5759,199 @@ body.light-mode #insights #insGoalsSub * {
     padding-top: 12px !important;
   }
 }
+
+/* =========================================================
+   MOBILE NAVIGATION: TOP BAR, BOTTOM NAV & SLIDE-UP DRAWER
+   ========================================================= */
+@media (max-width: 768px) {
+  /* Hide desktop sidebar on mobile so it never stacks above content */
+  body .sidebar,
+  body.light-mode .sidebar {
+    display: none !important;
+  }
+
+  /* Compact Frosted Mobile Top Bar */
+  .topbar {
+    position: sticky !important;
+    top: 8px !important;
+    left: 0 !important;
+    width: calc(100% - 24px) !important;
+    margin: 8px 12px !important;
+    padding: 8px 12px !important;
+    border-radius: 16px !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    z-index: 90 !important;
+  }
+
+  .mobile-menu-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-primary, #fff);
+    font-size: 16px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* Add bottom padding to main content so the bottom bar never covers cards */
+  main.main,
+  .main {
+    margin-left: 0 !important;
+    padding-bottom: 88px !important;
+  }
+
+  /* Fixed Frosted Glass Bottom Navigation Bar (Today | Focus | Habits | Plan | More) */
+  #mobileBottomNav {
+    position: fixed;
+    bottom: 10px;
+    left: 12px;
+    right: 12px;
+    height: 62px;
+    padding: 6px 8px;
+    border-radius: 20px;
+    background: rgba(18, 22, 20, 0.72);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    z-index: 95;
+  }
+
+  body.light-mode #mobileBottomNav {
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+  }
+
+  .mob-nav-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    border: none;
+    background: transparent;
+    border-radius: 14px;
+    color: var(--text-secondary, #9ba8a0);
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .mob-nav-btn.active {
+    background: var(--crestly-primary, var(--primary, #22c55e)) !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+  }
+
+  /* Slide-Up "Every page" Drawer Overlay (Matches Reference Video) */
+  #mobileNavDrawer {
+    position: fixed;
+    inset: 0;
+    background: rgba(12, 16, 14, 0.86);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    z-index: 200;
+    padding: 20px 16px 32px;
+    overflow-y: auto;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(18px);
+    transition: opacity 0.26s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.26s;
+  }
+
+  body.light-mode #mobileNavDrawer {
+    background: rgba(245, 248, 250, 0.88);
+  }
+
+  #mobileNavDrawer.open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .mob-drawer-quick {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin: 16px 0 20px;
+  }
+
+  .mob-quick-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 6px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--crestly-primary, var(--primary, #22c55e)) 14%, rgba(255,255,255,0.04));
+    border: 1px solid color-mix(in srgb, var(--crestly-primary, var(--primary, #22c55e)) 35%, rgba(255,255,255,0.12));
+    color: var(--text-primary, #fff);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .mob-drawer-group {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 16px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+
+  .mob-drawer-group.active-group {
+    background: color-mix(in srgb, var(--crestly-primary, var(--primary, #22c55e)) 14%, rgba(255,255,255,0.04));
+    border-color: color-mix(in srgb, var(--crestly-primary, var(--primary, #22c55e)) 38%, rgba(255,255,255,0.12));
+  }
+
+  .mob-sub-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .mob-sub-pill {
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-primary, #fff);
+    cursor: pointer;
+  }
+
+  .mob-sub-pill.active {
+    background: var(--crestly-primary, var(--primary, #22c55e)) !important;
+    border-color: var(--crestly-primary, var(--primary, #22c55e)) !important;
+    color: #ffffff !important;
+    font-weight: 600;
+  }
+}
+
+/* Hide mobile-only bars on desktop */
+@media (min-width: 769px) {
+  .mobile-menu-btn,
+  #mobileBottomNav,
+  #mobileNavDrawer {
+    display: none !important;
+  }
+}
   </style>
 
 <!-- Top Bar -->
@@ -11514,6 +11707,147 @@ document.querySelectorAll(".focus-subtab-btn").forEach((btn) => {
     }
   });
 });
+</script>
+
+<script>
+(function () {
+  function initMobileNav() {
+    if (document.getElementById('mobileBottomNav')) return;
+
+    // 1. Add Hamburger Button to Topbar
+    const topbar = document.querySelector('.topbar');
+    if (topbar && !topbar.querySelector('.mobile-menu-btn')) {
+      const burger = document.createElement('button');
+      burger.type = 'button';
+      burger.className = 'mobile-menu-btn';
+      burger.innerHTML = '☰';
+      burger.setAttribute('aria-label', 'Open menu');
+      burger.onclick = () => openMobileDrawer();
+      topbar.insertBefore(burger, topbar.firstChild);
+    }
+
+    // 2. Build Fixed Bottom Navigation Bar (Today | Focus | Habits | Plan | More)
+    const bottomNav = document.createElement('nav');
+    bottomNav.id = 'mobileBottomNav';
+    const mainTabs = [
+      { tab: 'today', icon: '⌂', label: 'Today' },
+      { tab: 'focus', icon: '⏱', label: 'Focus' },
+      { tab: 'habits', icon: '☑', label: 'Habits' },
+      { tab: 'planner', icon: '📅', label: 'Plan' },
+      { tab: 'more', icon: '•••', label: 'More' }
+    ];
+
+    bottomNav.innerHTML = mainTabs.map(t => `
+      <button type="button" class="mob-nav-btn" data-mob-tab="${t.tab}">
+        <span style="font-size:15px; line-height:1;">${t.icon}</span>
+        <span>${t.label}</span>
+      </button>
+    `).join('');
+    document.body.appendChild(bottomNav);
+
+    // 3. Build Full-Screen Frosted Drawer ("Every page" + Quick Actions + Sub-Tabs)
+    const drawer = document.createElement('div');
+    drawer.id = 'mobileNavDrawer';
+    const pages = [
+      { tab: 'today', label: 'Today', subs: [] },
+      { tab: 'focus', label: 'Focus', subs: ['Timer', 'Sessions', 'Soundscapes'] },
+      { tab: 'goals', label: 'Goals', subs: ['Today', 'This week', 'Milestones'] },
+      { tab: 'habits', label: 'Habits', subs: ['Tracker', 'Streaks', 'Year view'] },
+      { tab: 'planner', label: 'Planner', subs: ['Day', 'Week', 'Month'] },
+      { tab: 'wellness', label: 'Wellness', subs: ['Water', 'Sleep', 'Mood'] },
+      { tab: 'journal', label: 'Journal', subs: ['Entries', 'Gratitude'] },
+      { tab: 'insights', label: 'Insights', subs: [] },
+      { tab: 'settings', label: 'Settings', subs: ['Profile', 'Appearance', 'Reminders', 'Data'] }
+    ];
+
+    drawer.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div style="font-size:18px; font-weight:700; color:var(--text-primary);">Jovan</div>
+          <div style="font-size:12px; color:var(--text-secondary);">Every page</div>
+        </div>
+        <button type="button" id="closeMobDrawer" style="width:34px; height:34px; border-radius:10px; border:1px solid rgba(255,255,255,0.14); background:rgba(255,255,255,0.08); color:var(--text-primary); font-size:16px; cursor:pointer;">✕</button>
+      </div>
+      <div class="mob-drawer-quick">
+        <button type="button" class="mob-quick-card" data-mob-go="goals"><span>◎</span><span>New goal</span></button>
+        <button type="button" class="mob-quick-card" data-mob-go="habits"><span>☑</span><span>New habit</span></button>
+        <button type="button" class="mob-quick-card" data-mob-go="planner"><span>▦</span><span>Plan a block</span></button>
+        <button type="button" class="mob-quick-card" data-mob-go="journal"><span>✎</span><span>Journal entry</span></button>
+      </div>
+      <div id="mobDrawerList">
+        ${pages.map(p => `
+          <div class="mob-drawer-group" data-mob-group="${p.tab}">
+            <div class="mob-group-title" data-mob-go="${p.tab}" style="font-size:15px; font-weight:600; color:var(--text-primary); cursor:pointer;">${p.label}</div>
+            ${p.subs.length ? `
+              <div class="mob-sub-pills">
+                ${p.subs.map(s => `<button type="button" class="mob-sub-pill" data-mob-go="${p.tab}" data-mob-sub="${s}">${s}</button>`).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `).join('')}
+      </div>
+    `;
+    document.body.appendChild(drawer);
+
+    function navigateMobile(tab, subLabel) {
+      const sideBtn = document.querySelector(`.sidebar [data-tab="${tab}"], [data-page="${tab}"]`);
+      if (sideBtn) sideBtn.click();
+      if (subLabel) {
+        setTimeout(() => {
+          const section = document.getElementById(tab);
+          if (!section) return;
+          const subBtn = Array.from(section.querySelectorAll('.hab-subtab, button')).find(b => b.textContent.trim().toLowerCase() === subLabel.toLowerCase());
+          if (subBtn) subBtn.click();
+        }, 40);
+      }
+      closeMobileDrawer();
+      syncMobileActive();
+    }
+
+    function openMobileDrawer() {
+      syncMobileActive();
+      drawer.classList.add('open');
+    }
+
+    function closeMobileDrawer() {
+      drawer.classList.remove('open');
+    }
+
+    function syncMobileActive() {
+      const activeSide = document.querySelector('.sidebar .active[data-tab], .sidebar .nav-item.active');
+      const curTab = activeSide ? (activeSide.getAttribute('data-tab') || activeSide.textContent.trim().toLowerCase()) : 'today';
+      bottomNav.querySelectorAll('.mob-nav-btn').forEach(btn => {
+        const t = btn.getAttribute('data-mob-tab');
+        const isMore = t === 'more' && !['today', 'focus', 'habits', 'planner'].includes(curTab);
+        btn.classList.toggle('active', t === curTab || isMore);
+      });
+      drawer.querySelectorAll('.mob-drawer-group').forEach(g => {
+        g.classList.toggle('active-group', g.getAttribute('data-mob-group') === curTab);
+      });
+    }
+
+    document.getElementById('closeMobDrawer').onclick = closeMobileDrawer;
+
+    bottomNav.addEventListener('click', e => {
+      const btn = e.target.closest('.mob-nav-btn');
+      if (!btn) return;
+      const tab = btn.getAttribute('data-mob-tab');
+      if (tab === 'more') openMobileDrawer();
+      else navigateMobile(tab);
+    });
+
+    drawer.addEventListener('click', e => {
+      const target = e.target.closest('[data-mob-go]');
+      if (!target) return;
+      navigateMobile(target.getAttribute('data-mob-go'), target.getAttribute('data-mob-sub'));
+    });
+
+    syncMobileActive();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initMobileNav);
+  else initMobileNav();
+})();
 </script>
 </body>
 </html>
