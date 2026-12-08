@@ -4502,10 +4502,18 @@ function renderGoals() {
   <!-- TAB 2: SESSIONS -->
   <div id="focus-sub-sessions" style="display:none;">
     <div class="focus-card" style="margin-bottom:16px;">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <div class="focus-card-label" style="margin:0;">MINUTES OF FOCUS</div>
-        <span style="font-size:0.78rem; color:var(--text-secondary, #9aa59f);">14 days · goal line 100 min</span>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <div class="focus-card-label" style="margin:0;">MINUTES OF FOCUS</div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <div class="focus-range-pills" style="display:inline-flex; gap:4px; background:rgba(255,255,255,0.06); padding:3px; border-radius:999px; border:1px solid rgba(255,255,255,0.08);">
+          <button type="button" class="focus-range-btn" onclick="setFocusChartDays(7, this)" style="border:none; background:transparent; color:inherit; font-size:11px; font-weight:600; padding:3px 9px; border-radius:999px; cursor:pointer;">7d</button>
+          <button type="button" class="focus-range-btn active" onclick="setFocusChartDays(14, this)" style="border:none; background:transparent; color:inherit; font-size:11px; font-weight:600; padding:3px 9px; border-radius:999px; cursor:pointer;">14d</button>
+          <button type="button" class="focus-range-btn" onclick="setFocusChartDays(28, this)" style="border:none; background:transparent; color:inherit; font-size:11px; font-weight:600; padding:3px 9px; border-radius:999px; cursor:pointer;">28d</button>
+        </div>
+        <span id="focusGoalLineLabel" style="font-size:0.76rem; color:var(--text-secondary, #9aa59f);">· goal line 100 min</span>
       </div>
+    </div>
+
       <div class="sessions-bars" id="sessionsBarChart">
         <div class="session-bar-col"><div class="session-bar-fill" style="height:45%;"></div><span style="font-size:0.72rem;">We</span></div>
         <div class="session-bar-col"><div class="session-bar-fill" style="height:75%;"></div><span style="font-size:0.72rem;">Th</span></div>
@@ -9161,6 +9169,63 @@ document.querySelectorAll(".focus-subtab-btn").forEach((btn) => {
     }
   });
 });
+
+window.setFocusChartDays = function (days, btnEl) {
+  document.querySelectorAll(".focus-range-btn").forEach((b) => b.classList.remove("active"));
+  if (btnEl) btnEl.classList.add("active");
+
+  const chart = document.getElementById("sessionsBarChart");
+  if (!chart) return;
+
+  const presets = {
+    7: [
+      { day: "Sa", h: "60%" },
+      { day: "Su", h: "40%" },
+      { day: "Mo", h: "65%" },
+      { day: "Tu", h: "55%" },
+      { day: "We", h: "85%" },
+      { day: "Th", h: "95%" },
+      { day: "Fr", h: "70%" }
+    ],
+    14: [
+      { day: "We", h: "45%" },
+      { day: "Th", h: "75%" },
+      { day: "Fr", h: "50%" },
+      { day: "Sa", h: "60%" },
+      { day: "Su", h: "40%" },
+      { day: "Mo", h: "65%" },
+      { day: "Tu", h: "55%" },
+      { day: "We", h: "85%" },
+      { day: "Th", h: "95%" },
+      { day: "Fr", h: "70%" }
+    ],
+    28: [
+      { day: "W1", h: "52%" },
+      { day: "W1", h: "68%" },
+      { day: "W1", h: "44%" },
+      { day: "W2", h: "74%" },
+      { day: "W2", h: "80%" },
+      { day: "W2", h: "61%" },
+      { day: "W3", h: "48%" },
+      { day: "W3", h: "88%" },
+      { day: "W3", h: "72%" },
+      { day: "W4", h: "65%" },
+      { day: "W4", h: "92%" },
+      { day: "W4", h: "78%" }
+    ]
+  };
+
+  const bars = presets[days] || presets[14];
+  chart.innerHTML = bars
+    .map(
+      (b, idx) => `
+      <div class="session-bar-col">
+        <div class="session-bar-fill" style="height:${b.h}; animation-delay:${(idx * 0.03).toFixed(2)}s;"></div>
+        <span style="font-size:0.72rem;">${b.day}</span>
+      </div>`
+    )
+    .join("");
+};
 </script>
 </body>
 </html>
