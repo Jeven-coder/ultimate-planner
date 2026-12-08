@@ -1192,8 +1192,38 @@ body.light-mode .notif-item {
 
 body.light .notif-item:hover,
 html.light .notif-item:hover,
+body.light .notif-item:hover,
+html.light .notif-item:hover,
 body.light-mode .notif-item:hover {
   background: rgba(15, 23, 42, 0.08);
+}
+
+/* Quote Card Adaptive Background Picture */
+.quote-banner-card {
+  position: relative;
+  overflow: hidden;
+  background-size: cover !important;
+  background-position: center !important;
+  /* Dark Mode Picture (2nd photo - dusk/night) */
+  background-image: linear-gradient(to top, rgba(11, 15, 23, 0.82) 0%, rgba(11, 15, 23, 0.2) 55%, rgba(11, 15, 23, 0.05) 100%),
+    url("quote-night.png") !important;
+  color: #f8fafc !important;
+  transition: background-image 0.4s ease, color 0.3s ease;
+}
+
+/* Light Mode Picture (1st photo - bright sunrise) */
+body.light .quote-banner-card,
+html.light .quote-banner-card,
+body.light-mode .quote-banner-card {
+  background-image: linear-gradient(to top, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.15) 50%, rgba(255, 255, 255, 0.0) 100%),
+    url("quote-day.png") !important;
+  color: #0f172a !important;
+}
+
+.quote-banner-card > div {
+  position: relative;
+  z-index: 2;
+  color: inherit !important;
 }
 
 /* === GOALS SECTION === */
@@ -3474,10 +3504,9 @@ body[data-theme="light"] #topbarNotifList > div {
       <div style="font-size:11px; color:var(--text-secondary); text-align:center;">Next reminder in 21 min</div>
     </div>
 
-    <div class="t-card" style="display:flex; align-items:flex-end;">
-      <div style="font-size:15px; font-weight:600;">Every morning is a fresh start.</div>
-    </div>
-  </div>
+            <div class="t-card quote-banner-card" style="display:flex; align-items:flex-end;">
+          <div style="font-size:15px; font-weight:600;">Every morning is a fresh start.</div>
+        </div>
 
   <div class="t-card" style="display:flex; align-items:center; gap:14px; padding:14px 20px;">
     <span style="font-size:12px; color:var(--text-secondary); white-space:nowrap;">🌅 Small steps every day</span>
