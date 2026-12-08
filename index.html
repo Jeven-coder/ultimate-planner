@@ -3506,8 +3506,10 @@ body[data-theme="light"] #topbarNotifList > div {
       <div style="font-size:14px; font-weight:600;">💧 Water intake</div>
       <div id="t-water-label" style="font-size:12px; color:var(--text-secondary); margin-top:2px;">9 / 12 glasses</div>
       <div id="t-water-grid" class="t-glasses"></div>
-      <div style="font-size:11px; color:var(--text-secondary); text-align:center;">Next reminder in 21 min</div>
-    </div>
+                <div style="font-size:11px; color:var(--text-secondary); text-align:center; display:flex; justify-content:center; align-items:center; gap:8px;">
+            <span id="t-water-timer">Next reminder in 21 min</span>
+            <button type="button" onclick="testWaterReminderNow()" style="background:none; border:1px solid rgba(148,163,184,0.3); color:inherit; font-size:10px; padding:1px 6px; border-radius:6px; cursor:pointer; opacity:0.75;">Test</button>
+          </div>
 
             <div class="t-card quote-banner-card" style="display:flex; align-items:flex-end;">
           <div style="font-size:15px; font-weight:600;">Every morning is a fresh start.</div>
@@ -3872,7 +3874,7 @@ body[data-theme="light"] #topbarNotifList > div {
   state.quoteIdx = nextIdx;
   const q = jwQuotes[state.quoteIdx];
   document.getElementById("t-quote-text").textContent = q.text;
-  document.getElementById("t-quote-author").innerHTML = `<a href="${q.url}" target="_blank" rel="noopener noreferrer" style="color:inherit; text-decoration:underline; text-underline-offset:3px;">${q.author} (jw.org ↗)</a>`;
+    document.getElementById("t-quote-author").innerHTML = `<a href="${q.url}" target="_blank" rel="noopener noreferrer" style="color:inherit; text-decoration:none;">${q.author} (jw.org ↗)</a>`;
 };
 
 function renderGoals() {
@@ -8529,6 +8531,86 @@ clearBtn?.addEventListener("click", () => {
       new MutationObserver(syncTopbarVisibility).observe(todaySection, { attributes: true, attributeFilter: ["class"] });
     }
   })();
+  let waterReminderSeconds = 21 * 60; // 21 minutes
+
+function playWaterChime() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
+    osc.frequency.setValueAtTime(880, ctx.currentTime + 0.15); // A5
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.5);
+  } catch (_) {}
+}
+
+function showWaterReminderAlert() {
+  playWaterChime();
+
+  // 1. Show visible toast banner on screen
+  const toast = document.createElement("div");
+  toast.textContent = "💧 Time to drink a glass of water!";
+  toast.style.cssText =
+    "position:fixed; bottom:24px; right:24px; z-index:99999; background:#0ea5e9; color:#ffffff; padding:12px 18px; border-radius:12px; font-size:13px; font-weight:600; box-shadow:0 12px 30px rgba(0,0,0,0.35); transition:opacity 0.3s ease;";
+  document.body.appendChild(toast);
+  setTimeout(() => {
+    toast.style.opacity = "0";
+    setTimeout(() => toast.remove(), 350);
+  }, 5000);
+
+  // 2. Send desktop/browser notification if permitted
+  if ("Notification" in window && Notification.permission === "granted") {
+    new Notification("Hydration Reminder", {
+      body: "Time to drink a glass of water!"
+    });
+  }
+}
+
+function updateWaterTimerDisplay() {
+  const timerEl = document.getElementById("t-water-timer");
+  if (!timerEl) return;
+
+  if (waterReminderSeconds <= 0) {
+    showWaterReminderAlert();
+    waterReminderSeconds = 45 * 60; // Reset to 45 min after reminding
+  }
+
+  const mins = Math.floor(waterReminderSeconds / 60);
+  const secs = waterReminderSeconds % 60;
+  timerEl.textContent =
+    mins > 0
+      ? `Next reminder in ${mins} min ${String(secs).padStart(2, "0")}s`
+      : `Next reminder in ${secs}s`;
+
+  waterReminderSeconds--;
+}
+
+// Reset timer whenever a water glass is clicked
+document.getElementById("t-water-grid")?.addEventListener("click", () => {
+  waterReminderSeconds = 45 * 60;
+  updateWaterTimerDisplay();
+  if ("Notification" in window && Notification.permission === "default") {
+    Notification.requestPermission();
+  }
+});
+
+// 5-second test helper
+window.testWaterReminderNow = function () {
+  if ("Notification" in window && Notification.permission === "default") {
+    Notification.requestPermission();
+  }
+  waterReminderSeconds = 5;
+  updateWaterTimerDisplay();
+};
+
+updateWaterTimerDisplay();
+setInterval(updateWaterTimerDisplay, 1000);
 </script>
 
 <script>
