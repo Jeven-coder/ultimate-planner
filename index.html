@@ -2096,6 +2096,7 @@ body.theme-light .quote-banner-card {
     grid-template-columns: 1fr;
   }
 }
+
 .hab-kpi-card {
   background: rgba(24, 32, 28, 0.9);
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -3252,31 +3253,274 @@ body.motion-calm * {
   border-color: var(--accent, #34d37d) !important;
 }
 
-/* Exact Focus glass style for Goals (adapts to Light & Dark mode) */
-body.glass-mode #goals .goals-card,
-body.glass-mode #goals .milestone-card,
-body.glass-mode #goals .goals-subtabs {
-  background: var(--glass-bg, rgba(255, 255, 255, 0.22)) !important;
-  backdrop-filter: blur(var(--glass-blur, 22px)) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(var(--glass-blur, 22px)) saturate(160%) !important;
-  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.35)) !important;
-  box-shadow: var(--glass-shadow, 0 8px 32px rgba(0, 0, 0, 0.12)) !important;
+/* Exact matching frosted glass pill container for Goals & Focus sub-tabs */
+body.glass-mode #goals .goals-subtabs,
+body.glass-mode #focus .focus-subtabs {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 5px !important;
+  border-radius: 999px !important;
+  background: var(--card-bg, rgba(255, 255, 255, 0.08)) !important;
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.18)) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  box-shadow: none !important;
+  margin-bottom: 20px !important;
 }
 
-body.glass-mode:not(.light-mode) #goals .goals-card,
-body.glass-mode:not(.light-mode) #goals .milestone-card,
-body.glass-mode:not(.light-mode) #goals .goals-subtabs {
-  background: var(--glass-bg, rgba(18, 25, 34, 0.38)) !important;
-  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.14)) !important;
+body.glass-mode #goals .goals-card,
+body.glass-mode #goals .milestone-card {
+  background: var(--card-bg, rgba(255, 255, 255, 0.05)) !important;
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08)) !important;
+  border-radius: 18px !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  box-shadow: none !important;
 }
 
 body.glass-mode #goals .goal-task-row {
-  background: rgba(255, 255, 255, 0.14) !important;
-  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
 
 body.glass-mode #goals .goal-task-row:hover {
-  background: rgba(255, 255, 255, 0.24) !important;
+  background: rgba(255, 255, 255, 0.09) !important;
+}
+
+/* Match Focus sub-tabs style & Primary theme color in Goals */
+#goals .goals-subtabs {
+  gap: 8px !important;
+  margin-bottom: 20px !important;
+}
+
+#goals .goals-subtab-btn {
+  padding: 8px 18px !important;
+  border-radius: 999px !important;
+  font-weight: 600 !important;
+  font-size: 0.92rem !important;
+  color: var(--text-primary) !important;
+  background: transparent !important;
+  transition: all 0.2s ease !important;
+}
+
+#goals .goals-subtab-btn.active {
+  background: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12) !important;
+}
+
+#goals .goals-subtab-btn.active span,
+#goals .goals-subtab-btn.active .goals-tab-count {
+  background: rgba(255, 255, 255, 0.22) !important;
+  color: #ffffff !important;
+}
+
+/* Sync all Goals controls with Primary color from Appearance Settings */
+#goalsPrimaryAddBtn,
+#goals .focus-start-btn,
+#goals .goal-area-chip.active {
+  background: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+  color: #ffffff !important;
+}
+
+#goals .goals-ring-fg {
+  stroke: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+}
+
+/* Sync all Goal checkboxes (unchecked border + checked fill) with Primary color */
+#goals .goal-check,
+#goals .goal-checkbox,
+#goals .goal-task-check,
+#goals .goal-task-row [class*="check"] {
+  border-color: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+}
+
+#goals .goal-check.checked,
+#goals .goal-check.done,
+#goals .goal-checkbox.checked,
+#goals .goal-task-check.checked,
+#goals .goal-task-row.done [class*="check"],
+#goals .goal-task-row.completed [class*="check"],
+#goals .goal-task-row [class*="check"].checked,
+#goals input[type="checkbox"]:checked {
+  background-color: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+  border-color: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+  color: #ffffff !important;
+}
+
+/* =========================================================
+   1. SHEER FROSTED GLASS CARDS (Exact Match to Goals Cards)
+   ========================================================= */
+body #habits .hab-kpi-card,
+body.light-mode #habits .hab-kpi-card,
+body #habits .goals-card,
+body.light-mode #habits .goals-card,
+body #habits .hab-matrix-card,
+body.light-mode #habits .hab-matrix-card,
+body #habits .hab-streak-card,
+body.light-mode #habits .hab-streak-card,
+body #habits .hab-year-card,
+body.light-mode #habits .hab-year-card,
+body #habits [class*="hab-"][class*="card"],
+body.light-mode #habits [class*="hab-"][class*="card"],
+body #habits #habViewTracker > div:nth-child(2),
+body.light-mode #habits #habViewTracker > div:nth-child(2),
+body #habits #habViewTracker > div:last-child > div,
+body.light-mode #habits #habViewTracker > div:last-child > div,
+body #habits #habViewStreaks > div,
+body.light-mode #habits #habViewStreaks > div,
+body #habits #habViewYear > div,
+body.light-mode #habits #habViewYear > div {
+  background: rgba(255, 255, 255, 0.04) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-radius: 18px !important;
+}
+
+/* Keep the bottom 4-column grid container transparent so no empty rectangle appears */
+body #habits #habViewTracker > div:last-child,
+body.light-mode #habits #habViewTracker > div:last-child {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* =========================================================
+   2. SUB-TAB GLASS PILL (Exact Match to Goals Sub-Tab Pill)
+   ========================================================= */
+body #habits .hab-subtabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px !important;
+  padding: 4px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: none !important;
+  margin-bottom: 18px !important;
+}
+
+body #habits .hab-subtab {
+  border-radius: 999px !important;
+  padding: 6px 14px !important;
+  font-size: 0.85rem !important;
+  border: none !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
+  background: transparent !important;
+  color: var(--text-primary, #ffffff) !important;
+  font-weight: 500 !important;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+body #habits .hab-subtab:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+body #habits .hab-subtab::after,
+body #habits .hab-subtab.active::after {
+  display: none !important;
+  content: none !important;
+}
+
+body #habits .hab-subtab.active {
+  background: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+
+/* =========================================================
+   2B. TOP-RIGHT "+ New habit" BUTTON (Exact Match to "+ New goal")
+   ========================================================= */
+body #habits .goals-btn-primary {
+  background: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  font-size: 0.85rem !important;
+  padding: 8px 16px !important;
+  border-radius: 999px !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* =========================================================
+   3. MODE-ADAPTIVE READABLE TEXT ACROSS TRACKER, STREAKS & YEAR VIEW
+   ========================================================= */
+
+/* Primary Headings & Big Numbers (Dark in Light Mode, White in Dark Mode) */
+body #habits .hab-kpi-val,
+body #habits .hab-matrix-table td,
+body #habits #habViewTracker > div:last-child > div > div:first-child,
+body #habits #habViewStreaks [class*="val"],
+body #habits #habViewStreaks [class*="num"],
+body #habits #habViewStreaks [class*="big"],
+body #habits #habViewStreaks [class*="title"],
+body #habits #habViewStreaks [class*="name"],
+body #habits [class*="title"],
+body #habits [class*="name"] {
+  color: var(--text-primary, #0f172a) !important;
+  text-shadow: none !important;
+}
+
+/* Subtitles, Descriptions, Percentages, "days" unit & Year View Axis Labels */
+body #habits .hab-kpi-label,
+body #habits .hab-kpi-sub,
+body #habits .hab-matrix-table th,
+body #habits #habViewTracker > div:last-child > div div,
+body #habits #habViewTracker > div:last-child > div span,
+body #habits #habViewStreaks div,
+body #habits #habViewStreaks span,
+body #habits #habViewYear div,
+body #habits #habViewYear span,
+body #habits [class*="sub"],
+body #habits [class*="meta"],
+body #habits [class*="pct"],
+body #habits [class*="desc"],
+body #habits [class*="hint"] {
+  color: var(--text-secondary, #1e293b) !important;
+  opacity: 0.95 !important;
+  text-shadow: none !important;
+}
+
+/* Streaks Filter Chips ("Current run", "Best run", "Name") */
+body #habits #habViewStreaks button {
+  background: rgba(255, 255, 255, 0.14) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  color: var(--text-primary, #0f172a) !important;
+  font-weight: 500 !important;
+}
+
+body #habits #habViewStreaks button.active,
+body #habits #habViewStreaks button[style*="#22c55e"],
+body #habits #habViewStreaks button[style*="#10b981"] {
+  background: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+  border-color: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+
+/* 4. Dynamic Primary Color for Text Labels ("42 day run", "T" column header — Transparent Background) */
+body #habits [class*="run"],
+body #habits [class*="streak"],
+body #habits [style*="color:#22c55e"],
+body #habits [style*="color: #22c55e"],
+body #habits [style*="color:#10b981"],
+body #habits [style*="color: #10b981"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  color: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 </style>
 </head>
@@ -3641,6 +3885,179 @@ body.glass-mode #goals .goal-task-row:hover {
 
  <section id="today" class="section active">
     <style>
+      /* =========================================================
+   HABITS & PLANNER: FULL APPEARANCE THEME SYNC
+   ========================================================= */
+
+/* 1. Habits: Streaks View & Drawer 4-Week Dots */
+#habits .hab-streak-dot.done,
+#habits .hab-streak-dot.active,
+#habits [class*="streak"] [style*="#22c55e"],
+#habits [class*="streak"] [style*="#4ade80"],
+#habits [class*="dot"].done,
+#habits [class*="dot"].completed,
+#habDetailDrawer [class*="dot"].done,
+#habDetailDrawer [class*="dot"].completed {
+  background-color: var(--crestly-primary, var(--primary, #c97a30)) !important;
+  border-color: var(--crestly-primary, var(--primary, #c97a30)) !important;
+}
+
+/* 2. Habits: Year View (Twelve Weeks Heatmap & Rate Bars) */
+#habits .hab-year-cell[data-level="1"],
+#habits .hab-heatmap-cell[data-level="1"] {
+  background-color: color-mix(in srgb, var(--crestly-primary, var(--primary, #c97a30)) 25%, transparent) !important;
+}
+
+#habits .hab-year-cell[data-level="2"],
+#habits .hab-heatmap-cell[data-level="2"] {
+  background-color: color-mix(in srgb, var(--crestly-primary, var(--primary, #c97a30)) 50%, transparent) !important;
+}
+
+#habits .hab-year-cell[data-level="3"],
+#habits .hab-heatmap-cell[data-level="3"] {
+  background-color: color-mix(in srgb, var(--crestly-primary, var(--primary, #c97a30)) 75%, transparent) !important;
+}
+
+#habits .hab-year-cell[data-level="4"],
+#habits .hab-heatmap-cell[data-level="4"],
+#habits .hab-year-cell.full,
+#habits .hab-rate-fill,
+#habits .hab-progress-fill {
+  background-color: var(--crestly-primary, var(--primary, #c97a30)) !important;
+}
+
+/* Hover ring on Year View cells */
+#habits .hab-year-cell:hover,
+#habits .hab-heatmap-cell:hover {
+  outline: 2px solid var(--crestly-primary, var(--primary, #c97a30)) !important;
+}
+
+/* 3. Planner: "Now" Pill, Current Time Line & Done Checkmarks */
+#planner .pln-now-pill,
+#planner .pln-now-badge,
+#planner .pln-time-now-line,
+#planner .pln-now-line {
+  background-color: var(--crestly-primary, var(--primary, #c97a30)) !important;
+  border-color: var(--crestly-primary, var(--primary, #c97a30)) !important;
+}
+
+#planner .pln-now-badge,
+#planner .pln-now-pill {
+  color: #ffffff !important;
+}
+
+/* Done checkmark & secondary accents in Planner */
+#planner .pln-block.done .pln-check,
+#planner .pln-done-check {
+  color: var(--crestly-secondary, var(--secondary, var(--crestly-primary))) !important;
+}
+
+      /* =========================================================
+   PLANNER: GLASSMORPHISM, THEME SYNC & MODE READABILITY
+   ========================================================= */
+
+/* 1. Sheer Frosted Glass Cards & Timeline Blocks */
+#planner .goals-card,
+#planner .pln-block,
+#planner .pln-agenda-item,
+#planner .pln-week-col,
+#planner .pln-month-cell {
+  background: rgba(255, 255, 255, 0.04) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  box-shadow: none !important;
+}
+
+/* Remove extra wrapper boxes on layout grids */
+#planner .pln-day-grid,
+#planner .goals-left-stack,
+#planner .pln-date-nav,
+#planner .pln-week-grid,
+#planner .pln-month-grid {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  border: none !important;
+}
+
+/* 2. Sub-Tab Glass Pill Container (Day | Week | Month) - Matches Habits Sizing */
+#planner .hab-subtabs {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px !important;
+  padding: 6px !important;
+  margin-top: 14px;
+  margin-bottom: 18px;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+#planner .hab-subtab {
+  padding: 10px 22px !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  border-radius: 999px !important;
+  border: none !important;
+  border-bottom: none !important;
+  color: var(--text-primary) !important;
+  background: transparent !important;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+#planner .hab-subtab.active {
+  background: var(--crestly-primary, var(--primary, var(--accent))) !important;
+  color: #ffffff !important;
+}
+
+#planner .hab-subtab::after {
+  display: none !important;
+}
+
+/* 3. Dynamic Primary Theme Color Sync */
+#planner .hab-subtab.active,
+#planner .goals-btn-primary {
+  background: var(--crestly-primary, var(--primary, var(--accent))) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+}
+
+#planner .focus-mode-pill,
+#planner .pln-nav-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text-primary);
+}
+
+#planner .focus-mode-pill:hover,
+#planner .pln-nav-btn:hover {
+  border-color: var(--crestly-primary, var(--primary, var(--accent)));
+  color: var(--crestly-primary, var(--primary, var(--accent)));
+}
+
+/* Transparent text badges for active/current time markers & tags */
+#planner .pln-now-label,
+#planner .pln-tag-badge,
+#planner .pln-today-label {
+  background: transparent !important;
+  color: var(--crestly-primary, var(--primary, var(--accent))) !important;
+}
+
+/* 4. Mode-Adaptive Typography (Light & Dark Mode) */
+#planner h1,
+#planner strong,
+#planner #plnDayHeading,
+#planner .goals-card-label {
+  color: var(--text-primary) !important;
+}
+
+#planner .pln-hour-label,
+#planner .pln-empty-state {
+  color: var(--text-secondary) !important;
+}
       /* Circular View Transition Wipe for Theme Toggle */
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -3769,6 +4186,1413 @@ body[data-theme="light"] #topbarNotifList > div {
     @media (max-width: 860px) {
       #today .t-grid-2 { grid-template-columns: 1fr; }
     }
+
+    /* Optional: Sync Card Glass Tint with Settings -> Tint (#231d19) */
+#habits .goals-card,
+#planner .goals-card,
+#planner .pln-block {
+  background: color-mix(in srgb, var(--crestly-tint, rgba(255, 255, 255, 0.04)) 28%, transparent) !important;
+}
+
+/* Catch-all for JS-rendered green dots/squares */
+#habits [style*="34, 197, 94"],
+#habits [style*="#22c55e"],
+#habits [style*="#16a34a"],
+#habits [style*="#4ade80"],
+#planner [style*="34, 197, 94"],
+#planner [style*="#22c55e"] {
+  background-color: var(--crestly-primary, var(--primary, #c97a30)) !important;
+  border-color: var(--crestly-primary, var(--primary, #c97a30)) !important;
+}
+
+/* Habits: Year View Heatmap Cells (.hab-hm-l1 to .hab-hm-l4) */
+#habits .hab-hm-cell.hab-hm-l1 {
+  background-color: color-mix(in srgb, var(--crestly-primary, var(--primary, #c97a30)) 25%, transparent) !important;
+}
+
+#habits .hab-hm-cell.hab-hm-l2 {
+  background-color: color-mix(in srgb, var(--crestly-primary, var(--primary, #c97a30)) 50%, transparent) !important;
+}
+
+#habits .hab-hm-cell.hab-hm-l3 {
+  background-color: color-mix(in srgb, var(--crestly-primary, var(--primary, #c97a30)) 75%, transparent) !important;
+}
+
+#habits .hab-hm-cell.hab-hm-l4 {
+  background-color: var(--crestly-primary, var(--primary, #c97a30)) !important;
+}
+
+#habits .hab-hm-cell:hover {
+  outline: 2px solid var(--crestly-primary, var(--primary, #c97a30)) !important;
+}
+
+/* =========================================================
+   FOCUS: GLASSMORPHISM, MODE READABILITY & TOOLTIP FIX
+   ========================================================= */
+
+/* 1. Sheer Frosted Glass Cards & Mode-Adaptive Tint */
+#focus .goals-card,
+#focus .foc-card,
+#focus [class*="session-card"] {
+  background: color-mix(in srgb, var(--crestly-tint, rgba(255, 255, 255, 0.04)) 28%, transparent) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+/* Light Mode Card Border & Text Contrast */
+body.light #focus .goals-card,
+body[data-theme="light"] #focus .goals-card {
+  background: rgba(255, 255, 255, 0.45) !important;
+  border: 1px solid rgba(255, 255, 255, 0.55) !important;
+}
+
+/* 2. Sub-Tab Glass Pill Container (Timer | Sessions | Soundscapes) */
+#focus .hab-subtabs {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px !important;
+  padding: 6px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+#focus .hab-subtab {
+  padding: 10px 22px !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  border-radius: 999px !important;
+  border-bottom: none !important;
+  color: var(--text-primary) !important;
+  background: transparent !important;
+}
+
+#focus .hab-subtab::after {
+  display: none !important;
+}
+
+/* 3. Dynamic Primary Theme Color Sync */
+#focus .hab-subtab.active,
+#focus .area-pill.active,
+#focus .goals-btn-primary,
+#focus [class*="bar-fill"],
+#focus [style*="#22c55e"],
+#focus [style*="34, 197, 94"] {
+  background-color: var(--crestly-primary, var(--primary, #c97a30)) !important;
+  color: #ffffff !important;
+}
+
+/* 4. Mode-Adaptive Typography (Light & Dark Mode) */
+#focus h1,
+#focus h2,
+#focus strong,
+#focus .goals-card-label,
+#focus [class*="title"],
+#focus [class*="duration"] {
+  color: var(--text-primary) !important;
+}
+
+#focus p,
+#focus [class*="meta"],
+#focus [class*="sub"],
+#focus [class*="axis"],
+#focus [class*="day"] {
+  color: var(--text-secondary) !important;
+}
+
+/* 5. Unclipped, High-Contrast Hover Tooltip */
+#focus [class*="chart"],
+#focus [class*="bar"] {
+  overflow: visible !important;
+}
+
+#focus [class*="tooltip"],
+#focus [class*="tip"] {
+  white-space: nowrap !important;
+  height: auto !important;
+  min-height: max-content !important;
+  overflow: visible !important;
+  line-height: 1.35 !important;
+  z-index: 999 !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  bottom: calc(100% + 10px) !important;
+  background: rgba(18, 22, 20, 0.94) !important;
+  color: #ffffff !important;
+  padding: 6px 12px !important;
+  border-radius: 8px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3) !important;
+  pointer-events: none;
+}
+
+/* Force ALL inner text lines (e.g., "32m" and "Fri 13 Nov") to stay crisp white */
+#focus [class*="tooltip"] *,
+#focus [class*="tip"] * {
+  color: #ffffff !important;
+  line-height: 1.35 !important;
+}
+
+/* Clamp the very first (leftmost) bar's tooltip so it never goes off the left card edge */
+#focus [class*="chart"] > div:first-child [class*="tooltip"],
+#focus [class*="bars"] > div:first-child [class*="tooltip"] {
+  left: 0 !important;
+  transform: none !important;
+}
+
+/* =========================================================
+   PLANNER: EXACT 1-TO-1 MATCH TO HABITS GLASSMORPHISM
+   ========================================================= */
+
+/* 1. Sheer Frosted Glass Cards & Timeline Blocks (Matches Habits Lines 3375-3379) */
+body #planner .goals-card,
+body.light-mode #planner .goals-card,
+body #planner .pln-block,
+body.light-mode #planner .pln-block,
+body #planner [class*="pln-block"],
+body.light-mode #planner [class*="pln-block"],
+body #planner [class*="slot"],
+body.light-mode #planner [class*="slot"],
+body #planner [class*="event"],
+body.light-mode #planner [class*="event"],
+body #planner .pln-agenda-item,
+body.light-mode #planner .pln-agenda-item {
+  background: rgba(255, 255, 255, 0.04) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+}
+
+/* Slightly smaller radius on compact inner timeline slots so they nest cleanly */
+body #planner .pln-block,
+body.light-mode #planner .pln-block,
+body #planner [class*="pln-block"],
+body.light-mode #planner [class*="pln-block"] {
+  border-radius: 12px !important;
+}
+
+/* Keep outer layout wrappers transparent */
+body #planner .pln-day-grid,
+body.light-mode #planner .pln-day-grid,
+body #planner .goals-left-stack,
+body.light-mode #planner .goals-left-stack,
+body #planner .pln-date-nav,
+body.light-mode #planner .pln-date-nav,
+body #planner .pln-week-grid,
+body.light-mode #planner .pln-week-grid,
+body #planner .pln-month-grid,
+body.light-mode #planner .pln-month-grid {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* 2. Sub-Tab Glass Pill (Exact Match to Habits Lines 3395-3432) */
+body #planner .hab-subtabs,
+body.light-mode #planner .hab-subtabs {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 4px !important;
+  padding: 4px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: none !important;
+  margin-bottom: 18px !important;
+}
+
+body #planner .hab-subtab,
+body.light-mode #planner .hab-subtab {
+  border-radius: 999px !important;
+  padding: 6px 14px !important;
+  font-size: 0.85rem !important;
+  border: none !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
+  background: transparent !important;
+  color: var(--text-primary, #ffffff) !important;
+  font-weight: 500 !important;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+body #planner .hab-subtab:hover:not(.active),
+body.light-mode #planner .hab-subtab:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+body #planner .hab-subtab::after,
+body #planner .hab-subtab.active::after,
+body.light-mode #planner .hab-subtab::after,
+body.light-mode #planner .hab-subtab.active::after {
+  display: none !important;
+  content: none !important;
+}
+
+body #planner .hab-subtab.active,
+body.light-mode #planner .hab-subtab.active,
+body #planner .goals-btn-primary,
+body.light-mode #planner .goals-btn-primary {
+  background: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+  border-color: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+
+/* 3. Mode-Adaptive Typography (Matches Habits Lines 3460-3491) */
+body #planner h1,
+body.light-mode #planner h1,
+body #planner strong,
+body.light-mode #planner strong,
+body #planner #plnDayHeading,
+body.light-mode #planner #plnDayHeading,
+body #planner .goals-card-label,
+body.light-mode #planner .goals-card-label,
+body #planner [class*="title"],
+body.light-mode #planner [class*="title"] {
+  color: var(--text-primary, #0f172a) !important;
+  text-shadow: none !important;
+}
+
+body #planner p,
+body.light-mode #planner p,
+body #planner .pln-hour-label,
+body.light-mode #planner .pln-hour-label,
+body #planner [class*="meta"],
+body.light-mode #planner [class*="meta"],
+body #planner [class*="sub"],
+body.light-mode #planner [class*="sub"] {
+  color: var(--text-secondary, #1e293b) !important;
+  opacity: 0.95 !important;
+  text-shadow: none !important;
+}
+
+/* 4. Planner Slide-Over Detail Drawer (Frosted Glass + Readable Text) */
+body #plnDrawer,
+body #plnBlockDrawer,
+body [id*="plnDrawer"],
+body [class*="pln-drawer"] {
+  background: rgba(24, 28, 26, 0.78) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+body.light-mode #plnDrawer,
+body.light-mode #plnBlockDrawer,
+body.light-mode [id*="plnDrawer"],
+body.light-mode [class*="pln-drawer"] {
+  background: rgba(255, 255, 255, 0.78) !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.45) !important;
+}
+
+body #plnDrawer *,
+body.light-mode #plnDrawer *,
+body #plnBlockDrawer *,
+body.light-mode #plnBlockDrawer *,
+body [id*="plnDrawer"] *,
+body.light-mode [id*="plnDrawer"] *,
+body [class*="pln-drawer"] *,
+body.light-mode [class*="pln-drawer"] * {
+  color: var(--text-primary);
+}
+
+/* =========================================================
+   PLANNER: CLEAN NOW-LINE, NO EXTRA BORDERS & THEME CHECKMARK
+   ========================================================= */
+
+/* 1. Remove extra borders from empty hour rows & inner wrappers */
+body #planner [class*="slot"],
+body.light-mode #planner [class*="slot"],
+body #planner [class*="hour-row"],
+body.light-mode #planner [class*="hour-row"],
+body #planner [class*="grid-row"],
+body.light-mode #planner [class*="grid-row"] {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* 2. Crisp 2px Current-Time Line ("10:24") — No Thick Orange Box */
+body #planner [class*="now"],
+body.light-mode #planner [class*="now"] {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Style the actual horizontal line & "10:24" timestamp in your Primary color */
+body #planner [class*="now-line"],
+body.light-mode #planner [class*="now-line"],
+body #planner [class*="now"] hr,
+body.light-mode #planner [class*="now"] hr,
+body #planner [class*="now"] > div:first-child {
+  height: 2px !important;
+  background: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+  border: none !important;
+  border-radius: 999px !important;
+}
+
+body #planner [class*="now"] span,
+body.light-mode #planner [class*="now"] span,
+body #planner [class*="now-time"],
+body.light-mode #planner [class*="now-time"],
+body #planner [class*="now-label"],
+body.light-mode #planner [class*="now-label"] {
+  background: transparent !important;
+  border: none !important;
+  color: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+  font-weight: 700 !important;
+}
+
+/* 3. Transparent Checkmark Icon (Auto-Syncs with Settings -> Appearance) */
+body #planner [class*="check"],
+body.light-mode #planner [class*="check"],
+body #planner .pln-done,
+body.light-mode #planner .pln-done,
+body #planner .pln-block [style*="#22c55e"],
+body.light-mode #planner .pln-block [style*="#22c55e"],
+body #planner .pln-block [style*="34, 197, 94"],
+body.light-mode #planner .pln-block [style*="34, 197, 94"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+}
+
+/* Ensure SVG checkmarks inside Planner also follow your Primary color */
+body #planner [class*="check"] svg,
+body.light-mode #planner [class*="check"] svg,
+body #planner .pln-block.done svg,
+body.light-mode #planner .pln-block.done svg {
+  stroke: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+  color: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+}
+
+/* Clean Flex Now-Line: Line stops cleanly BEFORE 10:24 (no strikethrough) */
+body #planner .pln-now-line,
+body.light-mode #planner .pln-now-line {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  width: 100% !important;
+  height: auto !important;
+  position: relative !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  margin: 6px 0 !important;
+}
+
+/* Completely disable any old pseudo-element line that cuts across the text */
+body #planner .pln-now-line::before,
+body #planner .pln-now-line::after,
+body.light-mode #planner .pln-now-line::before,
+body.light-mode #planner .pln-now-line::after {
+  display: none !important;
+  content: none !important;
+  width: 0 !important;
+}
+
+/* Line segment: occupies ONLY the space to the left of 10:24 */
+body #planner .pln-now-bar,
+body.light-mode #planner .pln-now-bar {
+  position: static !important;
+  display: block !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  height: 2px !important;
+  border-radius: 999px !important;
+  background: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+}
+
+/* 10:24 Timestamp: sits cleanly to the right of the line with zero overlap */
+body #planner .pln-now-time,
+body.light-mode #planner .pln-now-time {
+  position: static !important;
+  display: inline-block !important;
+  flex: 0 0 auto !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  background: transparent !important;
+  color: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+  white-space: nowrap !important;
+}
+
+/* 10:24 Timestamp synced with Settings -> Appearance */
+body #planner .pln-now-time,
+body.light-mode #planner .pln-now-time {
+  flex: 0 0 auto !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  background: transparent !important;
+  color: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+  white-space: nowrap !important;
+}
+
+body #planner .pln-now-pill,
+body.light-mode #planner .pln-now-pill {
+  background: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+  color: #ffffff !important;
+  border: none !important;
+}
+
+/* Month View: Sync Today Cell Highlight Border with Settings -> Appearance */
+body #planner .pln-mo-cell.today,
+body.light-mode #planner .pln-mo-cell.today {
+  border: 1.5px solid var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--crestly-primary, var(--primary, #22c55e)) 35%, transparent) !important;
+}
+
+/* =========================================================
+   WELLNESS: SHEER GLASSMORPHISM, THEME SYNC & READABILITY
+   ========================================================= */
+
+/* 1. Sheer Frosted Glass Cards (Matches Habits & Planner 1-to-1) */
+body #wellness .goals-card,
+body.light-mode #wellness .goals-card,
+body #wellness [class*="wln-card"],
+body.light-mode #wellness [class*="wln-card"] {
+  background: rgba(255, 255, 255, 0.04) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+}
+
+/* Frosted Glass Inputs & Rested / Mood Selector Tiles */
+body #wellness input,
+body.light-mode #wellness input,
+body #wellness select,
+body.light-mode #wellness select,
+body #wellness [class*="rested"] button,
+body.light-mode #wellness [class*="rested"] button,
+body #wellness [class*="mood"] button,
+body.light-mode #wellness [class*="mood"] button,
+body #wellness [class*="opt"],
+body.light-mode #wellness [class*="opt"] {
+  background: rgba(255, 255, 255, 0.06) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: var(--text-primary, #0f172a) !important;
+  box-shadow: none !important;
+}
+
+/* Selected Rested / Mood Option Syncs with Settings -> Appearance */
+body #wellness [class*="rested"] button.active,
+body.light-mode #wellness [class*="rested"] button.active,
+body #wellness [class*="mood"] button.active,
+body.light-mode #wellness [class*="mood"] button.active,
+body #wellness [class*="opt"].active,
+body.light-mode #wellness [class*="opt"].active {
+  background: color-mix(in srgb, var(--crestly-primary, var(--primary, #22c55e)) 18%, transparent) !important;
+  border-color: var(--crestly-primary, var(--primary, #22c55e)) !important;
+}
+
+/* 2. Sub-Tab Glass Pill (Water | Sleep | Mood — Matches Habits & Planner) */
+body #wellness .hab-subtabs,
+body.light-mode #wellness .hab-subtabs {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 4px !important;
+  padding: 4px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: none !important;
+  margin-bottom: 18px !important;
+}
+
+body #wellness .hab-subtab,
+body.light-mode #wellness .hab-subtab {
+  border-radius: 999px !important;
+  padding: 6px 14px !important;
+  font-size: 0.85rem !important;
+  border: none !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
+  background: transparent !important;
+  color: var(--text-primary, #ffffff) !important;
+  font-weight: 500 !important;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+body #wellness .hab-subtab:hover:not(.active),
+body.light-mode #wellness .hab-subtab:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+body #wellness .hab-subtab::after,
+body #wellness .hab-subtab.active::after,
+body.light-mode #wellness .hab-subtab::after,
+body.light-mode #wellness .hab-subtab.active::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* 3. Dynamic Primary Theme Color Sync (Settings -> Appearance) */
+body #wellness .hab-subtab.active,
+body.light-mode #wellness .hab-subtab.active,
+body #wellness .goals-btn-primary,
+body.light-mode #wellness .goals-btn-primary,
+body #wellness button[class*="save"],
+body.light-mode #wellness button[class*="save"],
+body #wellness [class*="toggle"] button.active,
+body.light-mode #wellness [class*="toggle"] button.active,
+body #wellness [class*="pill"].active,
+body.light-mode #wellness [class*="pill"].active,
+body #wellness [style*="#22c55e"],
+body.light-mode #wellness [style*="#22c55e"],
+body #wellness [style*="34, 197, 94"],
+body.light-mode #wellness [style*="34, 197, 94"] {
+  background: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+  border-color: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+
+/* Sync SVG Chart Line, Area Fill, Dots & Legend in Thirty Nights Chart */
+body #wellness svg path[stroke="#22c55e"],
+body #wellness svg path[stroke="#10b981"],
+body #wellness svg polyline,
+body #wellness svg circle[fill="#22c55e"],
+body #wellness svg circle[stroke="#22c55e"] {
+  stroke: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+}
+
+body #wellness svg circle[fill="#22c55e"] {
+  fill: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+}
+
+body #wellness svg linearGradient stop {
+  stop-color: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+}
+
+/* 4. Mode-Adaptive Typography (Light & Dark Mode) */
+body #wellness h1,
+body.light-mode #wellness h1,
+body #wellness strong,
+body.light-mode #wellness strong,
+body #wellness .goals-card-label,
+body.light-mode #wellness .goals-card-label,
+body #wellness [class*="val"],
+body.light-mode #wellness [class*="val"],
+body #wellness [class*="stat"],
+body.light-mode #wellness [class*="stat"] {
+  color: var(--text-primary, #0f172a) !important;
+  text-shadow: none !important;
+}
+
+body #wellness p,
+body.light-mode #wellness p,
+body #wellness label,
+body.light-mode #wellness label,
+body #wellness [class*="meta"],
+body.light-mode #wellness [class*="meta"],
+body #wellness [class*="sub"],
+body.light-mode #wellness [class*="sub"],
+body #wellness [class*="axis"],
+body.light-mode #wellness [class*="axis"] {
+  color: var(--text-secondary, #1e293b) !important;
+  opacity: 0.95 !important;
+  text-shadow: none !important;
+}
+
+/* Make Sleep & Mood KPI mini-cards sheer frosted glass like Habits & Planner */
+body #wellness .wln-kpi,
+body.light-mode #wellness .wln-kpi,
+body #wellness [class*="kpi"],
+body.light-mode #wellness [class*="kpi"],
+body #wellness [class*="stat-card"],
+body.light-mode #wellness [class*="stat-card"] {
+  background: rgba(255, 255, 255, 0.04) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+}
+/* =========================================================
+   WELLNESS (WATER): RING, FILLED GLASSES & TEXT CONTRAST
+   ========================================================= */
+
+/* 1. Sync Circular Progress Ring (#wlnWaterRing) with Settings -> Appearance */
+body #wellness #wlnWaterRing,
+body.light-mode #wellness #wlnWaterRing,
+body #wellness svg circle[stroke="#22c55e"],
+body #wellness svg circle[stroke="#10b981"],
+body #wellness svg circle[stroke="#38bdf8"] {
+  stroke: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+}
+
+/* 2. Sync Filled Water Glasses (.wln-cup-btn.filled) with Settings -> Appearance */
+body #wellness .wln-cup-btn.filled,
+body.light-mode #wellness .wln-cup-btn.filled {
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--crestly-primary, var(--primary, var(--accent, #22c55e))) 72%, transparent) 0%,
+    color-mix(in srgb, var(--crestly-primary, var(--primary, var(--accent, #22c55e))) 32%, transparent) 100%
+  ) !important;
+  border-color: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+  color: #ffffff !important;
+}
+
+/* Hover & Unfilled Glass Styling */
+body #wellness .wln-cup-btn:not(.filled),
+body.light-mode #wellness .wln-cup-btn:not(.filled) {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: var(--text-secondary) !important;
+}
+
+/* 3. Fix Faint Light Mode Text on Water Card (2,000 ml, subtitles, Daily goal) */
+body #wellness #wlnMlTotal,
+body.light-mode #wellness #wlnMlTotal,
+body #wellness #wlnRingFraction,
+body.light-mode #wellness #wlnRingFraction,
+body #wellness #wlnGoalLabel,
+body.light-mode #wellness #wlnGoalLabel {
+  color: var(--text-primary, #0f172a) !important;
+}
+
+body #wellness #wlnRemainingText,
+body.light-mode #wellness #wlnRemainingText,
+body #wellness #wlnTwoWeekSub,
+body.light-mode #wellness #wlnTwoWeekSub,
+body #wellness #wlnViewWater span,
+body.light-mode #wellness #wlnViewWater span {
+  color: var(--text-secondary, #1e293b) !important;
+}
+
+/* Keep "+250" text inside filled glasses crisp white */
+body #wellness .wln-cup-btn.filled span,
+body.light-mode #wellness .wln-cup-btn.filled span {
+  color: #ffffff !important;
+}
+
+/* =========================================================
+   WELLNESS (SLEEP & MOOD): CRISP LIGHT/DARK READABILITY
+   ========================================================= */
+
+/* 1. Sleep Top KPI Labels ("Last night", "7-night average") & Inactive Toggle ("Hours") */
+body #wellness #wlnViewSleep div,
+body.light-mode #wellness #wlnViewSleep div,
+body #wellness #wlnViewSleep span,
+body.light-mode #wellness #wlnViewSleep span {
+  color: var(--text-primary, #0f172a) !important;
+}
+
+/* Keep the active "Rested" / "Hours" button text crisp white */
+body #wellness #wlnViewSleep button.active,
+body.light-mode #wellness #wlnViewSleep button.active,
+body #wellness #wlnViewSleep .goals-btn-primary,
+body.light-mode #wellness #wlnViewSleep .goals-btn-primary {
+  color: #ffffff !important;
+}
+
+/* 2. Mood Emoji Tiles ("Low", "Meh", "Okay", "Good", "Great") */
+body #wellness .wln-emoji-btn,
+body.light-mode #wellness .wln-emoji-btn {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  color: var(--text-primary, #0f172a) !important;
+}
+
+body #wellness .wln-emoji-btn *,
+body.light-mode #wellness .wln-emoji-btn * {
+  color: var(--text-primary, #0f172a) !important;
+  opacity: 1 !important;
+}
+
+body #wellness .wln-emoji-btn.active,
+body.light-mode #wellness .wln-emoji-btn.active {
+  background: color-mix(in srgb, var(--crestly-primary, var(--primary, #22c55e)) 22%, transparent) !important;
+  border-color: var(--crestly-primary, var(--primary, #22c55e)) !important;
+}
+
+/* 3. Mood Bottom KPI Cards ("30-day average", "Good or great", "Logged") */
+body #wellness #wlnViewMood div,
+body.light-mode #wellness #wlnViewMood div,
+body #wellness #wlnViewMood span,
+body.light-mode #wellness #wlnViewMood span {
+  color: var(--text-primary, #0f172a) !important;
+}
+
+/* Keep the "Log mood" primary button text crisp white */
+body #wellness #wlnViewMood .goals-btn-primary,
+body.light-mode #wellness #wlnViewMood .goals-btn-primary,
+body #wellness #wlnViewMood button[onclick*="logMoodEntry"],
+body.light-mode #wellness #wlnViewMood button[onclick*="logMoodEntry"] {
+  color: #ffffff !important;
+}
+
+/* 4. Keep SVG Tooltip Text Crisp White on Both Charts */
+body #wellness svg .wln-tt-val,
+body.light-mode #wellness svg .wln-tt-val {
+  fill: #ffffff !important;
+}
+
+body #wellness svg .wln-tt-date,
+body.light-mode #wellness svg .wln-tt-date {
+  fill: #cbd5e1 !important;
+}
+
+/* =========================================================
+   JOURNAL: SHEER GLASSMORPHISM, THEME SYNC & READABILITY
+   ========================================================= */
+
+/* 1. Sheer Frosted Glass Cards, Search Bar, Prompt Banner & Entry Cards */
+body #journal .goals-card,
+body.light-mode #journal .goals-card,
+body #journal [class*="jrn-card"],
+body.light-mode #journal [class*="jrn-card"],
+body #journal [class*="jrn-entry"],
+body.light-mode #journal [class*="jrn-entry"],
+body #journal [class*="jrn-prompt"],
+body.light-mode #journal [class*="jrn-prompt"],
+body #journal [class*="jrn-search"],
+body.light-mode #journal [class*="jrn-search"],
+body #journal [class*="search-bar"],
+body.light-mode #journal [class*="search-bar"],
+body #journal [class*="filter-bar"],
+body.light-mode #journal [class*="filter-bar"] {
+  background: rgba(255, 255, 255, 0.04) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+}
+
+/* Search Input & Tag Pills Inside the Search/Filter Bar */
+body #journal input,
+body.light-mode #journal input,
+body #journal textarea,
+body.light-mode #journal textarea {
+  background: transparent !important;
+  color: var(--text-primary, #0f172a) !important;
+}
+
+body #journal input::placeholder,
+body.light-mode #journal input::placeholder,
+body #journal textarea::placeholder,
+body.light-mode #journal textarea::placeholder {
+  color: var(--text-secondary, #1e293b) !important;
+  opacity: 0.8 !important;
+}
+
+/* Inactive Filter Chips (#family, #focus, etc.) & Entry Hashtag Pills */
+body #journal [class*="tag"],
+body.light-mode #journal [class*="tag"],
+body #journal [class*="chip"],
+body.light-mode #journal [class*="chip"],
+body #journal [class*="pill"]:not(.active),
+body.light-mode #journal [class*="pill"]:not(.active),
+body #journal button[class*="write"],
+body.light-mode #journal button[class*="write"],
+body #journal .jrn-write-btn,
+body.light-mode #journal .jrn-write-btn {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: var(--text-primary, #0f172a) !important;
+  box-shadow: none !important;
+}
+
+/* 2. Sub-Tab Glass Pill (Entries | Gratitude — Matches Habits, Planner & Wellness) */
+body #journal .hab-subtabs,
+body.light-mode #journal .hab-subtabs {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 4px !important;
+  padding: 4px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: none !important;
+  margin-bottom: 18px !important;
+}
+
+body #journal .hab-subtab,
+body.light-mode #journal .hab-subtab {
+  border-radius: 999px !important;
+  padding: 6px 14px !important;
+  font-size: 0.85rem !important;
+  border: none !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
+  background: transparent !important;
+  color: var(--text-primary, #ffffff) !important;
+  font-weight: 500 !important;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+body #journal .hab-subtab:hover:not(.active),
+body.light-mode #journal .hab-subtab:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+body #journal .hab-subtab::after,
+body #journal .hab-subtab.active::after,
+body.light-mode #journal .hab-subtab::after,
+body.light-mode #journal .hab-subtab.active::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* 3. Dynamic Primary Theme Color Sync (Settings -> Appearance) */
+body #journal .hab-subtab.active,
+body.light-mode #journal .hab-subtab.active,
+body #journal .goals-btn-primary,
+body.light-mode #journal .goals-btn-primary,
+body #journal [class*="tag"].active,
+body.light-mode #journal [class*="tag"].active,
+body #journal [class*="chip"].active,
+body.light-mode #journal [class*="chip"].active,
+body #journal [class*="pill"].active,
+body.light-mode #journal [class*="pill"].active,
+body #journal [style*="#22c55e"],
+body.light-mode #journal [style*="#22c55e"],
+body #journal [style*="34, 197, 94"],
+body.light-mode #journal [style*="34, 197, 94"] {
+  background: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+  border-color: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+
+/* 4. Mode-Adaptive Typography (Fixes Invisible White Entry Titles in Light Mode) */
+body #journal h1,
+body.light-mode #journal h1,
+body #journal h2,
+body.light-mode #journal h2,
+body #journal h3,
+body.light-mode #journal h3,
+body #journal strong,
+body.light-mode #journal strong,
+body #journal .goals-card-label,
+body.light-mode #journal .goals-card-label,
+body #journal [class*="title"],
+body.light-mode #journal [class*="title"] {
+  color: var(--text-primary, #0f172a) !important;
+  text-shadow: none !important;
+}
+
+body #journal p,
+body.light-mode #journal p,
+body #journal [class*="body"],
+body.light-mode #journal [class*="body"],
+body #journal [class*="excerpt"],
+body.light-mode #journal [class*="excerpt"],
+body #journal [class*="date"],
+body.light-mode #journal [class*="date"],
+body #journal [class*="meta"],
+body.light-mode #journal [class*="meta"],
+body #journal [class*="sub"],
+body.light-mode #journal [class*="sub"] {
+  color: var(--text-secondary, #1e293b) !important;
+  opacity: 0.95 !important;
+  text-shadow: none !important;
+}
+
+/* Keep Mood Badges (Good, Great, Meh) Clean & Readable */
+body #journal [class*="mood"],
+body.light-mode #journal [class*="mood"] {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  color: var(--text-primary, #0f172a) !important;
+}
+
+/* =========================================================
+   JOURNAL (ENTRIES & GRATITUDE): CRISP LIGHT/DARK READABILITY
+   ========================================================= */
+
+/* 1. Force all inline white/light-gray text inside Journal cards to adapt to theme mode */
+body #journal .goals-card div,
+body.light-mode #journal .goals-card div,
+body #journal .goals-card span,
+body.light-mode #journal .goals-card span,
+body #journal [class*="jrn-"] div,
+body.light-mode #journal [class*="jrn-"] div,
+body #journal [class*="jrn-"] span,
+body.light-mode #journal [class*="jrn-"] span,
+body #journal [style*="#fff"],
+body.light-mode #journal [style*="#fff"],
+body #journal [style*="#cfd8d3"],
+body.light-mode #journal [style*="#cfd8d3"],
+body #journal [style*="#9ba8a0"],
+body.light-mode #journal [style*="#9ba8a0"],
+body #journal [style*="#8f9e95"],
+body.light-mode #journal [style*="#8f9e95"] {
+  color: var(--text-primary, #0f172a) !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+}
+
+/* 2. Keep Primary Buttons (+ New entry, + Add) & Active Sub-Tab/Chip Text Crisp White */
+body #journal .hab-subtab.active,
+body.light-mode #journal .hab-subtab.active,
+body #journal .hab-subtab.active *,
+body.light-mode #journal .hab-subtab.active *,
+body #journal .goals-btn-primary,
+body.light-mode #journal .goals-btn-primary,
+body #journal .goals-btn-primary *,
+body.light-mode #journal .goals-btn-primary *,
+body #journal [class*="tag"].active,
+body.light-mode #journal [class*="tag"].active,
+body #journal [class*="chip"].active,
+body.light-mode #journal [class*="chip"].active,
+body #journal [class*="pill"].active,
+body.light-mode #journal [class*="pill"].active {
+  color: #ffffff !important;
+}
+
+/* 3. Subtle Frosted Glass Tint on Gratitude List Rows for Extra Contrast */
+body #journal [class*="grat-row"],
+body.light-mode #journal [class*="grat-row"],
+body #journal [class*="list-item"],
+body.light-mode #journal [class*="list-item"] {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 12px !important;
+}
+
+/* =========================================================
+   JOURNAL: REMOVE EXTRA WRAPPER BOXES (SEARCH TAGS & GRID)
+   ========================================================= */
+
+/* 1. Strip wrapper box around the tag chips row inside the search bar */
+body #journal [class*="tags"],
+body.light-mode #journal [class*="tags"],
+body #journal [class*="chips"],
+body.light-mode #journal [class*="chips"],
+body #journal [class*="filter-row"],
+body.light-mode #journal [class*="filter-row"],
+body #journal [class*="search-bar"] > div,
+body.light-mode #journal [class*="search-bar"] > div {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Keep the actual Search Input wrapper clean without double border */
+body #journal [class*="search-input"],
+body.light-mode #journal [class*="search-input"],
+body #journal [class*="search-wrap"],
+body.light-mode #journal [class*="search-wrap"] {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+}
+
+/* 2. Strip outer grid wrapper box around the entry cards (Matches Habits fix) */
+body #journal #jrnViewEntries,
+body.light-mode #journal #jrnViewEntries,
+body #journal #jrnViewEntries > div:last-child,
+body.light-mode #journal #jrnViewEntries > div:last-child,
+body #journal #jrnEntriesGrid,
+body.light-mode #journal #jrnEntriesGrid,
+body #journal [class*="jrn-grid"],
+body.light-mode #journal [class*="jrn-grid"],
+body #journal [class*="entries-grid"],
+body.light-mode #journal [class*="entries-grid"] {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Remove border & background from the #jrnTagPills (.area-pills) wrapper */
+body #journal #jrnTagPills,
+body.light-mode #journal #jrnTagPills,
+body #journal .area-pills,
+body.light-mode #journal .area-pills {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* =========================================================
+   INSIGHTS: SHEER GLASSMORPHISM, THEME SYNC & READABILITY
+   ========================================================= */
+
+/* 1. Sheer Frosted Glass Cards (KPI Cards, Summary Banner & Chart Cards) */
+body #insights .goals-card,
+body.light-mode #insights .goals-card,
+body #insights [class*="ins-card"],
+body.light-mode #insights [class*="ins-card"],
+body #insights [class*="ins-kpi"],
+body.light-mode #insights [class*="ins-kpi"],
+body #insights [class*="ins-banner"],
+body.light-mode #insights [class*="ins-banner"],
+body #insights [class*="summary"],
+body.light-mode #insights [class*="summary"] {
+  background: rgba(255, 255, 255, 0.04) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+}
+
+/* Strip extra wrapper boxes on layout rows/grids */
+body #insights [class*="ins-grid"],
+body.light-mode #insights [class*="ins-grid"],
+body #insights [class*="kpi-row"],
+body.light-mode #insights [class*="kpi-row"],
+body #insights [class*="chart-row"],
+body.light-mode #insights [class*="chart-row"] {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* 2. Range Selector Glass Pill (7 days | 14 days | 28 days) & Export Button */
+body #insights .hab-subtabs,
+body.light-mode #insights .hab-subtabs,
+body #insights [class*="range-tabs"],
+body.light-mode #insights [class*="range-tabs"],
+body #insights [class*="period-tabs"],
+body.light-mode #insights [class*="period-tabs"] {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 4px !important;
+  padding: 4px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: none !important;
+}
+
+body #insights .hab-subtab,
+body.light-mode #insights .hab-subtab,
+body #insights [class*="range"] button,
+body.light-mode #insights [class*="range"] button,
+body #insights .focus-mode-pill,
+body.light-mode #insights .focus-mode-pill {
+  border-radius: 999px !important;
+  padding: 6px 14px !important;
+  font-size: 0.85rem !important;
+  border: none !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: var(--text-primary, #0f172a) !important;
+  font-weight: 500 !important;
+  transition: all 0.2s ease;
+}
+
+body #insights .focus-mode-pill,
+body.light-mode #insights .focus-mode-pill {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+body #insights .hab-subtab::after,
+body.light-mode #insights .hab-subtab::after {
+  display: none !important;
+}
+
+/* 3. Dynamic Primary Theme Color Sync (Settings -> Appearance) */
+body #insights .hab-subtab.active,
+body.light-mode #insights .hab-subtab.active,
+body #insights [class*="range"] button.active,
+body.light-mode #insights [class*="range"] button.active,
+body #insights .goals-btn-primary,
+body.light-mode #insights .goals-btn-primary,
+body #insights [class*="bar-fill"],
+body.light-mode #insights [class*="bar-fill"],
+body #insights [style*="#22c55e"],
+body.light-mode #insights [style*="#22c55e"],
+body #insights [style*="34, 197, 94"],
+body.light-mode #insights [style*="34, 197, 94"] {
+  background: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+  border-color: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+
+/* Positive Delta Text (+19% vs the 7 days before, +12%, +2.0 h) in Theme Color */
+body #insights [style*="color:#22c55e"],
+body.light-mode #insights [style*="color:#22c55e"],
+body #insights [style*="color: #22c55e"],
+body.light-mode #insights [style*="color: #22c55e"],
+body #insights [style*="color:#4ade80"],
+body.light-mode #insights [style*="color:#4ade80"] {
+  background: transparent !important;
+  color: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+}
+
+/* Habits Kept Per Day SVG Line, Dots & Gradient Fill */
+body #insights svg path[stroke="#22c55e"],
+body #insights svg path[stroke="#10b981"],
+body #insights svg polyline,
+body #insights svg circle[fill="#22c55e"],
+body #insights svg circle[stroke="#22c55e"] {
+  stroke: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+}
+
+body #insights svg circle[fill="#22c55e"] {
+  fill: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+}
+
+body #insights svg linearGradient stop {
+  stop-color: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+}
+
+/* 4. Mode-Adaptive Typography (Light & Dark Mode) */
+body #insights h1,
+body.light-mode #insights h1,
+body #insights strong,
+body.light-mode #insights strong,
+body #insights .goals-card-label,
+body.light-mode #insights .goals-card-label,
+body #insights .goals-card div,
+body.light-mode #insights .goals-card div,
+body #insights .goals-card span,
+body.light-mode #insights .goals-card span {
+  color: var(--text-primary, #0f172a) !important;
+  text-shadow: none !important;
+}
+
+body #insights p,
+body.light-mode #insights p,
+body #insights svg text,
+body.light-mode #insights svg text {
+  color: var(--text-secondary, #1e293b) !important;
+  fill: var(--text-secondary, #1e293b) !important;
+  opacity: 0.95 !important;
+}
+
+/* Keep Active Pill Text & SVG Tooltip Text Crisp White */
+body #insights .hab-subtab.active,
+body.light-mode #insights .hab-subtab.active,
+body #insights [class*="range"] button.active,
+body.light-mode #insights [class*="range"] button.active {
+  color: #ffffff !important;
+}
+
+body #insights svg .wln-tt-val,
+body.light-mode #insights svg .wln-tt-val {
+  fill: #ffffff !important;
+}
+
+body #insights svg .wln-tt-date,
+body.light-mode #insights svg .wln-tt-date {
+  fill: #cbd5e1 !important;
+}
+
+/* =========================================================
+   INSIGHTS: CLEAN TOOLTIPS, KPI CONTRAST & THEME SYNC
+   ========================================================= */
+
+/* 1. Keep FOCUS PER DAY bar tooltips hidden until hovered (no black boxes) */
+body #insights [class*="tip"],
+body #insights [class*="tooltip"] {
+  background: rgba(18, 22, 20, 0.92) !important;
+  color: #ffffff !important;
+}
+
+body #insights [class*="tip"] *,
+body #insights [class*="tooltip"] * {
+  color: #ffffff !important;
+}
+
+/* 2. Fix faint labels on top 4 KPI cards & "6 of 6 done today" */
+body #insights .goals-card > div:first-child,
+body.light-mode #insights .goals-card > div:first-child,
+body #insights [class*="kpi"] > div:first-child,
+body.light-mode #insights [class*="kpi"] > div:first-child,
+body #insights [class*="kpi"] span,
+body.light-mode #insights [class*="kpi"] span,
+body #insights [class*="sub"],
+body.light-mode #insights [class*="sub"] {
+  color: var(--text-primary, #0f172a) !important;
+  opacity: 0.9 !important;
+}
+
+/* Keep positive trend deltas ("+19%", "+12%", "+2.0 h") in your active Theme Color */
+body #insights [style*="color:#22c55e"],
+body.light-mode #insights [style*="color:#22c55e"],
+body #insights [style*="color: #22c55e"],
+body.light-mode #insights [style*="color: #22c55e"],
+body #insights [style*="color:#4ade80"],
+body.light-mode #insights [style*="color:#4ade80"] {
+  color: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+  font-weight: 600 !important;
+}
+
+/* 3. Sync "7 days" Active Pill & "FOCUS PER DAY" Bars with Settings -> Appearance */
+body #insights .hab-subtab.active,
+body.light-mode #insights .hab-subtab.active,
+body #insights [class*="range"] button.active,
+body.light-mode #insights [class*="range"] button.active,
+body #insights button[style*="#22c55e"],
+body.light-mode #insights button[style*="#22c55e"],
+body #insights [class*="bar"][style*="#22c55e"],
+body.light-mode #insights [class*="bar"][style*="#22c55e"],
+body #insights [style*="linear-gradient"][style*="#22c55e"],
+body.light-mode #insights [style*="linear-gradient"][style*="#22c55e"],
+body #insights [style*="34, 197, 94"],
+body.light-mode #insights [style*="34, 197, 94"] {
+  background: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+  border-color: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+}
+
+/* 4. Keep HABITS KEPT PER DAY Tooltip Text Crisp White/Light-Gray (Never Dark) */
+body #insights svg g[id*="tt"] text:first-of-type,
+body #insights svg [class*="tt"] text:first-of-type {
+  fill: #ffffff !important;
+}
+
+body #insights svg g[id*="tt"] text:last-of-type,
+body #insights svg [class*="tt"] text:last-of-type {
+  fill: #cbd5e1 !important;
+}
+
+/* =========================================================
+   INSIGHTS: 100% THEME SYNC & READABILITY OVERRIDE
+   ========================================================= */
+
+/* 1. Top-Right Active Period Button ("7 days" / "14 days" / "28 days") */
+body #insights .hab-subtab.active,
+body.light-mode #insights .hab-subtab.active,
+body #insights button.active,
+body.light-mode #insights button.active,
+body #insights [data-ins-range].active,
+body.light-mode #insights [data-ins-range].active,
+body #insights [onclick*="setInsRange"].active,
+body.light-mode #insights [onclick*="setInsRange"].active {
+  background: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+  background-color: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+  border-color: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+  color: #ffffff !important;
+}
+
+/* 2. FOCUS PER DAY Vertical Bars (Override any green background/gradient) */
+body #insights #insFocusBars div[style*="background"],
+body.light-mode #insights #insFocusBars div[style*="background"],
+body #insights [id*="FocusBar"] div[style*="background"],
+body.light-mode #insights [id*="FocusBar"] div[style*="background"],
+body #insights [class*="focus-bar"],
+body.light-mode #insights [class*="focus-bar"],
+body #insights [style*="#10b981"],
+body.light-mode #insights [style*="#10b981"],
+body #insights [style*="16, 185, 129"],
+body.light-mode #insights [style*="16, 185, 129"],
+body #insights [style*="#22c55e"],
+body.light-mode #insights [style*="#22c55e"],
+body #insights [style*="34, 197, 94"],
+body.light-mode #insights [style*="34, 197, 94"],
+body #insights [style*="#4ade80"],
+body.light-mode #insights [style*="#4ade80"] {
+  background: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+  background-image: none !important;
+}
+
+/* 3. Positive Delta Text ("+19%", "+12%", "+2.0 h") — Theme Color with Transparent Background */
+body #insights [style*="color:#10b981"],
+body.light-mode #insights [style*="color:#10b981"],
+body #insights [style*="color: #10b981"],
+body.light-mode #insights [style*="color: #10b981"],
+body #insights [style*="color:#22c55e"],
+body.light-mode #insights [style*="color:#22c55e"],
+body #insights [style*="color: #22c55e"],
+body.light-mode #insights [style*="color: #22c55e"],
+body #insights [style*="color:#4ade80"],
+body.light-mode #insights [style*="color:#4ade80"],
+body #insights [style*="color: #4ade80"],
+body.light-mode #insights [style*="color: #4ade80"],
+body #insights [style*="color:#34d399"],
+body.light-mode #insights [style*="color:#34d399"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  color: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+  font-weight: 600 !important;
+}
+
+/* 4. Fix Dark Tooltip Text ("100%" & "7 Dec · before 83%") Inside HABITS KEPT PER DAY */
+body #insights svg text.ins-tt-main,
+body.light-mode #insights svg text.ins-tt-main {
+  fill: #ffffff !important;
+  color: #ffffff !important;
+}
+
+body #insights svg text.ins-tt-sub,
+body.light-mode #insights svg text.ins-tt-sub {
+  fill: #cbd5e1 !important;
+  color: #cbd5e1 !important;
+}
+
+/* 5. Fix Faint "6 of 6 done today" & "Every session ->" in Light Mode */
+body #insights #insGoalsSub,
+body.light-mode #insights #insGoalsSub,
+body #insights a,
+body.light-mode #insights a,
+body #insights [onclick*="showPage"],
+body.light-mode #insights [onclick*="showPage"],
+body #insights [style*="#8f9e95"],
+body.light-mode #insights [style*="#8f9e95"],
+body #insights [style*="#9ba8a0"],
+body.light-mode #insights [style*="#9ba8a0"] {
+  color: var(--text-primary, #0f172a) !important;
+  opacity: 0.9 !important;
+}
+
+/* Hide bottom sidebar "Ready to focus / 25:00" mini widget (.sidebar-footer / .mini-timer) */
+.sidebar-footer,
+.mini-timer,
+#sidebar-timer {
+  display: none !important;
+}
+
+/* Sync inner water fill inside filled Wellness glasses with Settings -> Appearance */
+body #wellness .wln-cup-btn.filled::before,
+body #wellness .wln-cup-btn.filled::after,
+body #wellness .wln-cup-btn.filled > div {
+  background: color-mix(in srgb, var(--crestly-primary, var(--primary, #22c55e)) 65%, transparent) !important;
+  background-color: color-mix(in srgb, var(--crestly-primary, var(--primary, #22c55e)) 65%, transparent) !important;
+}
   </style>
 
 <!-- Top Bar -->
@@ -4980,7 +6804,7 @@ function renderGoals() {
       </div>
     </div>
 
-    <div style="margin-bottom:10px; font-size:12px; letter-spacing:0.06em; text-transform:uppercase; color:#9ba8a0;">HOW EACH ONE IS GOING</div>
+    <div style="margin-bottom:10px; font-size:12px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color: var(--text-primary, #0f172a);">HOW EACH ONE IS GOING</div>
     <div class="hab-cards-grid" id="habSummaryCards"></div>
   </div>
 
@@ -4998,11 +6822,11 @@ function renderGoals() {
   <div id="habViewYear" style="display:none;">
     <div class="goals-card" style="margin-bottom:20px;">
       <div class="goals-card-label" style="margin-bottom:4px;">TWELVE WEEKS</div>
-      <p style="margin:0 0 16px; font-size:13px; color:#9ba8a0;" id="habHeatmapCaption">Deeper green means more of your habits kept that day.</p>
+      <p style="margin:0 0 16px; font-size:13px; color:var(--text-secondary);" id="habHeatmapCaption">Deeper colour means more of your habits kept that day.</p>
       <div class="hab-heatmap-wrap">
         <div class="hab-heatmap-grid" id="habHeatmapGrid"></div>
       </div>
-      <div style="margin-top:12px; font-size:12px; color:#9ba8a0;" id="habHeatmapHover">Point at a day to see it.</div>
+      <div style="margin-top:12px; font-size:12px; color:var(--text-secondary);" id="habHeatmapHover">Point at a day to see it.</div>
     </div>
 
     <div class="goals-card">
@@ -5138,13 +6962,13 @@ function renderGoals() {
       </div>
 
       <div class="pln-timeline" id="plnDayTimeline"></div>
-      <div style="margin-top:12px; font-size:12px; color:#8f9e95;">Use ↑ / ↓ arrows to move a block by 1 hour, or click a block to edit.</div>
+      <div style="margin-top:12px; font-size:12px; color:var(--text-secondary, #8f9e95);">Use ↑ / ↓ arrows to move a block by 1 hour, or click a block to edit.</div>
     </div>
 
     <div class="goals-left-stack">
       <div class="goals-card">
         <div class="goals-card-label" style="margin-bottom:4px;">THE DAY</div>
-        <div style="font-size:12px; color:#9ba8a0; margin-bottom:12px;" id="plnDaySummaryMeta">8 blocks · 10.5 h planned · 1 done</div>
+        <div style="font-size:12px; color:var(--text-secondary, #9ba8a0); margin-bottom:12px;" id="plnDaySummaryMeta">8 blocks · 10.5 h planned · 1 done</div>
         <div id="plnAgendaList"></div>
       </div>
 
@@ -6459,8 +8283,13 @@ renderAll();
     const list = goalsData[currentGoalsScope];
     const item = list.find(g => g.id === id);
     if (!item) return;
-    item.done = !item.done;
-    if (item.done) item.current = item.target;
+      item.done = !item.done;
+  if (item.done) {
+    item.prevCurrent = item.current;
+    item.current = item.target;
+  } else {
+    item.current = item.prevCurrent !== undefined ? item.prevCurrent : 0;
+  }
     saveGoalsState();
     renderGoalsModule();
     showGoalsUndo(`"${item.title}" ${item.done ? 'done' : 'reopened'}`);
@@ -6613,7 +8442,7 @@ function submitAddGoalModal() {
               <span>Progress</span>
               <strong>${m.pct}%</strong>
             </div>
-            <div class="area-track"><div class="area-fill" style="width:${m.pct}%; background:var(--accent, #34d37d);"></div></div>
+            <div class="area-track"><div class="area-fill" style="width:${m.pct}%; background:${AREA_COLORS[m.area] || '#34d37d'};"></div></div>
             <div style="display:flex; justify-content:space-between; font-size:0.74rem; color:var(--text-secondary, #9aa59f); margin-top:8px;">
               <span>${m.due}</span>
               <span>${m.pace}</span>
@@ -7035,7 +8864,7 @@ function submitAddGoalModal() {
     const rowLabels = ['Mon', '', 'Wed', '', 'Fri', '', 'Sun'];
     let hmHtml = '';
     for (let r = 0; r < 7; r++) {
-      hmHtml += `<div style="font-size:11px; color:#9ba8a0;">${rowLabels[r]}</div>`;
+      hmHtml += `<div style="font-size:11px; color:var(--text-secondary);">${rowLabels[r]}</div>`;
       for (let w = 0; w < 12; w++) {
         const dayOffset = 83 - (w * 7 + r);
         const d = new Date(now);
@@ -7291,43 +9120,43 @@ window.getPlannerOffsets = function () {
         <div class="pln-hour-row">
           <div class="pln-hour-label">${hh}:00</div>
           <div class="pln-hour-slot">
-            ${h === 10 && dayShift === 0 ? `<div class="pln-now-line">10:24</div>` : ''}
-            ${slotBlocks.map(b => {
-              const color = AREA_COLORS[b.area] || '#22c55e';
-              return `
-                <div class="pln-block ${b.done ? 'done' : ''}" style="border-left-color:${color}; background:${color}22;" onclick="openPlnDrawer(${b.id})">
-                  <div>
-                    <div style="font-weight:700; font-size:13px; color:#fff;">${b.title}</div>
-                    <div style="font-size:11px; color:#cfd8d3;">${b.start}–${b.end}</div>
-                  </div>
-                  <div class="pln-block-actions">
-                    <button class="pln-nudge-btn" title="Move 1h earlier" onclick="nudgePlannerBlock(${b.id}, -1, event)">↑</button>
-                    <button class="pln-nudge-btn" title="Move 1h later" onclick="nudgePlannerBlock(${b.id}, 1, event)">↓</button>
-                    ${b.done ? '<span style="color:#22c55e; font-weight:700;">✓</span>' : ''}
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </div>
-      `;
-    }
-    tl.innerHTML = tlHtml;
-
-    // Right sidebar: THE DAY agenda
-    document.getElementById('plnAgendaList').innerHTML = dayItems.map(b => {
-      const color = AREA_COLORS[b.area] || '#22c55e';
-      const mins = minsBetween(b.start, b.end);
-      return `
-        <div class="pln-agenda-row" onclick="openPlnDrawer(${b.id})">
-          <div class="pln-agenda-time">${b.start}</div>
-          <div style="flex:1; min-width:0;">
-            <div style="font-size:13px; font-weight:600; color:#fff;">
-              <span class="area-dot" style="background:${color};"></span>${b.title}
+                    ${h === 10 && dayShift === 0 ? `<div class="pln-now-line"><span class="pln-now-bar"></span><span class="pln-now-time">10:24</span></div>` : ''}
+        ${slotBlocks.map(b => {
+          const color = AREA_COLORS[b.area] || 'var(--crestly-primary, #22c55e)';
+          return `
+            <div class="pln-block ${b.done ? 'done' : ''}" style="border-left-color:${color}; background:${color}22;" onclick="openPlnDrawer(${b.id})">
+              <div>
+                <div style="font-weight:700; font-size:13px; color:var(--text-primary);">${b.title}</div>
+                <div style="font-size:11px; color:var(--text-secondary);">${b.start}–${b.end}</div>
+              </div>
+              <div class="pln-block-actions">
+                <button class="pln-nudge-btn" title="Move 1h earlier" onclick="nudgePlannerBlock(${b.id}, -1, event)">↑</button>
+                <button class="pln-nudge-btn" title="Move 1h later" onclick="nudgePlannerBlock(${b.id}, 1, event)">↓</button>
+                ${b.done ? '<span style="color:var(--crestly-primary, var(--primary, #22c55e)); font-weight:700; background:transparent; border:none;">✓</span>' : ''}
+              </div>
             </div>
-            <div style="font-size:11px; color:#8f9e95;">${b.start}–${b.end} · ${mins} min</div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+  }
+  tl.innerHTML = tlHtml;
+
+  // Right sidebar: THE DAY agenda
+  document.getElementById('plnAgendaList').innerHTML = dayItems.map(b => {
+    const color = AREA_COLORS[b.area] || 'var(--crestly-primary, #22c55e)';
+    const mins = minsBetween(b.start, b.end);
+    return `
+      <div class="pln-agenda-row" onclick="openPlnDrawer(${b.id})">
+        <div class="pln-agenda-time" style="color:var(--text-secondary);">${b.start}</div>
+        <div style="flex:1; min-width:0;">
+          <div style="font-size:13px; font-weight:600; color:var(--text-primary);">
+            <span class="area-dot" style="background:${color};"></span>${b.title}
           </div>
-          ${b.isNow && dayShift === 0 ? `<span class="pln-now-pill">Now</span>` : ''}
+          <div style="font-size:11px; color:var(--text-secondary);">${b.start}–${b.end} · ${mins} min</div>
+        </div>
+        ${b.isNow && dayShift === 0 ? `<span class="pln-now-pill">Now</span>` : ''}
         </div>
       `;
     }).join('') || `<p style="font-size:12px; color:#8f9e95;">No blocks planned for this day.</p>`;
@@ -7395,16 +9224,21 @@ window.getPlannerOffsets = function () {
       const cellDate = new Date(year, month, dayNum);
       const diffDays = Math.round((cellDate.setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 86400000);
       const cellItems = plnBlocks.filter(b => b.dayOffset === diffDays);
-      moHtml += `
-        <div class="pln-mo-cell ${diffDays === 0 ? 'today' : ''}" onclick="dayShift=${diffDays}; switchPlannerView('day', document.querySelector('[data-pln-tab=day]'))">
-          <div style="font-size:12px; font-weight:700;">${dayNum}</div>
-          ${cellItems.slice(0, 2).map(b => `<div class="pln-mo-chip" style="background:${AREA_COLORS[b.area]}33;">${b.start} ${b.title}</div>`).join('')}
-          ${cellItems.length > 2 ? `<div style="font-size:10px; color:#9ba8a0;">+${cellItems.length - 2} more</div>` : ''}
-        </div>
-      `;
+          moHtml += `
+      <div class="pln-mo-cell ${diffDays === 0 ? 'today' : ''}" onclick="openPlannerDate(${diffDays})">
+        <div style="font-size:12px; font-weight:700; color:var(--text-primary);">${dayNum}</div>
+        ${cellItems.slice(0, 2).map(b => `<div class="pln-mo-chip" style="background:${AREA_COLORS[b.area]}33; color:var(--text-primary);">${b.start} ${b.title}</div>`).join('')}
+        ${cellItems.length > 2 ? `<div style="font-size:10px; color:var(--text-secondary);">+${cellItems.length - 2} more</div>` : ''}
+      </div>
+    `;
     }
     moGrid.innerHTML = moHtml;
   };
+  window.openPlannerDate = function (offset) {
+  dayShift = offset;
+  switchPlannerView('day', document.querySelector('[data-pln-tab="day"]'));
+  renderPlannerModule();
+};
 
   renderPlannerModule();
 })();
@@ -7520,7 +9354,7 @@ window.getPlannerOffsets = function () {
     renderWellnessModule();
   };
 
-    function buildLineSvg(values, minVal, maxVal, strokeColor, yLabels, isRested) {
+    function buildLineSvg(values, minVal, maxVal, strokeColor, yLabels, isRested, unitType = '') {
     const w = 480;
     const h = 185;
     const padL = 40;
@@ -7529,7 +9363,7 @@ window.getPlannerOffsets = function () {
     const padB = 26;
     const plotW = w - padL - padR;
     const plotH = h - padT - padB;
-    const uid = 'wlnGrad_' + strokeColor.replace('#', '');
+    const uid = 'wlnGrad_' + Math.random().toString(36).slice(2, 8);
     const restNames = ['', 'Low', 'Meh', 'Okay', 'Good', 'Great'];
 
     const now = new Date();
@@ -7557,23 +9391,23 @@ window.getPlannerOffsets = function () {
       const y = padT + (idx / Math.max(1, yLabels.length - 1)) * plotH;
       return `
         <line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 3" stroke-width="1"/>
-        <text x="0" y="${y + 4}" fill="#8f9e95" font-size="10">${lbl}</text>
+        <text x="0" y="${y + 4}" fill="var(--text-secondary)" font-size="10">${lbl}</text>
       `;
     }).join('');
 
     const xTicks = [0, 6, 12, 18, 24, values.length - 1]
       .filter((idx, pos, arr) => idx < values.length && arr.indexOf(idx) === pos)
-      .map(idx => `<text x="${coords[idx].x.toFixed(1)}" y="${h - 4}" text-anchor="middle" fill="#8f9e95" font-size="10">${coords[idx].shortDate}</text>`)
+      .map(idx => `<text x="${coords[idx].x.toFixed(1)}" y="${h - 4}" text-anchor="middle" fill="var(--text-secondary)" font-size="10">${coords[idx].shortDate}</text>`)
       .join('');
 
     const bestPoint = coords.reduce((best, cur) => (cur.v > best.v ? cur : best), coords[0]);
     const defIdx = Math.floor(coords.length * 0.52);
     const defPt = coords[defIdx];
-    const defValTxt = isRested ? restNames[Math.round(defPt.v)] : `${defPt.v.toFixed(1)} h`;
+    const defValTxt = unitType === 'water' ? `${defPt.v} gl` : (isRested ? restNames[Math.round(defPt.v)] : `${defPt.v.toFixed(1)} h`);
 
     const hitCols = coords.map((pt) => {
       const colW = plotW / values.length;
-      const valTxt = isRested ? restNames[Math.round(pt.v)] : `${pt.v.toFixed(1)} h`;
+      const valTxt = unitType === 'water' ? `${pt.v} gl` : (isRested ? restNames[Math.round(pt.v)] : `${pt.v.toFixed(1)} h`);
       const boxX = Math.min(w - 64, Math.max(padL, pt.x - 28)).toFixed(1);
       const boxY = Math.max(2, pt.y - 34).toFixed(1);
       return `
@@ -7619,10 +9453,10 @@ window.getPlannerOffsets = function () {
         <text class="wln-tt-date" x="${(Number(defBoxX) + 28).toFixed(1)}" y="${(Number(defBoxY) + 24).toFixed(1)}" text-anchor="middle" fill="#9ba8a0" font-size="9">${defPt.shortDate}</text>
         ${hitCols}
       </svg>
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; font-size:12px; color:#9ba8a0;">
-        <span><span class="area-dot" style="background:${strokeColor};"></span>${isRested ? 'Rested score' : 'Hours asleep'}</span>
-        <span>Best: ${bestPoint.fullDay}</span>
-      </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; font-size:12px; color:var(--text-secondary);">
+      <span><span class="area-dot" style="background:${strokeColor};"></span>${unitType === 'water' ? 'Glasses per day' : (isRested ? 'Rested score' : 'Hours asleep')}</span>
+      <span>Best: ${bestPoint.fullDay}</span>
+    </div>
     `;
   }
   window.renderWellnessModule = function () {
@@ -7649,30 +9483,21 @@ window.getPlannerOffsets = function () {
       `;
     }
     document.getElementById('wlnCupsGrid').innerHTML = cupsHtml;
-
-    const metDays = wlnState.waterHistory.filter(v => v >= goal).length;
-    document.getElementById('wlnTwoWeekSub').textContent = `Goal met on ${metDays} of 14 days.`;
-    const maxBar = Math.max(goal + 2, ...wlnState.waterHistory);
-    const goalPctHeight = Math.round((goal / maxBar) * 145);
-    const now = new Date();
-    let barsHtml = `
-      <div style="display:flex; flex-direction:column; justify-content:space-between; height:145px; font-size:10px; color:#8f9e95; padding-bottom:18px;">
-        <span>${maxBar}</span><span>${Math.round(maxBar / 2)}</span><span>0</span>
-      </div>
-      <div class="wln-goal-dashed" style="bottom:${18 + goalPctHeight}px;"></div>
-    `;
-    wlnState.waterHistory.forEach((val, idx) => {
-      const d = new Date(now);
-      d.setDate(now.getDate() - (13 - idx));
-      const hPx = Math.max(6, Math.round((val / maxBar) * 145));
-      barsHtml += `
-        <div class="wln-bar-col">
-          <div class="wln-bar-fill ${val >= goal ? 'goal-met' : ''}" style="height:${hPx}px;" title="${val} glasses"></div>
-          <span class="wln-bar-lbl">${DAY_NAMES[d.getDay()]}</span>
-        </div>
-      `;
-    });
-    document.getElementById('wlnTwoWeekChart').innerHTML = barsHtml;
+  const metDays = wlnState.waterHistory.filter(v => v >= goal).length;
+  document.getElementById('wlnTwoWeekSub').textContent = `Goal met on ${metDays} of 14 days.`;
+  const maxBar = Math.max(goal + 2, ...wlnState.waterHistory);
+  const twoWeekEl = document.getElementById('wlnTwoWeekChart');
+  twoWeekEl.style.display = 'block';
+  twoWeekEl.style.height = 'auto';
+  twoWeekEl.innerHTML = buildLineSvg(
+    wlnState.waterHistory,
+    0,
+    maxBar,
+    'var(--crestly-primary, var(--primary, #22c55e))',
+    [`${maxBar} gl`, `${Math.round(maxBar / 2)} gl`, '0 gl'],
+    false,
+    'water'
+  );
 
     // 2. Sleep Tab
     const hrs = wlnState.sleepLast.hours;
@@ -7696,19 +9521,19 @@ window.getPlannerOffsets = function () {
     document.getElementById('wlnMoodGoodStat').textContent = `${goodPct}%`;
     document.getElementById('wlnMoodLoggedStat').textContent = `${wlnState.mood30.length} days`;
 
-    document.getElementById('wlnMoodChartWrap').innerHTML =
-      buildLineSvg(wlnState.mood30, 1, 5, '#f59e0b', ['Great', 'Okay', 'Low'], true);
+      document.getElementById('wlnMoodChartWrap').innerHTML =
+    buildLineSvg(wlnState.mood30, 1, 5, 'var(--crestly-primary, var(--primary, #f59e0b))', ['Great', 'Okay', 'Low'], true);
 
-    document.getElementById('wlnMoodNotesList').innerHTML = wlnState.moodNotes.slice(0, 6).map(n => `
-      <div class="wln-note-row">
-        <div>
-          <span style="margin-right:6px;">${n.emoji}</span>
-          <strong style="margin-right:8px;">${n.label}</strong>
-          <span style="color:#cfd8d3;">${n.text}</span>
-        </div>
-        <span style="font-size:11px; color:#8f9e95; flex-shrink:0;">${n.date}</span>
+  document.getElementById('wlnMoodNotesList').innerHTML = wlnState.moodNotes.slice(0, 6).map(n => `
+    <div class="wln-note-row">
+      <div>
+        <span style="margin-right:6px;">${n.emoji}</span>
+        <strong style="margin-right:8px; color:var(--text-primary);">${n.label}</strong>
+        <span style="color:var(--text-secondary);">${n.text}</span>
       </div>
-    `).join('');
+      <span style="font-size:11px; color:var(--text-secondary); flex-shrink:0;">${n.date}</span>
+    </div>
+  `).join('');
   };
 
   renderWellnessModule();
