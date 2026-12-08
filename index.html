@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Jovan Daily Planner</title>
+<title>Jovan Spiritual & Daily Planner</title>
 <style>
   /* Scenic Wallpaper Background (Auto Dark & Light Mode) */
   :root {
@@ -1164,15 +1164,18 @@ body.light-mode .topbar-icon-btn {
   border-color: rgba(0, 0, 0, 0.1) !important;
 }
 
+html[data-theme="light"] .notif-dropdown,
 body.light .notif-dropdown,
 html.light .notif-dropdown,
 body.light-mode .notif-dropdown {
-  background: rgba(255, 255, 255, 0.9);
-  color: #0f172a;
-  border-color: rgba(0, 0, 0, 0.1);
-  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.12);
+  background: rgba(255, 255, 255, 0.92) !important;
+  color: #0f172a !important;
+  border-color: rgba(0, 0, 0, 0.1) !important;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.12) !important;
 }
 
+html[data-theme="light"] .notif-dropdown > div:first-child,
+html[data-theme="light"] .notif-dropdown > div:first-child *,
 body.light .notif-dropdown > div:first-child,
 html.light .notif-dropdown > div:first-child,
 body.light-mode .notif-dropdown > div:first-child,
@@ -1182,20 +1185,20 @@ body.light-mode .notif-dropdown > div:first-child * {
   color: #0f172a !important;
 }
 
+html[data-theme="light"] .notif-item,
 body.light .notif-item,
 html.light .notif-item,
 body.light-mode .notif-item {
-  background: rgba(15, 23, 42, 0.04);
-  border-color: rgba(15, 23, 42, 0.08);
-  color: #0f172a;
+  background: rgba(15, 23, 42, 0.05) !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+  color: #0f172a !important;
 }
 
-body.light .notif-item:hover,
-html.light .notif-item:hover,
+html[data-theme="light"] .notif-item:hover,
 body.light .notif-item:hover,
 html.light .notif-item:hover,
 body.light-mode .notif-item:hover {
-  background: rgba(15, 23, 42, 0.08);
+  background: rgba(15, 23, 42, 0.1) !important;
 }
 
 /* Quote Card Adaptive Background Picture */
@@ -1212,9 +1215,11 @@ body.light-mode .notif-item:hover {
 }
 
 /* Light Mode Picture (1st photo - bright sunrise) */
+html[data-theme="light"] .quote-banner-card,
+[data-theme="light"] .quote-banner-card,
 body.light .quote-banner-card,
 html.light .quote-banner-card,
-body.light-mode .quote-banner-card {
+body.theme-light .quote-banner-card {
   background-image: linear-gradient(to top, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.15) 50%, rgba(255, 255, 255, 0.0) 100%),
     url("quote-day.png") !important;
   color: #0f172a !important;
@@ -2847,7 +2852,7 @@ body.motion-calm * {
   style="object-fit: cover; padding: 3px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18); backdrop-filter: blur(10px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);" />
         <div class="brand-text">
           <h1>Jovan</h1>
-          <p>Daily planner</p>
+          <p>Spiritual & Daily Planner</p>
         </div>
       </div>
     <div class="nav-group-label">Your Day</div>
