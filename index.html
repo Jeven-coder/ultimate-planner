@@ -203,6 +203,47 @@ html.light .focus-menu-item:hover {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--t-primary, #22c55e) 25%, transparent) !important;
 }
 
+.focus-glass-box:focus-within {
+  border-color: var(--t-primary, #22c55e) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--t-primary, #22c55e) 25%, transparent) !important;
+}
+
+/* Remaining Focus Elements (Mode Pills, Chart Bars, Session Filters, Volume Slider) */
+.focus-mode-btn.active,
+.pomo-pill.active,
+.pomodoro-mode-btn.active,
+.session-filter-btn.active,
+.focus-filter-pill.active,
+#focus-sub-timer .active,
+#focus-sub-sessions .active {
+  background-color: var(--t-primary, #f97316) !important;
+  border-color: var(--t-primary, #f97316) !important;
+  color: #ffffff !important;
+}
+
+.focus-chart-bar,
+.focus-chart-col-fill,
+.minutes-chart-bar,
+.bar-fill,
+#focusChartBars > div > div,
+#focus-sub-sessions [style*="background:#38bdf8"],
+#focus-sub-sessions [style*="background: #38bdf8"] {
+  background-color: var(--t-primary, #f97316) !important;
+  background: var(--t-primary, #f97316) !important;
+}
+
+#focus-sub-soundscapes input[type="range"] {
+  accent-color: var(--t-primary, #f97316) !important;
+}
+
+.soundscape-vol-fill,
+.volume-fill {
+  background-color: var(--t-primary, #f97316) !important;
+}
+
+html,
+body,
+
   html,
   body,
   body.has-wallpaper,
