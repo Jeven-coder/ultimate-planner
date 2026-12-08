@@ -36,7 +36,26 @@ body[data-theme="light"] {
     background-repeat: no-repeat;
     pointer-events: none;
     transition: background-image 0.35s ease;
-  }
+    pointer-events: none;
+    transition: background-image 0.35s ease;
+}
+
+/* Adaptive <select> and <option> Colors for Dark & Light Mode */
+select,
+select option {
+  background-color: #141a22 !important;
+  color: #f8fafc !important;
+}
+
+html[data-theme="light"] select,
+html[data-theme="light"] select option,
+body.light select,
+body.light select option,
+html.light select,
+html.light select option {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
 
   html,
   body,
