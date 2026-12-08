@@ -5612,6 +5612,82 @@ body #insights svg:hover .ins-tt-main,
 body #insights svg:hover .ins-tt-sub {
   opacity: 1 !important;
 }
+
+/* Hide Wellness hover crosshair, dot & tooltip until mouse hovers over the chart */
+body #wellness svg .wln-xhair,
+body #wellness svg .wln-xdot,
+body #wellness svg .wln-tt-box,
+body #wellness svg .wln-tt-val,
+body #wellness svg .wln-tt-date {
+  opacity: 0 !important;
+  transition: opacity 0.15s ease;
+  pointer-events: none;
+}
+
+body #wellness svg:hover .wln-xhair,
+body #wellness svg:hover .wln-xdot,
+body #wellness svg:hover .wln-tt-box,
+body #wellness svg:hover .wln-tt-val,
+body #wellness svg:hover .wln-tt-date {
+  opacity: 1 !important;
+}
+
+/* Exact Fix: Sync #insFocusBarsBox vertical bars with Settings -> Appearance */
+body #insights #insFocusBarsBox div[style*="height"],
+body.light-mode #insights #insFocusBarsBox div[style*="height"] {
+  background: color-mix(in srgb, var(--crestly-primary, var(--primary, var(--accent, #22c55e))) 55%, transparent) !important;
+  background-color: color-mix(in srgb, var(--crestly-primary, var(--primary, var(--accent, #22c55e))) 55%, transparent) !important;
+  background-image: none !important;
+}
+
+/* Peak / Goal-met bars (like Th and Su) render at full 100% Primary color */
+body #insights #insFocusBarsBox div[style*="height"][class*="peak"],
+body.light-mode #insights #insFocusBarsBox div[style*="height"][class*="peak"],
+body #insights #insFocusBarsBox div[style*="height"][class*="goal"],
+body.light-mode #insights #insFocusBarsBox div[style*="height"][class*="goal"],
+body #insights #insFocusBarsBox div[style*="height"][class*="active"],
+body.light-mode #insights #insFocusBarsBox div[style*="height"][class*="active"],
+body #insights #insFocusBarsBox div[style*="height"][class*="hit"],
+body.light-mode #insights #insFocusBarsBox div[style*="height"][class*="hit"],
+body #insights #insFocusBarsBox div[style*="height"][class*="high"],
+body.light-mode #insights #insFocusBarsBox div[style*="height"][class*="high"],
+body #insights #insFocusBarsBox div[style*="height"][style*="#22c55e"],
+body.light-mode #insights #insFocusBarsBox div[style*="height"][style*="#22c55e"],
+body #insights #insFocusBarsBox div[style*="height"][style*="34, 197, 94"],
+body.light-mode #insights #insFocusBarsBox div[style*="height"][style*="34, 197, 94"] {
+  background: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+  background-color: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+}
+
+/* Sync Insights KPI Positive Deltas (+19%, +12%, +2.0 h) with Settings -> Appearance */
+body #insights .ins-kpi-delta,
+body.light-mode #insights .ins-kpi-delta,
+body #insights .ins-kpi-delta *,
+body.light-mode #insights .ins-kpi-delta *,
+body #insights .ins-delta,
+body.light-mode #insights .ins-delta,
+body #insights .ins-delta *,
+body.light-mode #insights .ins-delta *,
+body #insights .ins-kpi-sub,
+body.light-mode #insights .ins-kpi-sub,
+body #insights .ins-kpi-sub *,
+body.light-mode #insights .ins-kpi-sub *,
+body #insights [class*="kpi"] > div:last-child,
+body.light-mode #insights [class*="kpi"] > div:last-child,
+body #insights [class*="kpi"] > div:last-child *,
+body.light-mode #insights [class*="kpi"] > div:last-child * {
+  background: transparent !important;
+  color: var(--crestly-primary, var(--primary, var(--accent, #22c55e))) !important;
+  font-weight: 600 !important;
+}
+
+/* Keep "6 of 6 done today" neutral text on the Weekly goals card */
+body #insights #insGoalsSub,
+body.light-mode #insights #insGoalsSub,
+body #insights #insGoalsSub *,
+body.light-mode #insights #insGoalsSub * {
+  color: var(--text-secondary, #1e293b) !important;
+}
   </style>
 
 <!-- Top Bar -->
