@@ -1125,6 +1125,7 @@ body.not-today .topbar {
   border-radius: 16px;
   padding: 14px;
   background: rgba(20, 26, 34, 0.88);
+  color: #f8fafc;
   border: 1px solid rgba(255, 255, 255, 0.16);
   backdrop-filter: blur(24px) saturate(140%);
   -webkit-backdrop-filter: blur(24px) saturate(140%);
@@ -1135,6 +1136,17 @@ body.not-today .topbar {
 
 .notif-dropdown.open {
   display: block;
+}
+
+.notif-item {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #f8fafc;
+  transition: background 0.2s ease;
+}
+
+.notif-item:hover {
+  background: rgba(255, 255, 255, 0.12);
 }
 
 body.light .topbar-search-wrap input,
@@ -1151,7 +1163,23 @@ body.light .notif-dropdown,
 html.light .notif-dropdown,
 body.light-mode .notif-dropdown {
   background: rgba(255, 255, 255, 0.9);
+  color: #0f172a;
   border-color: rgba(0, 0, 0, 0.1);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.12);
+}
+
+body.light .notif-item,
+html.light .notif-item,
+body.light-mode .notif-item {
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.08);
+  color: #0f172a;
+}
+
+body.light .notif-item:hover,
+html.light .notif-item:hover,
+body.light-mode .notif-item:hover {
+  background: rgba(15, 23, 42, 0.08);
 }
 
 /* === GOALS SECTION === */
@@ -8228,27 +8256,52 @@ window.getPlannerOffsets = function () {
       notifCount.textContent = items.length;
       notifCount.style.display = items.length > 0 ? "flex" : "none";
 
-      notifList.innerHTML = items
-        .map(
-          (item) => `
-          <div style="padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center; gap: 8px;">
-            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${item.text}</span>
-            <span style="font-size: 10px; padding: 2px 7px; border-radius: 6px; background: var(--crestly-primary, #22c55e); color: #0b0f17; font-weight: 700; flex-shrink: 0;">${item.tag}</span>
-          </div>`
-        )
-        .join("");
-    }
+        notifList.innerHTML = items
+    .map(
+      (item) => `
+      <div class="notif-item" data-tag="${item.tag}" style="padding: 8px 10px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer;">
+        <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${item.text}</span>
+        <span style="font-size: 10px; padding: 2px 7px; border-radius: 6px; background: var(--crestly-primary, #22c55e); color: #0b0f17; font-weight: 700; flex-shrink: 0;">${item.tag}</span>
+      </div>`
+    )
+    .join("");
+}
 
-    notifBtn?.addEventListener("click", (e) => {
-      e.stopPropagation();
-      renderReminders();
-      notifDropdown?.classList.toggle("open");
-    });
+notifList?.addEventListener("click", (e) => {
+  const card = e.target.closest(".notif-item");
+  if (!card) return;
 
-    clearBtn?.addEventListener("click", () => {
-      if (notifCount) notifCount.style.display = "none";
-      if (notifList) notifList.innerHTML = '<div style="opacity: 0.7; padding: 8px 0; text-align: center;">All reminders cleared!</div>';
+  const tag = (card.dataset.tag || "").toLowerCase();
+  const tagToSection = {
+    habit: "habits",
+    water: "water",
+    focus: "focus",
+    task: "tasks"
+  };
+
+  const targetId = tagToSection[tag] || tag;
+  notifDropdown?.classList.remove("open");
+
+  const navBtn = document.querySelector(`[data-section="${targetId}"], [data-target="${targetId}"], [data-view="${targetId}"], a[href="#${targetId}"]`);
+  if (navBtn) {
+    navBtn.click();
+  } else {
+    document.querySelectorAll(".section").forEach((sec) => {
+      sec.classList.toggle("active", sec.id === targetId);
     });
+  }
+});
+
+notifBtn?.addEventListener("click", (e) => {
+  e.stopPropagation();
+  renderReminders();
+  notifDropdown?.classList.toggle("open");
+});
+
+clearBtn?.addEventListener("click", () => {
+  if (notifCount) notifCount.style.display = "none";
+  if (notifList) notifList.innerHTML = `<div style="opacity: 0.7; padding: 8px 0; text-align: center;">All reminders cleared!</div>`;
+});
 
     document.addEventListener("click", (e) => {
       if (!notifDropdown?.contains(e.target) && !notifBtn?.contains(e.target)) {
