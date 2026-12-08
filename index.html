@@ -5593,6 +5593,25 @@ body #wellness .wln-cup-btn.filled > div {
   background: color-mix(in srgb, var(--crestly-primary, var(--primary, #22c55e)) 65%, transparent) !important;
   background-color: color-mix(in srgb, var(--crestly-primary, var(--primary, #22c55e)) 65%, transparent) !important;
 }
+
+/* Hide Insights hover crosshair, dot & tooltip until mouse hovers over the chart */
+body #insights svg .ins-xhair,
+body #insights svg .ins-xdot,
+body #insights svg .ins-tt-box,
+body #insights svg .ins-tt-main,
+body #insights svg .ins-tt-sub {
+  opacity: 0 !important;
+  transition: opacity 0.15s ease;
+  pointer-events: none;
+}
+
+body #insights svg:hover .ins-xhair,
+body #insights svg:hover .ins-xdot,
+body #insights svg:hover .ins-tt-box,
+body #insights svg:hover .ins-tt-main,
+body #insights svg:hover .ins-tt-sub {
+  opacity: 1 !important;
+}
   </style>
 
 <!-- Top Bar -->
@@ -10358,36 +10377,38 @@ window.getPlannerOffsets = function () {
       .map(pt => `<text x="${pt.x.toFixed(1)}" y="${h - 4}" text-anchor="middle" fill="#8f9e95" font-size="10">${pt.shortDate}</text>`)
       .join('');
 
-    document.getElementById('insHabitsCompareWrap').innerHTML = `
-      <svg viewBox="0 0 ${w} ${h}" class="wln-svg-chart" style="height:210px;">
-        <defs>
-          <linearGradient id="insHabGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#22c55e" stop-opacity="0.26"/>
-            <stop offset="100%" stop-color="#22c55e" stop-opacity="0.02"/>
-          </linearGradient>
-        </defs>
-        <line x1="${padL}" y1="${padT}" x2="${w - padR}" y2="${padT}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 3"/>
-        <text x="0" y="${padT + 4}" fill="#8f9e95" font-size="10">100%</text>
-        <line x1="${padL}" y1="${padT + plotH / 2}" x2="${w - padR}" y2="${padT + plotH / 2}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 3"/>
-        <text x="0" y="${padT + plotH / 2 + 4}" fill="#8f9e95" font-size="10">50%</text>
-        <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 3"/>
-        <text x="0" y="${padT + plotH + 4}" fill="#8f9e95" font-size="10">0%</text>
-        ${xTicks}
-        <path d="${curArea}" fill="url(#insHabGrad)"/>
-        <path d="${prevLine}" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.8" stroke-dasharray="4 4"/>
-        <path d="${curLine}" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round"/>
-        <line class="ins-xhair" x1="${defPt.x.toFixed(1)}" y1="${padT}" x2="${defPt.x.toFixed(1)}" y2="${padT + plotH}" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
-        <circle class="ins-xdot" cx="${defPt.x.toFixed(1)}" cy="${defPt.y.toFixed(1)}" r="4.5" fill="#141c18" stroke="#22c55e" stroke-width="2.5"/>
-        <rect class="ins-tt-box" x="${defBoxX}" y="${defBoxY}" width="104" height="31" rx="7" fill="#0d1310" stroke="rgba(255,255,255,0.16)"/>
-        <text class="ins-tt-main" x="${(Number(defBoxX) + 52).toFixed(1)}" y="${(Number(defBoxY) + 13).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${defPt.val}%</text>
-        <text class="ins-tt-sub" x="${(Number(defBoxX) + 52).toFixed(1)}" y="${(Number(defBoxY) + 25).toFixed(1)}" text-anchor="middle" fill="#9ba8a0" font-size="9">${defPt.shortDate} · before ${defPrev.val}%</text>
-        ${hitRects}
-      </svg>
-      <div style="display:flex; gap:18px; align-items:center; margin-top:8px; font-size:12px; color:#9ba8a0;">
-        <span><span class="area-dot" style="background:#22c55e;"></span>Last ${insRange} days</span>
-        <span><span style="display:inline-block; width:14px; border-top:2px dashed rgba(255,255,255,0.35); margin-right:6px; vertical-align:middle;"></span>The ${insRange} before</span>
-      </div>
-    `;
+      const wrapEl = document.getElementById('insHabitsCompareWrap');
+  wrapEl.style.width = '100%';
+  wrapEl.innerHTML = `
+    <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" class="wln-svg-chart" style="width:100%; height:210px; display:block;">
+      <defs>
+        <linearGradient id="insHabGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--crestly-primary, var(--primary, #22c55e))" stop-opacity="0.26"/>
+          <stop offset="100%" stop-color="var(--crestly-primary, var(--primary, #22c55e))" stop-opacity="0.02"/>
+        </linearGradient>
+      </defs>
+      <line x1="${padL}" y1="${padT}" x2="${w - padR}" y2="${padT}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 3"/>
+      <text x="0" y="${padT + 4}" fill="var(--text-secondary)" font-size="10">100%</text>
+      <line x1="${padL}" y1="${padT + plotH / 2}" x2="${w - padR}" y2="${padT + plotH / 2}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 3"/>
+      <text x="0" y="${padT + plotH / 2 + 4}" fill="var(--text-secondary)" font-size="10">50%</text>
+      <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 3"/>
+      <text x="0" y="${padT + plotH + 4}" fill="var(--text-secondary)" font-size="10">0%</text>
+      ${xTicks}
+      <path d="${curArea}" fill="url(#insHabGrad)"/>
+      <path d="${prevLine}" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.8" stroke-dasharray="4 4"/>
+      <path d="${curLine}" fill="none" stroke="var(--crestly-primary, var(--primary, #22c55e))" stroke-width="2.5" stroke-linecap="round"/>
+      <line class="ins-xhair" x1="${defPt.x.toFixed(1)}" y1="${padT}" x2="${defPt.x.toFixed(1)}" y2="${padT + plotH}" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+      <circle class="ins-xdot" cx="${defPt.x.toFixed(1)}" cy="${defPt.y.toFixed(1)}" r="4.5" fill="#141c18" stroke="var(--crestly-primary, var(--primary, #22c55e))" stroke-width="2.5"/>
+      <rect class="ins-tt-box" x="${defBoxX}" y="${defBoxY}" width="104" height="31" rx="7" fill="#0d1310" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+      <text class="ins-tt-main" x="${(Number(defBoxX) + 52).toFixed(1)}" y="${(Number(defBoxY) + 13).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${defPt.cur}%</text>
+      <text class="ins-tt-sub" x="${(Number(defBoxX) + 52).toFixed(1)}" y="${(Number(defBoxY) + 25).toFixed(1)}" text-anchor="middle" fill="#cbd5e1" font-size="9">${defPt.shortDate} · before ${defPt.prev}%</text>
+      ${hitRects}
+    </svg>
+    <div style="display:flex; gap:18px; align-items:center; margin-top:8px; font-size:12px; color:var(--text-secondary);">
+      <span><span class="area-dot" style="background:var(--crestly-primary, var(--primary, #22c55e));"></span>Last ${insRange} days</span>
+      <span><span style="display:inline-block; width:14px; border-top:2px dashed rgba(255,255,255,0.35); margin-right:6px; vertical-align:middle;"></span>The ${insRange} before</span>
+    </div>
+  `;
   };
 
   renderInsightsModule();
