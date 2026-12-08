@@ -1138,8 +1138,9 @@ body.not-today .topbar {
   display: block;
 }
 
-.notif-dropdown strong {
-  color: inherit !important;
+.notif-dropdown > div:first-child,
+.notif-dropdown > div:first-child * {
+  color: #f8fafc !important;
 }
 
 .notif-item {
@@ -1170,6 +1171,15 @@ body.light-mode .notif-dropdown {
   color: #0f172a;
   border-color: rgba(0, 0, 0, 0.1);
   box-shadow: 0 16px 40px rgba(15, 23, 42, 0.12);
+}
+
+body.light .notif-dropdown > div:first-child,
+html.light .notif-dropdown > div:first-child,
+body.light-mode .notif-dropdown > div:first-child,
+body.light .notif-dropdown > div:first-child *,
+html.light .notif-dropdown > div:first-child *,
+body.light-mode .notif-dropdown > div:first-child * {
+  color: #0f172a !important;
 }
 
 body.light .notif-item,
