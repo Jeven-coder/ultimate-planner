@@ -221,6 +221,8 @@ html.light .focus-menu-item:hover {
   color: #ffffff !important;
 }
 
+.session-bar-fill,
+#sessionsBarChart .session-bar-fill,
 .focus-chart-bar,
 .focus-chart-col-fill,
 .minutes-chart-bar,
@@ -228,9 +230,43 @@ html.light .focus-menu-item:hover {
 #focusChartBars > div > div,
 #focus-sub-sessions [style*="background:#38bdf8"],
 #focus-sub-sessions [style*="background: #38bdf8"] {
-  background-color: var(--t-primary, #f97316) !important;
   background: var(--t-primary, #f97316) !important;
+  background-color: var(--t-primary, #f97316) !important;
 }
+
+/* Smooth Rise-of-Bars Animation for Minutes of Focus Chart */
+@keyframes focusBarRise {
+  0% {
+    transform: scaleY(0);
+    opacity: 0.35;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+#sessionsBarChart .session-bar-fill {
+  transform-origin: bottom center;
+  animation: focusBarRise 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
+}
+
+#sessionsBarChart .session-bar-fill:hover {
+  filter: brightness(1.15);
+}
+
+/* Staggered wave effect across the 10 bars */
+#sessionsBarChart .session-bar-col:nth-child(1) .session-bar-fill { animation-delay: 0.03s; }
+#sessionsBarChart .session-bar-col:nth-child(2) .session-bar-fill { animation-delay: 0.06s; }
+#sessionsBarChart .session-bar-col:nth-child(3) .session-bar-fill { animation-delay: 0.09s; }
+#sessionsBarChart .session-bar-col:nth-child(4) .session-bar-fill { animation-delay: 0.12s; }
+#sessionsBarChart .session-bar-col:nth-child(5) .session-bar-fill { animation-delay: 0.15s; }
+#sessionsBarChart .session-bar-col:nth-child(6) .session-bar-fill { animation-delay: 0.18s; }
+#sessionsBarChart .session-bar-col:nth-child(7) .session-bar-fill { animation-delay: 0.21s; }
+#sessionsBarChart .session-bar-col:nth-child(8) .session-bar-fill { animation-delay: 0.24s; }
+#sessionsBarChart .session-bar-col:nth-child(9) .session-bar-fill { animation-delay: 0.27s; }
+#sessionsBarChart .session-bar-col:nth-child(10) .session-bar-fill { animation-delay: 0.30s; }
 
 #focus-sub-soundscapes input[type="range"] {
   accent-color: var(--t-primary, #f97316) !important;
@@ -9113,6 +9149,18 @@ setInterval(syncLiveDashboardWeather, 600000);
     }
   });
 })();
+
+document.querySelectorAll(".focus-subtab-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    if (btn.textContent.trim().toLowerCase() === "sessions") {
+      document.querySelectorAll("#sessionsBarChart .session-bar-fill").forEach((bar) => {
+        bar.style.animation = "none";
+        void bar.offsetHeight; // trigger reflow
+        bar.style.animation = "";
+      });
+    }
+  });
+});
 </script>
 </body>
 </html>
