@@ -3235,6 +3235,42 @@ body.motion-calm * {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
+
+/* Sync Goals primary button & checkboxes with selected Appearance theme color */
+#goalsPrimaryAddBtn,
+#goals .focus-start-btn {
+  background: var(--accent, #34d37d) !important;
+  color: #0b140f !important;
+  border-color: transparent !important;
+}
+
+#goals input[type="checkbox"],
+.goal-checkbox.checked,
+.goal-task-check.checked {
+  accent-color: var(--accent, #34d37d) !important;
+  background-color: var(--accent, #34d37d) !important;
+  border-color: var(--accent, #34d37d) !important;
+}
+
+/* Frosted glass effect for Goals cards & subtabs */
+body.glass-mode #goals .goals-card,
+body.glass-mode #goals .milestone-card,
+body.glass-mode #goals .goals-subtabs {
+  background: rgba(18, 25, 34, 0.42) !important;
+  backdrop-filter: blur(18px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25) !important;
+}
+
+body.glass-mode #goals .goal-task-row {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+body.glass-mode #goals .goal-task-row:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
 </style>
 </head>
 <body class="glass-mode has-wallpaper">
@@ -3273,7 +3309,7 @@ body.motion-calm * {
 </aside>
 
 <main class="main">
-  
+
 <!-- ==================== SETTINGS VIEW ==================== -->
 <section id="settings" class="section">
   <div class="hab-header-row">
@@ -6570,7 +6606,7 @@ function submitAddGoalModal() {
               <span>Progress</span>
               <strong>${m.pct}%</strong>
             </div>
-            <div class="area-track"><div class="area-fill" style="width:${m.pct}%; background:${AREA_COLORS[m.area] || '#34d37d'};"></div></div>
+            <div class="area-track"><div class="area-fill" style="width:${m.pct}%; background:var(--accent, #34d37d);"></div></div>
             <div style="display:flex; justify-content:space-between; font-size:0.74rem; color:var(--text-secondary, #9aa59f); margin-top:8px;">
               <span>${m.due}</span>
               <span>${m.pace}</span>
