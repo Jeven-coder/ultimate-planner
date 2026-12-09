@@ -6099,30 +6099,73 @@ body.light-mode #insights #insGoalsSub * {
   }
 
   .topbar {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
     width: calc(100% - 24px) !important;
     max-width: calc(100% - 24px) !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 10px 12px 14px 12px !important;
+    padding: 12px !important;
+    border-radius: 18px !important;
   }
 
+  /* Row 1: Greeting / Breadcrumb */
+  .topbar .breadcrumb {
+    position: static !important;
+    transform: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding-left: 34px !important; /* leaves clean room for hamburger menu icon */
+    font-size: 13px !important;
+    line-height: 1.3 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  /* Row 2 & 3: Action Buttons + Full-Width Search Bar */
   .topbar-actions {
+    position: static !important;
     display: flex !important;
     flex-wrap: wrap !important;
     align-items: center !important;
+    justify-content: space-between !important;
     gap: 8px !important;
     width: 100% !important;
     max-width: 100% !important;
     min-width: 0 !important;
+    margin: 0 !important;
   }
 
+  .topbar-actions > button {
+    height: 36px !important;
+    flex-shrink: 0 !important;
+  }
+
+  #phoneLockOpenBtn {
+    padding: 0 10px !important;
+    font-size: 11px !important;
+    white-space: nowrap !important;
+  }
+
+  /* Row 3: Search Bar strictly inside bottom of .topbar */
   .topbar-search-wrap {
     order: 10 !important;
     flex: 1 1 100% !important;
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
+    margin: 2px 0 0 0 !important;
   }
 
   #topbarSearchInput {
     width: 100% !important;
+    height: 38px !important;
     min-width: 0 !important;
     max-width: 100% !important;
   }
@@ -6131,6 +6174,9 @@ body.light-mode #insights #insGoalsSub * {
     display: none !important;
   }
 }
+  .topbar-kbd {
+    display: none !important;
+  }
   </style>
 
 <!-- Top Bar -->
