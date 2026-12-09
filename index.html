@@ -5979,100 +5979,107 @@ body.light-mode #insights #insGoalsSub * {
    MOBILE TOPBAR: FLUSH ALIGNMENT, CLEAN SEARCH & NO GAPS
    ========================================================= */
 @media (max-width: 768px) {
-  /* 1. Align main container & topbar to the exact same left/right padding (no misaligned gaps) */
-  main.main,
-  .main {
-    width: 100% !important;
-    max-width: 100% !important;
-    padding: 10px 12px 92px !important;
-    margin: 0 !important;
+  .topbar,
+  .topbar * {
     box-sizing: border-box !important;
   }
 
+  /* Clean borderless mobile header */
   .topbar {
-    position: sticky !important;
-    top: 8px !important;
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
     width: 100% !important;
     max-width: 100% !important;
-    margin: 0 0 12px 0 !important;
-    padding: 10px 12px !important;
-    box-sizing: border-box !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 12px 14px !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  /* Row 1: Greeting sits cleanly across the top */
+  .topbar .breadcrumb {
+    position: static !important;
+    transform: none !important;
     display: flex !important;
-    flex-wrap: wrap !important;
     align-items: center !important;
-    justify-content: space-between !important;
-    gap: 10px !important;
-  }
-
-  /* 2. Row 1: Hamburger (left) + Greeting/Page Title + Action Buttons */
-  .mobile-menu-btn {
-    order: 1 !important;
-    width: 36px !important;
-    height: 36px !important;
-    flex-shrink: 0 !important;
-  }
-
-  .topbar > div:first-of-type,
-  .topbar-left,
-  .topbar-greeting {
-    order: 2 !important;
-    flex: 1 1 auto !important;
-    min-width: 0 !important;
-    text-align: left !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 2px !important;
     font-size: 13px !important;
+    line-height: 1.3 !important;
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
   }
 
-  /* Keep "+ New", theme toggle, and notification bell compact on Row 1 right */
-  .topbar > div:last-child,
-  .topbar-right,
+  /* Row 2: Leave 44px on the left for the ≡ menu button, pushing + New to the right */
   .topbar-actions {
-    order: 3 !important;
+    position: static !important;
     display: flex !important;
+    flex-wrap: wrap !important;
     align-items: center !important;
+    justify-content: space-between !important;
     gap: 6px !important;
-    margin-left: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding-left: 44px !important;
+  }
+
+  /* Align the floating ≡ menu button right into that 36x36 slot on Row 2 */
+  button[aria-label*="menu" i],
+  button[title*="menu" i],
+  .mobile-menu-btn,
+  .sidebar-toggle,
+  #mobileMenuBtn {
+    top: 38px !important;
+    left: 14px !important;
+    width: 36px !important;
+    height: 36px !important;
+    margin: 0 !important;
+  }
+
+  .topbar-actions > button {
+    height: 36px !important;
     flex-shrink: 0 !important;
   }
 
-  /* 3. Row 2: Full-width clean Search Bar with NO overlapping magnifying glass */
-  .topbar [class*="search"],
-  .topbar .search-wrap,
-  .topbar .topbar-search {
-    order: 4 !important;
-    position: relative !important;
-    left: auto !important;
-    transform: none !important;
+  #phoneLockOpenBtn {
+    padding: 0 9px !important;
+    font-size: 11px !important;
+    white-space: nowrap !important;
+  }
+
+  /* Row 3: Full-width search bar */
+  .topbar-search-wrap {
+    order: 10 !important;
     flex: 1 1 100% !important;
+    width: calc(100% + 44px) !important;
+    margin: 4px 0 0 -44px !important;
+    min-width: 0 !important;
+    max-width: calc(100% + 44px) !important;
+  }
+
+  #topbarSearchInput {
     width: 100% !important;
+    height: 38px !important;
+    min-width: 0 !important;
     max-width: 100% !important;
-    margin: 0 !important;
-    display: flex !important;
-    align-items: center !important;
-    box-sizing: border-box !important;
   }
 
-  .topbar [class*="search"] input,
-  .topbar input[type="search"],
-  .topbar input[type="text"] {
-    width: 100% !important;
-    padding-left: 34px !important;
-    padding-right: 42px !important;
-    text-align: left !important;
-    box-sizing: border-box !important;
-  }
-
-  /* Keep the magnifying glass icon pinned cleanly on the left inside the search box */
-  .topbar [class*="search"] svg,
-  .topbar [class*="search"] i,
-  .topbar [class*="search"] [class*="icon"] {
-    position: absolute !important;
-    left: 11px !important;
-    top: 50% !important;
-    transform: translateY(-50%) !important;
-    pointer-events: none !important;
+  .topbar-kbd {
+    display: none !important;
   }
 }
 
@@ -6093,13 +6100,13 @@ body.light-mode #insights #insGoalsSub * {
   padding-right: 46px !important;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
   .topbar,
   .topbar * {
     box-sizing: border-box !important;
   }
 
-  /* Remove outer box border, background, and extra empty space */
+  /* Edge-to-edge alignment matching the cards below */
   .topbar {
     position: relative !important;
     display: flex !important;
@@ -6111,8 +6118,8 @@ body.light-mode #insights #insGoalsSub * {
     height: auto !important;
     min-height: 0 !important;
     max-height: none !important;
-    margin: 0 !important;
-    padding: 10px 14px 12px 14px !important;
+    margin: 0 0 12px 0 !important;
+    padding: 12px 0 4px 0 !important;
     background: transparent !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
@@ -6121,16 +6128,15 @@ body.light-mode #insights #insGoalsSub * {
     box-shadow: none !important;
   }
 
-  /* Row 1: Greeting sits cleanly next to the hamburger button (no empty space) */
+  /* Row 1: Greeting flush with left card edge */
   .topbar .breadcrumb {
     position: static !important;
     transform: none !important;
     display: flex !important;
     align-items: center !important;
-    min-height: 36px !important;
     width: 100% !important;
     margin: 0 !important;
-    padding-left: 44px !important;
+    padding: 0 !important;
     font-size: 13px !important;
     line-height: 1.3 !important;
     white-space: nowrap !important;
@@ -6138,7 +6144,7 @@ body.light-mode #insights #insGoalsSub * {
     text-overflow: ellipsis !important;
   }
 
-  /* Row 2: Action buttons evenly spaced */
+  /* Row 2: Controls flush from left edge to right edge */
   .topbar-actions {
     position: static !important;
     display: flex !important;
@@ -6150,6 +6156,19 @@ body.light-mode #insights #insGoalsSub * {
     max-width: 100% !important;
     min-width: 0 !important;
     margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .mobile-menu-btn {
+    position: static !important;
+    transform: none !important;
+    width: 36px !important;
+    height: 36px !important;
+    margin: 0 !important;
+    flex-shrink: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
   }
 
   .topbar-actions > button {
@@ -6159,18 +6178,16 @@ body.light-mode #insights #insGoalsSub * {
 
   #phoneLockOpenBtn {
     padding: 0 10px !important;
-    font-size: 11px !important;
+    font-size: 12px !important;
     white-space: nowrap !important;
   }
 
-  /* Row 3: Full-width search bar */
+  /* Search bar stretches flush to the right card edge on landscape & full width on portrait */
   .topbar-search-wrap {
-    order: 10 !important;
-    flex: 1 1 100% !important;
-    width: 100% !important;
+    flex: 1 1 200px !important;
     min-width: 0 !important;
     max-width: 100% !important;
-    margin: 2px 0 0 0 !important;
+    margin: 0 !important;
   }
 
   #topbarSearchInput {
@@ -7710,18 +7727,28 @@ function renderGoals() {
         </select>
       </div>
 
-      <div class="goal-field">
-        <label>Repeat Task</label>
-        <div style="display:flex; gap:8px;">
-            <select id="pbRepeatType" class="goal-input" style="flex:1;" onchange="togglePbRepeatCount()">
-            <option value="none" selected>Does not repeat (1 time)</option>
-            <option value="forever_daily">Every day (Always)</option>
-            <option value="daily">Every day (Set times)</option>
-            <option value="weekly">Every week (Set times)</option>
-          </select>
-          <input id="pbRepeatCount" type="number" min="2" max="60" value="3" title="How many times" style="display:none; width:96px; text-align:center;" class="goal-input" placeholder="Times" />
-        </div>
-      </div>
+                <div class="goal-field">
+            <label>Repeat Task</label>
+            <div style="display:flex; gap:8px;">
+              <select id="pbRepeatType" class="goal-input" style="flex:1;" onchange="togglePbRepeatCount()">
+                <option value="none" selected>Does not repeat (1 time)</option>
+                <option value="forever_daily">Every day (Always)</option>
+                <option value="daily">Every day (Set times)</option>
+                <option value="weekly">Every week (Set times)</option>
+                <option value="custom_days">Custom days each week</option>
+              </select>
+              <input id="pbRepeatCount" type="number" min="2" max="60" value="3" title="How many times" style="display:none; width:96px; text-align:center;" class="goal-input">
+            </div>
+            <div id="pbCustomDaysWrap" style="display:none; gap:8px; flex-wrap:wrap; margin-top:8px;">
+              <label style="display:flex; align-items:center; gap:4px; font-size:12px; cursor:pointer;"><input type="checkbox" class="pb-wd-chk" value="0"> Sun</label>
+              <label style="display:flex; align-items:center; gap:4px; font-size:12px; cursor:pointer;"><input type="checkbox" class="pb-wd-chk" value="1"> Mon</label>
+              <label style="display:flex; align-items:center; gap:4px; font-size:12px; cursor:pointer;"><input type="checkbox" class="pb-wd-chk" value="2"> Tue</label>
+              <label style="display:flex; align-items:center; gap:4px; font-size:12px; cursor:pointer;"><input type="checkbox" class="pb-wd-chk" value="3"> Wed</label>
+              <label style="display:flex; align-items:center; gap:4px; font-size:12px; cursor:pointer;"><input type="checkbox" class="pb-wd-chk" value="4"> Thu</label>
+              <label style="display:flex; align-items:center; gap:4px; font-size:12px; cursor:pointer;"><input type="checkbox" class="pb-wd-chk" value="5"> Fri</label>
+              <label style="display:flex; align-items:center; gap:4px; font-size:12px; cursor:pointer;"><input type="checkbox" class="pb-wd-chk" value="6"> Sat</label>
+            </div>
+          </div>
 
       <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:18px;">
         <button type="button" onclick="closePlanBlockModal()" class="milestone-btn">Cancel</button>
@@ -9664,12 +9691,30 @@ window.getPlannerOffsets = function () {
     document.getElementById('plnDrawerBackdrop').classList.remove('open');
   };
 
-      window.togglePbRepeatCount = function () {
+        window.togglePbRepeatCount = function () {
     const typeEl = document.getElementById('pbRepeatType');
     const countEl = document.getElementById('pbRepeatCount');
+    const daysWrap = document.getElementById('pbCustomDaysWrap');
     if (typeEl && countEl) {
-      countEl.style.display = typeEl.value === 'none' ? 'none' : 'block';
+      countEl.style.display = (typeEl.value === 'daily' || typeEl.value === 'weekly') ? 'block' : 'none';
     }
+    if (typeEl && daysWrap) {
+      daysWrap.style.display = (typeEl.value === 'custom_days') ? 'flex' : 'none';
+    }
+  };
+
+  window.doesBlockMatchOffset = function (b, targetOffset) {
+    const startOffset = b.dayOffset || 0;
+    if (Array.isArray(b.repeatWeekdays) && b.repeatWeekdays.length > 0) {
+      if (targetOffset < startOffset) return false;
+      const d = new Date();
+      d.setHours(0, 0, 0, 0);
+      d.setDate(d.getDate() + targetOffset);
+      return b.repeatWeekdays.includes(d.getDay());
+    }
+    if (b.dayOffset === targetOffset) return true;
+    if (b.repeatForever && targetOffset >= startOffset) return true;
+    return false;
   };
 
     function getDateStrFromOffset(offset) {
@@ -9755,45 +9800,51 @@ window.getPlannerOffsets = function () {
     const remEl = document.getElementById('pbReminderSelect');
     const reminder = remEl ? remEl.value : 'none';
 
-    const repType = document.getElementById('pbRepeatType')?.value || 'none';
-    const isForeverDaily = repType === 'forever_daily';
-    const rawTimes = parseInt(document.getElementById('pbRepeatCount')?.value || '1', 10);
-    const repeatTimes = (repType === 'none' || isForeverDaily) ? 1 : Math.max(2, Math.min(60, isNaN(rawTimes) ? 2 : rawTimes));
-    const stepDays = repType === 'weekly' ? 7 : 1;
+      const repType = document.getElementById('pbRepeatType')?.value || 'none';
+  const isForeverDaily = repType === 'forever_daily';
+  const isCustomDays = repType === 'custom_days';
+  const selectedWeekdays = isCustomDays
+    ? Array.from(document.querySelectorAll('.pb-wd-chk:checked')).map(el => Number(el.value))
+    : [];
+  const rawTimes = parseInt(document.getElementById('pbRepeatCount')?.value || '1', 10);
+  const repeatTimes = (repType === 'none' || isForeverDaily || isCustomDays) ? 1 : Math.max(2, Math.min(60, isNaN(rawTimes) ? 2 : rawTimes));
+  const stepDays = repType === 'weekly' ? 7 : 1;
 
-    if (reminder !== 'none' && 'Notification' in window && Notification.permission === 'default') {
-      Notification.requestPermission();
-    }
+  if (reminder !== 'none' && 'Notification' in window && Notification.permission === 'default') {
+    Notification.requestPermission();
+  }
 
-    if (editingBlockId) {
-      const b = plnBlocks.find(x => x.id === editingBlockId);
-      if (b) {
-        b.title = title;
-        b.dayOffset = chosenOffset;
-        b.start = start;
-        b.end = end;
-        b.area = pbArea;
-        b.reminder = reminder;
-        b.repeatForever = isForeverDaily;
-        b.notifiedDate = null;
-      }
-    } else {
-      const baseId = Date.now();
-      for (let i = 0; i < repeatTimes; i++) {
-        plnBlocks.push({
-          id: baseId + i,
-          dayOffset: chosenOffset + (i * stepDays),
-          start,
-          end,
-          title,
-          area: pbArea,
-          reminder,
-          repeatForever: isForeverDaily,
-          notifiedDate: null,
-          done: false
-        });
-      }
+  if (editingBlockId) {
+    const b = plnBlocks.find(x => x.id === editingBlockId);
+    if (b) {
+      b.title = title;
+      b.dayOffset = chosenOffset;
+      b.start = start;
+      b.end = end;
+      b.area = pbArea;
+      b.reminder = reminder;
+      b.repeatForever = isForeverDaily;
+      b.repeatWeekdays = selectedWeekdays;
+      b.notifiedDate = null;
     }
+  } else {
+    const baseId = Date.now();
+    for (let i = 0; i < repeatTimes; i++) {
+      plnBlocks.push({
+        id: baseId + i,
+        dayOffset: chosenOffset + (i * stepDays),
+        start,
+        end,
+        title,
+        area: pbArea,
+        reminder,
+        repeatForever: isForeverDaily,
+        repeatWeekdays: selectedWeekdays,
+        notifiedDate: null,
+        done: false
+      });
+    }
+  }
 
     if (reminder !== 'none' && typeof window.pushJovanNotif === 'function') {
       const repeatLabel = isForeverDaily ? ' (Every day)' : (repeatTimes > 1 ? ` (${repeatTimes}x ${repType})` : '');
@@ -9860,11 +9911,12 @@ window.getPlannerOffsets = function () {
     const nowMins = now.getHours() * 60 + now.getMinutes();
     let changed = false;
 
-    plnBlocks.forEach(b => {
-      if (!b.reminder || b.reminder === 'none') return;
-      if (b.done && !b.repeatForever) return;
-      if (!b.repeatForever && (b.dayOffset || 0) !== 0) return;
-      if (b.notifiedDate === todayKey) return;
+      plnBlocks.forEach(b => {
+    if (!b.reminder || b.reminder === 'none') return;
+    const isRecurring = b.repeatForever || (Array.isArray(b.repeatWeekdays) && b.repeatWeekdays.length > 0);
+    if (b.done && !isRecurring) return;
+    if (!doesBlockMatchOffset(b, 0)) return;
+    if (b.notifiedDate === todayKey) return;
       const [hh, mm] = (b.start || '00:00').split(':').map(Number);
       const triggerMins = (hh * 60 + mm) - Number(b.reminder);
 
@@ -9872,13 +9924,13 @@ window.getPlannerOffsets = function () {
         b.notifiedDate = todayKey;
         changed = true;
         savePln();
-        playPlannerAlarmChime();
+                playPlannerAlarmChime();
         showPlannerAlarmBanner(b);
-        if (typeof window.pushJovanNotif === 'function') {
-          window.pushJovanNotif('Alarm', `🔔 Starting now: ${b.title} (${b.start})`);
+        if (typeof window.triggerAutoPhoneLock === 'function') {
+          window.triggerAutoPhoneLock(b);
         }
-                if ('Notification' in window && Notification.permission === 'granted') {
-          new Notification(`⏰ ${b.title}`, { body: `Starts at ${b.start} (${b.area})` });
+        if (typeof window.pushJovanNotif === 'function') {
+          window.pushJovanNotif('Alarm', `⏰ Starting now: ${b.title} (${b.start})`);
         }
       }
     });
@@ -9891,9 +9943,9 @@ window.getPlannerOffsets = function () {
     const dateStr = formatDateLabel(dayShift);
     document.getElementById('plnDayHeading').textContent = dateStr;
 
-    const dayItems = plnBlocks
-      .filter(b => b.dayOffset === dayShift)
-      .sort((a, b) => a.start.localeCompare(b.start));
+        const dayItems = plnBlocks
+    .filter(b => doesBlockMatchOffset(b, dayShift))
+    .sort((a, b) => a.start.localeCompare(b.start));
 
     const totalMins = dayItems.reduce((sum, b) => sum + minsBetween(b.start, b.end), 0);
     const doneCount = dayItems.filter(b => b.done).length;
@@ -9980,12 +10032,15 @@ window.getPlannerOffsets = function () {
       colDate.setDate(monDate.getDate() + d);
       const isToday = colDate.toDateString() === new Date().toDateString();
       wkHtml += `<div class="pln-wk-head ${isToday ? 'active-day' : ''}">${dayNames[d]}<br>${colDate.getDate()}</div>`;
-    }
+        }
     for (let h = 6; h <= 21; h += 2) {
       wkHtml += `<div class="pln-hour-label" style="padding:6px 4px;">${String(h).padStart(2, '0')}:00</div>`;
       for (let d = 0; d < 7; d++) {
         const relOffset = dayShift + mondayOffset + d;
-        const cellBlocks = plnBlocks.filter(b => b.dayOffset === relOffset && Math.abs(parseInt(b.start.split(':')[0], 10) - h) <= 1);
+                const cellBlocks = plnBlocks.filter(b => {
+          const startHour = parseInt(b.start.split(':')[0], 10);
+          return doesBlockMatchOffset(b, relOffset) && (startHour === h || startHour === h + 1);
+        });
         wkHtml += `<div class="pln-wk-cell">
           ${cellBlocks.map(b => {
             const c = AREA_COLORS[b.area] || '#22c55e';
@@ -10013,7 +10068,7 @@ window.getPlannerOffsets = function () {
     for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
       const cellDate = new Date(year, month, dayNum);
       const diffDays = Math.round((cellDate.setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 86400000);
-      const cellItems = plnBlocks.filter(b => b.dayOffset === diffDays);
+      const cellItems = plnBlocks.filter(b => doesBlockMatchOffset(b, diffDays));
           moHtml += `
       <div class="pln-mo-cell ${diffDays === 0 ? 'today' : ''}" onclick="openPlannerDate(${diffDays})">
         <div style="font-size:12px; font-weight:700; color:var(--text-primary);">${dayNum}</div>
@@ -10125,6 +10180,120 @@ window.getPlannerOffsets = function () {
     if (btn) btn.classList.add('active');
     renderWellnessModule();
   };
+
+    // --- AUTOMATIC SLEEP DETECTION (Web + Mobile App Ready) ---
+  (function initAutoSleepTracker() {
+    const STORAGE_KEY = 'jovan_auto_sleep_tracker_v1';
+
+    function loadSleepTrack() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveSleepTrack(data) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    function fmtHHMM(dateObj) {
+      const hh = String(dateObj.getHours()).padStart(2, '0');
+      const mm = String(dateObj.getMinutes()).padStart(2, '0');
+      return `${hh}:${mm}`;
+    }
+
+    function recordNightActivity() {
+      const now = new Date();
+      const hr = now.getHours();
+      // Record last activity if it's night/late evening (8:00 PM to 4:59 AM)
+      if (hr >= 20 || hr < 5) {
+        const track = loadSleepTrack();
+        track.lastNightTs = now.getTime();
+        saveSleepTrack(track);
+      }
+    }
+
+    function checkMorningWakeUp() {
+      const now = new Date();
+      const hr = now.getHours();
+      const todayStr = now.toISOString().slice(0, 10);
+      const track = loadSleepTrack();
+
+      // Only detect wake-up in morning hours (4:00 AM to 1:59 PM) once per day
+      if (hr < 4 || hr >= 14) return;
+      if (track.detectedDate === todayStr) return;
+      if (!track.lastNightTs) return;
+
+      const diffMs = now.getTime() - track.lastNightTs;
+      const diffHrs = diffMs / (1000 * 60 * 60);
+
+      // Valid overnight sleep gap: between 3 hours and 16 hours
+      if (diffHrs >= 3 && diffHrs <= 16) {
+        const bedDate = new Date(track.lastNightTs);
+        const bedStr = fmtHHMM(bedDate);
+        const wakeStr = fmtHHMM(now);
+        const hrsRounded = Math.round(diffHrs * 10) / 10;
+
+        // Pre-fill the LOG LAST NIGHT inputs automatically
+        const hrsEl = document.getElementById('wlnSleepHrsInput');
+        const bedEl = document.getElementById('wlnSleepBedInput');
+        const wakeEl = document.getElementById('wlnSleepWakeInput');
+        if (hrsEl) hrsEl.value = hrsRounded;
+        if (bedEl) bedEl.value = bedStr;
+        if (wakeEl) wakeEl.value = wakeStr;
+
+        // Update Last Night KPI & 30-night chart automatically
+        if (typeof wlnState !== 'undefined') {
+          wlnState.sleepLast = {
+            hours: hrsRounded,
+            bed: bedStr,
+            wake: wakeStr,
+            rested: (wlnState.sleepLast && wlnState.sleepLast.rested) || 'Good'
+          };
+          if (Array.isArray(wlnState.sleep30) && wlnState.sleep30.length > 0) {
+            wlnState.sleep30[wlnState.sleep30.length - 1] = hrsRounded;
+          }
+          if (typeof saveWln === 'function') saveWln();
+          if (typeof renderWellnessModule === 'function') renderWellnessModule();
+        }
+
+        track.detectedDate = todayStr;
+        track.lastNightTs = null;
+        saveSleepTrack(track);
+
+        if (typeof window.pushJovanNotif === 'function') {
+          window.pushJovanNotif('Sleep', `🌙 Auto-detected ${hrsRounded}h sleep (${bedStr} – ${wakeStr})`);
+        }
+      }
+    }
+
+    // Track when you lock your screen, switch tabs, or interact at night
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        recordNightActivity();
+      } else if (document.visibilityState === 'visible') {
+        checkMorningWakeUp();
+        recordNightActivity();
+      }
+    });
+
+    ['pointerdown', 'keydown'].forEach(evt => {
+      document.addEventListener(evt, recordNightActivity, { passive: true });
+    });
+
+    // Run check immediately when app opens in the morning
+    window.addEventListener('load', () => {
+      checkMorningWakeUp();
+      recordNightActivity();
+    });
+    setTimeout(() => {
+      checkMorningWakeUp();
+      recordNightActivity();
+    }, 1000);
+  })();
 
   window.saveSleepEntry = function () {
     const hrs = parseFloat(document.getElementById('wlnSleepHrsInput').value) || 7.4;
@@ -11956,11 +12125,12 @@ setInterval(syncLiveDashboardWeather, 600000);
     }
 
       function renderTodayCalendar() {
-    const labelEl = document.getElementById("tCalMonthLabel") || document.getElementById("cal-month-label");
-    if (!labelEl) return;
-    labelEl.textContent = `${monthNames[viewMonth]} ${viewYear}`;
-    labelEl.style.cursor = "pointer";
-    labelEl.title = "Click to return to current month";
+  const labelEl = document.getElementById("t-cal-month-label") || document.getElementById("tCalMonthLabel") || document.getElementById("cal-month-label");
+  const gridEl = document.getElementById("t-cal-grid") || document.getElementById("tCalGrid") || document.getElementById("cal-grid");
+  if (!labelEl || !gridEl) return;
+  labelEl.textContent = `${monthNames[viewMonth]} ${viewYear}`;
+  labelEl.style.cursor = "pointer";
+  labelEl.title = "Click to return to current month";
 
       const bookedOffsets = getBookedOffsets();
       const firstDay = new Date(viewYear, viewMonth, 1);
@@ -12011,7 +12181,7 @@ setInterval(syncLiveDashboardWeather, 600000);
       renderTodayCalendar();
     };
 
-      const labelEl = document.getElementById("tCalMonthLabel") || document.getElementById("cal-month-label");
+  const labelEl = document.getElementById("t-cal-month-label") || document.getElementById("tCalMonthLabel") || document.getElementById("cal-month-label");
   if (labelEl) {
     labelEl.addEventListener("click", () => {
       viewYear = today.getFullYear();
@@ -12215,7 +12385,9 @@ document.querySelectorAll(".focus-subtab-btn").forEach((btn) => {
       burger.innerHTML = '☰';
       burger.setAttribute('aria-label', 'Open menu');
       burger.onclick = () => openMobileDrawer();
-      topbar.insertBefore(burger, topbar.firstChild);
+      const actionsRow = topbar.querySelector('.topbar-actions');
+    if (actionsRow) actionsRow.insertBefore(burger, actionsRow.firstChild);
+    else topbar.insertBefore(burger, topbar.firstChild);
     }
 
     // 2. Build Fixed Bottom Navigation Bar (Today | Focus | Habits | Plan | More)
